@@ -100,12 +100,6 @@ $\color{#d0d7de}{\text{三联中读模块订阅链接：}}$
 https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/SanlianPure.sgmodule
 ```
 
-$\color{#d0d7de}{\text{经济学人模块订阅链接：}}$
-
-```text
-https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/EconomistPure.sgmodule
-```
-
 ## 五、注意事项
 
 - 本仓库所有模块与脚本仅供个人学习、研究与交流 Surge 使用，**禁止用于任何商业用途**。
