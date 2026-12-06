@@ -66,7 +66,7 @@ https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/PDDPure.sgmod
 
 ### 2026-12-04
 
-- **微博 v15**：轻享版可用**极简模式**调整相关设置，微博拦截点赞后的领金币任务。
+- **微博 v15**：轻享版可用**我的——设置——极简模式**调整相关设置，微博拦截点赞后的领金币任务。
 
 ### 2026-12-03
 
