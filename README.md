@@ -10,7 +10,7 @@
 
 ## 一、安装
 
-已适配的 App 版本：腾讯视频 iPhone 9.00.30、腾讯视频 HD 最新版、微博轻享版 7.2.7、京东 16.2.0、京东外卖 16.1.83、拼多多 8.34.0。
+已适配的 App 版本：腾讯视频 iPhone 9.00.30、腾讯视频 HD 9.04.90、微博轻享版 7.2.7、京东 16.2.0、京东外卖 16.1.83、拼多多 8.34.0。
 
 **iOS 端**（iPhone 腾讯视频）模块订阅链接：
 
@@ -106,15 +106,7 @@ https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/PDDPure.qx.co
 
 - **腾讯视频 v0.1.0**：项目初始化：基于抓包对比，初步尝试拦截腾讯视频开屏广告。
 
-## $\color{#d0d7de}{\text{四、仓库模块，省略}}$
-
-$\color{#d0d7de}{\text{三联中读模块订阅链接：}}$
-
-```text
-https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/SanlianPure.sgmodule
-```
-
-## 五、注意事项
+## 四、注意事项
 
 - 本仓库所有模块与脚本仅供个人学习、研究与交流 Surge 使用，**禁止用于任何商业用途**。
 
