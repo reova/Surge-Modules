@@ -1,0 +1,69 @@
+#!name = 腾讯视频 HD 去广告（iPad 测试版）
+#!desc = Surge 模块 TencentVideoHD-iPad v1.21 的 Loon 插件测试版（专为 iPad 腾讯视频 HD 定制，请勿与手机版混装）：顶部频道栏不再被强推新剧/活动标签，精准净化暂停广告、开屏等待与页面/二创广告，内置 API 与流媒体直连快速通道。首次启用请先卸载重装一次腾讯视频 HD 以清除本地缓存广告。
+#!author = Hey-sayiwanna
+#!homepage = https://github.com/Hey-sayiwanna/Surge-Modules
+#!system = iPadOS
+#!date = 2026-12-07
+#!tag = 去广告
+
+[Argument]
+drop_more = switch,true,tag=隐藏个人中心「更多功能」,desc=开启后隐藏腾讯视频 HD 个人中心底部「更多功能」推广区域；关闭则保留
+
+[Rule]
+# 阻断需解密接口的 QUIC（防止 HTTP/3 绕过 MitM，同时显式豁免 fairplay.l.qq.com 会员视频 DRM 授权）
+AND,((DOMAIN,i.video.qq.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN,iacc.qq.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN,bypass.video.qq.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN-SUFFIX,l.qq.com),(NOT,((DOMAIN,fairplay.l.qq.com))),(PROTOCOL,QUIC)),REJECT
+
+# 腾讯私有 HTTPDNS（119.29.29.98）与私有旁路调度 / 超时黑洞域名拦截
+IP-CIDR,119.29.29.98/32,REJECT,no-resolve
+DOMAIN,iacc.stgw.qq.com,REJECT
+DOMAIN,tacc.video.qq.com,REJECT
+DOMAIN,v6-accvideo.wns.qq.com,REJECT
+DOMAIN,accvideo.wns.qq.com,REJECT
+DOMAIN,disp-qryapi.3g.qq.com,REJECT
+DOMAIN,omgid.qq.com,REJECT
+DOMAIN,apd-pcdnvodstat.teg.tencent-cloud.net,REJECT
+DOMAIN,iacc.rec.qq.com,REJECT
+DOMAIN,trace.inlong.qq.com,REJECT
+
+# 腾讯视频核心接口、鉴权起播与流媒体 CDN 直连快速通道
+DOMAIN,i.video.qq.com,DIRECT
+DOMAIN,iacc.qq.com,DIRECT
+DOMAIN,bypass.video.qq.com,DIRECT
+DOMAIN,svv.video.qq.com,DIRECT
+DOMAIN,vv.video.qq.com,DIRECT
+DOMAIN,vv6.video.qq.com,DIRECT
+DOMAIN,h5vv.video.qq.com,DIRECT
+DOMAIN,defaultts.tc.qq.com,DIRECT
+DOMAIN,ltscsy.qq.com,DIRECT
+DOMAIN,rdelivery.qq.com,DIRECT
+DOMAIN,config.ab.qq.com,DIRECT
+DOMAIN,vip.video.qq.com,DIRECT
+DOMAIN,film.video.qq.com,DIRECT
+DOMAIN,v.qq.com,DIRECT
+DOMAIN,dm.video.qq.com,DIRECT
+DOMAIN,tab.video.qq.com,DIRECT
+DOMAIN,tv6.video.qq.com,DIRECT
+DOMAIN,tv6.ott.video.qq.com,DIRECT
+DOMAIN,vv6.play.ott.video.qq.com,DIRECT
+DOMAIN,playproxy.video.qq.com,DIRECT
+DOMAIN,persist-conn.video.qq.com,DIRECT
+DOMAIN,cache.wuji.qq.com,DIRECT
+DOMAIN,api.wuji.qq.com,DIRECT
+DOMAIN,vmall.gtimg.com,DIRECT
+DOMAIN,vpic.cms.qq.com,DIRECT
+DOMAIN,beacon.cdn.qq.com,DIRECT
+DOMAIN,galileotelemetry.tencent.com,DIRECT
+
+[Rewrite]
+# 明文 HTTPDNS 直接断开连接；暂停/贴片广告 HTTP 兜底域名本地 0ms 返回空 JSON（严格豁免 fairplay.l.qq.com）
+^http:\/\/119\.29\.29\.98(?::[0-9]+)?\/ reject
+^https?:\/\/(?!fairplay\.)[^\/]+\.l\.qq\.com\/ reject-dict
+
+[Script]
+http-response ^https?:\/\/(?:i\.video\.qq\.com\/|iacc\.qq\.com\/|bypass\.video\.qq\.com\/[^?]*)(?:\?.*)?$ script-path=https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/Txvideoad.ipad.v1.21.js, requires-body=true, binary-body-mode=true, timeout=10, argument={drop_more}, tag=腾讯视频HD二进制去广告
+
+[Mitm]
+hostname = i.video.qq.com, iacc.qq.com, bypass.video.qq.com, *.l.qq.com, -fairplay.l.qq.com

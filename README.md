@@ -26,10 +26,22 @@ https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/TencentVideoA
 https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/TencentVideoHD-iPad.sgmodule
 ```
 
+**iPad 端（Loon 测试）**（腾讯视频 HD 或腾讯视频 iPad 端）插件订阅链接：
+
+```text
+https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/TencentVideoHD-iPad.plugin
+```
+
 **微博 / 微博轻享版** 模块订阅链接：
 
 ```text
 https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/WeiboPure.sgmodule
+```
+
+**微博 / 微博轻享版（Loon 测试）** 插件订阅链接：
+
+```text
+https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/WeiboPure.plugin
 ```
 
 **微博 / 微博轻享版（Quantumult X 测试）** 重写订阅链接（只加这一个就行）：
