@@ -1,9 +1,9 @@
 #!name=淘宝闪购去广告与界面精简
-#!desc=v7：「全部去除」首页顶部按钮后不再出现「登录后查看更多商户」模糊卡片；平台消息去掉「红包助手」。v6：移除模块编辑参数，统一在淘宝闪购「我的 → 更多功能 → 去广告设置」可视化选择首页顶部按钮（默认精简 / 自选顺序 / 全部去除）；修复「全部去除」触发 homepagev1.static 静态容灾导致顶部按钮与首屏广告复活的问题；0ms 本地短路开屏、天降红包广告弹窗 (trigger.respond.v2)、冷启动弹窗模板预取 (carddatarecallfacade)、首页下拉二楼活动、底栏动效与购物车瀑布流；清理首页竞价店与横幅、消息中心推广、商超子底栏「领福利」、天天红包推销及我的页冗余模块。（注：12.1.8 首页左上角「常点」为客户端原生导航栏 ESPMultiTabViewController 写死结构，已从设置页移除无效开关）
+#!desc=v8：适配淘宝闪购 12.11 新版（首页、我的页接口和组件全部改名，v7 的规则大多对不上了）：首页金刚区角标、爆品团 / 超抢手卡、信息流广告店和横幅、搜索框热词、下拉二楼引导；我的页闪购会员横幅、超级吃货卡「购卡即享优惠」、商品推荐流与口味档案卡、活动中心；冷启动弹窗卡片预取（app_popup）的本地短路改成只按网址里的 %22 写法匹配（抓包里这条一直没命中）。「去广告设置」入口改到「我的 → 全部功能」第一个。v7：「全部去除」首页顶部按钮后不再出现「登录后查看更多商户」模糊卡片；平台消息去掉「红包助手」。v6：移除模块编辑参数，统一在淘宝闪购「我的 → 更多功能 → 去广告设置」可视化选择首页顶部按钮（默认精简 / 自选顺序 / 全部去除）；修复「全部去除」触发 homepagev1.static 静态容灾导致顶部按钮与首屏广告复活的问题；0ms 本地短路开屏、天降红包广告弹窗 (trigger.respond.v2)、冷启动弹窗模板预取 (carddatarecallfacade)、首页下拉二楼活动、底栏动效与购物车瀑布流；清理首页竞价店与横幅、消息中心推广、商超子底栏「领福利」、天天红包推销及我的页冗余模块。（注：12.1.8 首页左上角「常点」为客户端原生导航栏 ESPMultiTabViewController 写死结构，已从设置页移除无效开关）
 #!author=Hey-sayiwanna
 #!category=Surge去广告
-#!date=2026-12-06
-#!version=7
+#!date=2026-12-07
+#!version=8
 
 [Rule]
 # 1. 阻断 QUIC (HTTP/3) 与已纳入 MITM 的核心网关 443 端口非 HTTPS 私有长连接（ACCS/TNET）
@@ -82,7 +82,7 @@ DOMAIN-SUFFIX,alipayobjects.com,DIRECT
 ^https?:\/\/(?:[\w-]+\.)?ele\.me\/gw\/mtop\.alsc\.eleme\.bootup\.screen\.data\.get\/ data-type=text data="{\"data\":{\"code\":0,\"data\":{\"fields\":{\"cacheStrategy\":1,\"items\":[],\"ext\":{},\"content\":{\"compareThresholdValue\":0}},\"items\":[]},\"message\":\"SUCCESS\"},\"ret\":[\"SUCCESS::调用成功\"],\"v\":\"1.0\"}" status-code=200 header="Content-Type:application/json"
 ^https?:\/\/(?:[\w-]+\.)?ele\.me\/gw\/mtop\.alsc\.eleme\.trigger\.respond(?:\.v\d+)?\/ data-type=text data="{\"data\":{\"code\":\"500\",\"errorName\":\"TRIGGER_DECISION_EMPTY\",\"isSuccess\":false,\"msg\":\"触点供给决策空\"},\"ret\":[\"SUCCESS::调用成功\"],\"v\":\"1.0\"}" status-code=200 header="Content-Type:application/json"
 ^https?:\/\/(?:[\w-]+\.)?ele\.me\/gw\/mtop\.alsc\.eleme\.trigger\.opportunity\.query\/ data-type=text data="{\"data\":{\"code\":\"200\",\"data\":{\"events\":{},\"features\":[],\"opportunities\":[]},\"errorName\":\"SUCCESS\",\"isSuccess\":true,\"msg\":\"请求成功\"},\"ret\":[\"SUCCESS::调用成功\"],\"v\":\"1.0\"}" status-code=200 header="Content-Type:application/json"
-^https?:\/\/(?:[\w-]+\.)?ele\.me\/gw\/mtop\.alsc\.card\.carddatarecallfacade\/.+?(?:%22|\")bizSource(?:%22|\")(?:%3A|:)(?:%22|\")app_popup(?:%22|\") data-type=text data="{\"data\":{\"data\":{},\"resulFlag\":true,\"resultMsg\":\"SUCCESS\"},\"ret\":[\"SUCCESS::调用成功\"],\"v\":\"1.0\"}" status-code=200 header="Content-Type:application/json"
+^https?:\/\/(?:[\w-]+\.)?ele\.me\/gw\/mtop\.alsc\.card\.carddatarecallfacade\/.+?%22bizSource%22%3A%22app_popup%22 data-type=text data="{\"data\":{\"data\":{},\"resulFlag\":true,\"resultMsg\":\"SUCCESS\"},\"ret\":[\"SUCCESS::调用成功\"],\"v\":\"1.0\"}" status-code=200 header="Content-Type:application/json"
 ^https?:\/\/(?:[\w-]+\.)?ele\.me\/gw\/mtop\.alsc\.eleme\.secondfloor\/ data-type=text data="{\"data\":{\"data\":{},\"structure\":{\"root\":[]}},\"ret\":[\"SUCCESS::调用成功\"],\"v\":\"1.0\"}" status-code=200 header="Content-Type:application/json"
 ^https?:\/\/(?:[\w-]+\.)?ele\.me\/gw\/mtop\.alsc\.eleme\.bottomtab\/ data-type=text data="{\"data\":{\"fields\":{},\"userTracks\":{}},\"ret\":[\"SUCCESS::调用成功\"],\"v\":\"1.0\"}" status-code=200 header="Content-Type:application/json"
 ^https?:\/\/(?:[\w-]+\.)?ele\.me\/gw\/mtop\.alsc\.eleme\.cart\.feeds\/ data-type=text data="{\"data\":{\"data\":{},\"structure\":{\"root\":[]}},\"ret\":[\"SUCCESS::调用成功\"],\"v\":\"1.0\"}" status-code=200 header="Content-Type:application/json"
@@ -91,9 +91,9 @@ DOMAIN-SUFFIX,alipayobjects.com,DIRECT
 
 [Script]
 # 1. 淘宝闪购「我的 → 更多功能 → 去广告设置」本地可视化设置面板（不连服务器，直接读写 Surge 本地存储）
-TaobaoFlashPure-Settings = type=http-request,pattern=^https?:\/\/shopping\.ele\.me\/tbpure\/,requires-body=1,max-size=65536,timeout=8,engine=webview,script-path=https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/TaobaoFlashPure.v7.js,script-update-interval=86400
+TaobaoFlashPure-Settings = type=http-request,pattern=^https?:\/\/shopping\.ele\.me\/tbpure\/,requires-body=1,max-size=65536,timeout=8,engine=webview,script-path=https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/TaobaoFlashPure.v8.js,script-update-interval=86400
 # 2. 核心动态业务接口净化（同时覆盖 homepagev1 与 homepagev1.static 静态容灾通道，无广告页 0 序列化直通）
-TaobaoFlashPure-Core = type=http-response,pattern=^https?:\/\/(?:alsc-config\.ele\.me\/api\/config\/app\/route|ele-jarvis\.oss-cn-shanghai\.aliyuncs\.com\/jarvis-config\/client\/eleme\/expired-exp-config\.json|(?:[\w-]+\.)?ele\.me\/gw\/mtop\.(?:alsc\.(?:eleme\.(?:(?:collection\.)?homepagev\d+(?:\.static)?)|personal\.queryminecenter|homepage\.kingkong\.querykingkongs|waimai\.(?:victoria|jarvis)\.abtest\.app\.query|trade\.query\.bag|upp\.tbet\.send|notify\.(?:querymisthomecenterbyuserid|msgcenter(?:first|second)pageinfo))|hasee\.pizzaservice\.getresourcesdata|ele\.rights\.(?:page|component)\.recall|trade\.query\.bag))(?:\/|\?|$),requires-body=1,max-size=2097152,timeout=8,engine=jsc,script-path=https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/TaobaoFlashPure.v7.js,script-update-interval=86400
+TaobaoFlashPure-Core = type=http-response,pattern=^https?:\/\/(?:alsc-config\.ele\.me\/api\/config\/app\/route|ele-jarvis\.oss-cn-shanghai\.aliyuncs\.com\/jarvis-config\/client\/eleme\/expired-exp-config\.json|(?:[\w-]+\.)?ele\.me\/gw\/mtop\.(?:alsc\.(?:eleme\.(?:(?:miniapp\.)?(?:collection\.)?homepagev\d+(?:\.static|\.meishi)?)|personal\.(?:queryminecenter(?:feeds)?|collectminecenterfeeds)|homepage\.kingkong\.querykingkongs|waimai\.(?:victoria|jarvis)\.abtest\.app\.query|trade\.query\.bag|upp\.tbet\.send|notify\.(?:querymisthomecenterbyuserid|msgcenter(?:first|second)pageinfo))|hasee\.pizzaservice\.getresourcesdata|ele\.rights\.(?:page|component)\.recall|trade\.query\.bag))(?:\/|\?|$),requires-body=1,max-size=2097152,timeout=8,engine=jsc,script-path=https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/TaobaoFlashPure.v8.js,script-update-interval=86400
 
 [MITM]
 hostname = %APPEND% waimai-guide.ele.me, mtop.ele.me, shopping.ele.me, alsc-buy2.ele.me, trade.ele.me, rsc-api.ele.me, alsc-config.ele.me, ele-jarvis.oss-cn-shanghai.aliyuncs.com, cube.elemecdn.com, fuss10.elemecdn.com, nr-op.elemecdn.com, elemecdn.com, acs.m.taobao.com, guide-acs.m.taobao.com, poplayer.template.alibaba.com
