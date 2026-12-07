@@ -56,12 +56,6 @@ https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/JDPure.qx.con
 https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/PDDPure.sgmodule
 ```
 
-**拼多多（Quantumult X 测试）** 重写订阅链接（只加这一个就行）：
-
-```text
-https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/PDDPure.qx.conf
-```
-
 ## 二、Surge 更新方式
 
 本项目脚本与模块文件会持续维护；发现规则更新后，按以下方式同步：
