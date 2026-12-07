@@ -1,8 +1,9 @@
-#!name = 腾讯视频 HD 去广告（iPad 测试版）
-#!desc = Surge 模块 TencentVideoHD-iPad v1.21 的 Loon 插件测试版（专为 iPad 腾讯视频 HD 定制，请勿与手机版混装）：顶部频道栏不再被强推新剧/活动标签，精准净化暂停广告、开屏等待与页面/二创广告，内置 API 与流媒体直连快速通道。首次启用请先卸载重装一次腾讯视频 HD 以清除本地缓存广告。
+#!name = 腾讯视频 HD 去广告（iPad 版）
+#!desc = Surge 模块 TencentVideoHD-iPad v1.21 的 Loon 插件版（专为 iPad 腾讯视频 HD 定制，请勿与手机版混装）：顶部频道栏不再被强推新剧/活动标签，精准净化暂停广告、开屏等待与页面/二创广告，内置 API 与流媒体直连快速通道。首次启用请先卸载重装一次腾讯视频 HD 以清除本地缓存广告。
 #!author = Hey-sayiwanna
 #!homepage = https://github.com/reova/Surge-Modules
 #!system = iPadOS
+#!loon_version = 3.2.1(734)
 #!date = 2026-12-07
 #!tag = 去广告
 
@@ -63,7 +64,7 @@ DOMAIN,galileotelemetry.tencent.com,DIRECT
 ^https?:\/\/(?!fairplay\.)[^\/]+\.l\.qq\.com\/ reject-dict
 
 [Script]
-http-response ^https?:\/\/(?:i\.video\.qq\.com\/|iacc\.qq\.com\/|bypass\.video\.qq\.com\/[^?]*)(?:\?.*)?$ script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/Txvideoad.ipad.v1.21.js, requires-body=true, binary-body-mode=true, timeout=10, argument={drop_more}, tag=腾讯视频HD二进制去广告
+http-response ^https?:\/\/(?:i\.video\.qq\.com\/|iacc\.qq\.com\/|bypass\.video\.qq\.com\/[^?]*)(?:\?.*)?$ script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/Txvideoad.ipad.v1.21.js, requires-body=true, binary-body-mode=true, timeout=10, argument=[{drop_more}], tag=腾讯视频HD二进制去广告
 
 [Mitm]
 hostname = i.video.qq.com, iacc.qq.com, bypass.video.qq.com, *.l.qq.com, -fairplay.l.qq.com

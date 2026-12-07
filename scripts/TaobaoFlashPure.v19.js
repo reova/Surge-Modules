@@ -1,10 +1,25 @@
-// TaobaoFlashPure.v9.js — 淘宝闪购（饿了么 12.11+）去广告与界面精简 v9 (Hey-sayiwanna)
-// 同一份脚本通用 Surge / Loon / Quantumult X。
-// v9：下拉刷新露出的深蓝色底：保留首页顶部氛围图（只去掉投放追踪），下拉时由它垫底；
-//     消息页「平台消息」被清空时整块不下发，不再留「暂无消息」空白；
-//     精简：删掉只对 12.1 旧版有效的分支（旧首页模板、旧「我的」页组件、旧购物车常买）；
-//     Loon / QX 没有 Map Local，本地应答改由本脚本在请求阶段给出（内容与 Surge 版 Map Local 一致）
-// v8：适配 12.11 新版接口（miniapp.homepagev1 / eat_personal_*）
+// TaobaoFlashPure.v19.js — 淘宝闪购（饿了么 12.11+）去广告与界面精简 v19 (Hey-sayiwanna)
+// 同一份脚本通用 Surge / Loon / Quantumult X；Surge 的 Map Local 在 Loon / QX 由请求阶段本地应答代替。
+// v19：底栏 AI 点外卖查清了：服务器底栏接口把中间自带的「爆红包」换成 AI 点外卖，App 把它存在本地；
+//      模块一直本地回空这个接口，所以开着模块卸载重装一次，中间就变回爆红包。v16–v18 的实验开关、
+//      eleme_tabbar 改写、Surge 参数 tab_api 全部撤掉；设置页和模块说明里写明「卸载重装一次」。
+//      开过旧开关的手机：启动配置原样放行一次底栏开关，App 自己换回服务器原值。
+// v18：抓到底栏接口真实返回了：AI 点外卖是 fields.tab2rdConfig（第二栏换成 AICHAT）加 fields.AICHAT[].ifChange="true"。
+//      「去掉底栏 AI 点外卖」打开且模块参数 tab_api=off 时，删掉 tab2rdConfig、把 ifChange 改成 "false"；
+//      默认（tab_api=bottomtab）底栏接口照旧本地回空，和 v17 一样。
+// v17：AI 点外卖底栏实验第二步（只在 Surge 上、只对改了模块参数的人生效）：模块参数 tab_api 默认 bottomtab，
+//      底栏接口照旧本地回空，和 v16 完全一样；改成 off 后底栏接口放行到服务器，这里把返回里的 AI 那一栏删掉
+//      （「去掉底栏 AI 点外卖」开着时），并附上 _tbpure_diag（底栏原文和删了什么），方便抓包看格式。
+// v16：去广告设置新增「去掉底栏 AI 点外卖（实验）」：打开后把启动配置里的底栏开关 eleme_tabbar 换成
+//      eleme_tabbar_update=0（本地给出，md5 对得上），让 App 不再用服务器下发的底栏；默认关，行为和 v15 一样
+//      开过再关，会原样放行服务器的底栏开关，App 自己换回来。
+// v15：去广告设置新增两个开关：搜索页「搜索发现」和推荐榜单（专属好店 / 为你精选，默认显示）；
+//      「我的」页「我的关注 · 常点的店」卡片（AI 点外卖版排在更多功能上面，默认去掉）。
+// v14：会员页（悦享频道、超级吃货卡等）不管开关都原样放行，关着开关从「我的」页的「超级吃货卡」点进去也不再白屏；
+//      「悦享会员」开关只管「我的」页顶部会员卡和「购卡即享优惠」字样。「天天红包」领券中心一直只留领券和券列表。
+// v13：「悦享会员」开关（去广告设置 →「我的」页）。
+//      首页下拉露出的深蓝底是「二楼」互动中心：去掉 AB 实验里的二楼地址，下拉只剩普通刷新。
+//      精简：设置只读一次；网关本地应答的正则共用前缀；历史版本说明移到 git 提交记录
 function tbpure() {
   const IS_LOON = typeof $loon !== "undefined";
   const IS_QX = !IS_LOON && (typeof $task !== "undefined" || (typeof $prefs !== "undefined" && typeof $persistentStore === "undefined"));
@@ -28,17 +43,18 @@ function tbpure() {
     if (url.includes("/tbpure/")) return settingsPage();
     const OK = '"ret":["SUCCESS::调用成功"]';
     const EMPTY_PAGE = '{"data":{"data":{},"structure":{"root":[]}},' + OK + ',"v":"1.0"}';
+    const GW = (p) => new RegExp("^https?:\\/\\/(?:[\\w-]+\\.)?ele\\.me\\/gw\\/mtop\\." + p);
     const LOCAL = [
-      [/^https?:\/\/(?:[\w-]+\.)?ele\.me\/gw\/mtop\.alsc\.eleme\.bootup\.screen\.data\.get\//, '{"data":{"code":0,"data":{"fields":{"cacheStrategy":1,"items":[],"ext":{},"content":{"compareThresholdValue":0}},"items":[]},"message":"SUCCESS"},' + OK + ',"v":"1.0"}'],
-      [/^https?:\/\/(?:[\w-]+\.)?ele\.me\/gw\/mtop\.alsc\.eleme\.trigger\.respond(?:\.v\d+)?\//, '{"data":{"code":"500","errorName":"TRIGGER_DECISION_EMPTY","isSuccess":false,"msg":"触点供给决策空"},' + OK + ',"v":"1.0"}'],
-      [/^https?:\/\/(?:[\w-]+\.)?ele\.me\/gw\/mtop\.alsc\.eleme\.trigger\.opportunity\.query\//, '{"data":{"code":"200","data":{"events":{},"features":[],"opportunities":[]},"errorName":"SUCCESS","isSuccess":true,"msg":"请求成功"},' + OK + ',"v":"1.0"}'],
-      [/^https?:\/\/(?:[\w-]+\.)?ele\.me\/gw\/mtop\.alsc\.card\.carddatarecallfacade\/.+?%22bizSource%22%3A%22app_popup%22/, '{"data":{"data":{},"resulFlag":true,"resultMsg":"SUCCESS"},' + OK + ',"v":"1.0"}'],
-      [/^https?:\/\/(?:[\w-]+\.)?ele\.me\/gw\/mtop\.alsc\.eleme\.(?:secondfloor|cart\.feeds)\//, EMPTY_PAGE],
-      [/^https?:\/\/(?:[\w-]+\.)?ele\.me\/gw\/mtop\.alsc\.eleme\.bottomtab\//, '{"data":{"fields":{},"userTracks":{}},' + OK + ',"v":"1.0"}'],
-      [/^https?:\/\/(?:[\w-]+\.)?ele\.me\/gw\/mtop\.(?:o2o\.ad(?:\.(?:exposure|click)\.get)?|life\.ad\.click\.get|alsc\.kbtcdp\.ele\.(?:feedback|batchfeedback)|alsc\.notify\.marketbanneruserfeedback|alsc\.playgame\.widget\.token\.query|alsc\.eleme\.miniapp\.popup|eleme\.bulletin|taobao\.upp\.service\.gateway)\//, '{"data":{},' + OK + '}'],
+      [GW("alsc\\.eleme\\.bootup\\.screen\\.data\\.get\\/"), '{"data":{"code":0,"data":{"fields":{"cacheStrategy":1,"items":[],"ext":{},"content":{"compareThresholdValue":0}},"items":[]},"message":"SUCCESS"},' + OK + ',"v":"1.0"}'],
+      [GW("alsc\\.eleme\\.trigger\\.respond(?:\\.v\\d+)?\\/"), '{"data":{"code":"500","errorName":"TRIGGER_DECISION_EMPTY","isSuccess":false,"msg":"触点供给决策空"},' + OK + ',"v":"1.0"}'],
+      [GW("alsc\\.eleme\\.trigger\\.opportunity\\.query\\/"), '{"data":{"code":"200","data":{"events":{},"features":[],"opportunities":[]},"errorName":"SUCCESS","isSuccess":true,"msg":"请求成功"},' + OK + ',"v":"1.0"}'],
+      [GW("alsc\\.card\\.carddatarecallfacade\\/.+?%22bizSource%22%3A%22app_popup%22"), '{"data":{"data":{},"resulFlag":true,"resultMsg":"SUCCESS"},' + OK + ',"v":"1.0"}'],
+      [GW("alsc\\.eleme\\.(?:secondfloor|cart\\.feeds)\\/"), EMPTY_PAGE],
+      [GW("alsc\\.eleme\\.bottomtab\\/"), '{"data":{"fields":{},"userTracks":{}},' + OK + ',"v":"1.0"}'],
+      [GW("(?:o2o\\.ad(?:\\.(?:exposure|click)\\.get)?|life\\.ad\\.click\\.get|alsc\\.kbtcdp\\.ele\\.(?:feedback|batchfeedback)|alsc\\.notify\\.marketbanneruserfeedback|alsc\\.playgame\\.widget\\.token\\.query|alsc\\.eleme\\.miniapp\\.popup|eleme\\.bulletin|taobao\\.upp\\.service\\.gateway)\\/"), '{"data":{},' + OK + '}'],
       [/^https?:\/\/(?:acs|guide-acs)\.m\.taobao\.com\/gw\/mtop\.(?:o2o\.ad\.gateway\.get|alibaba\.advertisementservice\.getadv|etao\.noah\.query\/.*tao_splash|fliggy\.crm\.screen\.(?:allresource|predict)|alimama\.etao\.config\.query\/.+?etao_advertise|film\.mtopadvertiseapi\.queryadvertise|taobao\.(?:wireless\.home\.splash|cloudvideo\.video\.query))/, '{"data":{},' + OK + '}']
     ];
-    for (const [re, body] of LOCAL) if (re.test(url)) return echo(200, "application/json", body);
+    for (const [re, body] of LOCAL) if (re.test(url)) return echo(200, body[0] === "{" ? "application/json" : "text/plain", body);
     return $done({});
   }
 
@@ -90,8 +106,12 @@ function tbpure() {
     const NS = ["popupWindow_globalConfig", "et_home_return", "ios_extlink_page", "extlink_page", "bootup_screen_config", "eleme_splash_config", "eleme_tabbar", "ele_tab_container", "eleme_iOS_H3", "lmagex_prepush_config_home", "lmagex_prepush_config"];
     if (!hasAny(raw, NS)) return $done({});
     const obj = JSON.parse(raw), DROP_NS = new Set(NS);
-    if (!obj || !obj.data || !filt(obj.data, "allNamespaces", (it) => !DROP_NS.has(String((it && it.namespace) || "")))) return $done({});
-    return send(obj, /^(?:content-length|etag)$/i);
+    if (!obj || !obj.data || !Array.isArray(obj.data.allNamespaces)) return $done({});
+    let ch = false;
+    // 开过 v16–v18 实验开关的手机：底栏开关原样放行，让 App 换回服务器原值（eleme_tabbar_update=1）
+    if (rStore("TaobaoFlashPure_tab_touched") === "1") DROP_NS.delete("eleme_tabbar");
+    if (filt(obj.data, "allNamespaces", (it) => !DROP_NS.has(String((it && it.namespace) || "")))) ch = true;
+    return ch ? send(obj, /^(?:content-length|etag)$/i) : $done({});
   }
 
   // ── 消息：底栏红点、消息中心推广、红包助手 ──
@@ -101,7 +121,8 @@ function tbpure() {
   }
 
   if (url.includes("notify.msgcenterfirstpageinfo") || url.includes("notify.msgcentersecondpageinfo")) {
-    if (!hasAny(raw, ['"marketBanner"', '"热门活动"', '"accountId":349', '"subjectId":"130321"', "红包助手", '"notifyMsgs"'])) return $done({});
+    const keepHb = getCfg().keep_hb;
+    if (!hasAny(raw, ['"marketBanner"', '"热门活动"', '"accountId":349', '"subjectId":"130321"', '"exposureMsgAccountInfoList":[{'].concat(keepHb ? [] : ["红包助手"]))) return $done({});
     const obj = JSON.parse(raw), d = obj && obj.data;
     if (!d || typeof d !== "object") return $done({});
     let ch = del(d, ["marketBanner"]);
@@ -119,11 +140,8 @@ function tbpure() {
         } else if (v && typeof v === "object") dropHb(v, depth + 1);
       }
     };
-    if (raw.includes("红包助手")) dropHb(d, 0);
-    // v9：首页「平台消息」没有内容时整块不下发，不留「暂无消息」空白
-    if (url.includes("firstpageinfo") && Array.isArray(d.notifyMsgs) && !d.notifyMsgs.length) {
-      if (del(d, ["notifyMsgs", "notifyMsgName", "viewDetailName", "notifyMsgUnreadCount"])) ch = true;
-    }
+    // 红包助手：设置里关掉「保留」才去掉（平台消息清空后 App 只会显示「暂无消息」空白）
+    if (!keepHb && raw.includes("红包助手")) dropHb(d, 0);
     return ch ? send(obj) : $done({});
   }
 
@@ -153,6 +171,13 @@ function tbpure() {
     const isPage = url.includes("rights.page.recall");
     const tgt = isPage ? inner.componentListRecallResult : inner;
     if (!tgt || !Array.isArray(tgt.componentData)) return $done({});
+    // 只净化「天天红包」领券中心；悦享频道（svip-vic）、超级吃货卡（svip-mall）等会员页原样放行，清空会白屏或显示「活动太火爆啦」
+    const rh = ($request && $request.headers) || {};
+    let pageUrl = "";
+    for (const hk of Object.keys(rh)) if (/^(?:x-page-url|referer)$/i.test(hk)) pageUrl += " " + String(rh[hk] || "");
+    try { pageUrl = decodeURIComponent(pageUrl); } catch (_) {}
+    const pageName = String((inner.pageConfig && inner.pageConfig.name) || "");
+    if (!(pageUrl.includes("eat-coupon-center") || pageName === "天天红包" || tgt.componentData.some((c) => c && KEEP.has(String(c.componentName || ""))))) return $done({});
     let ch = false;
     const kept = [], ids = [];
     for (const c of tgt.componentData) {
@@ -175,13 +200,23 @@ function tbpure() {
     return ch ? send(obj) : $done({});
   }
 
+  // ── 搜索页（点搜索框后的中间页）：「搜索发现」热词和推荐榜单（专属好店 / 为你精选…），设置里关掉才去 ──
+  if (url.includes("elemetinyapprecommend.recommend")) {
+    if (getCfg().show_search || !hasAny(raw, ['"SEARCH_HOT_WORDS"', '"HOT_BOARDS"'])) return $done({});
+    const obj = JSON.parse(raw), res = obj && obj.data && obj.data.result;
+    if (!Array.isArray(res)) return $done({});
+    let ch = false;
+    for (const r of res) if (r && filt(r, "blocks", (b) => !(b && (b.code === "SEARCH_HOT_WORDS" || b.code === "HOT_BOARDS")))) ch = true;
+    return ch ? send(obj) : $done({});
+  }
+
   if (url.includes("kingkong.querykingkongs")) {
     const obj = JSON.parse(raw), inner = obj && obj.data && obj.data.data;
     return inner && filt(inner, "kingkongs", (it) => !isDropKk(String((it && (it.name || it.title)) || "").trim(), String((it && it.bizCode) || ""))) ? send(obj) : $done({});
   }
 
   if (url.includes("abtest.app.query")) {
-    if (!hasAny(raw, ["GlobalCartsFeeds", "popShow", "ASTRA_POP_TIMES", "浮层"])) return $done({});
+    if (!hasAny(raw, ["GlobalCartsFeeds", "popShow", "ASTRA_POP_TIMES", "浮层", "isSecondFloor"])) return $done({});
     const obj = JSON.parse(raw), scenes = obj && obj.data && Array.isArray(obj.data.abScenes) ? obj.data.abScenes : null;
     if (!scenes) return $done({});
     let ch = false;
@@ -191,6 +226,8 @@ function tbpure() {
         const bv = String((e && e.bucketValue) || ""), bn = String((e && e.bucketName) || "");
         return !(bv.includes("popShow") || bv.includes("ASTRA_POP_TIMES") || bn.includes("浮层"));
       })) ch = true;
+      // 首页「二楼」（互动中心）：下拉时露出的深蓝底就是它，去掉地址后下拉只剩普通刷新
+      if (filt(sc, "abExperiments", (e) => !String((e && e.bucketValue) || "").includes("isSecondFloor=true"))) ch = true;
       for (const exp of sc.abExperiments) {
         if (exp && exp.experimentCode === "GlobalCartsFeeds" && exp.bucketValue !== '{"enable":"0"}') { exp.bucketValue = '{"enable":"0"}'; ch = true; }
       }
@@ -211,16 +248,16 @@ function tbpure() {
       "suspension_template", "homepage_floating_template", "anonymous_float_template", "flexible_jgs_float", "flexible_jgs_float_popup",
       "home_float_redpacket_v1", "tab_guide_v1", "bottomTabGuideV2", "homepage_shake_action", "home_secondFloor_guide_template",
       "top_magnetic_template", "frontend_magnetic_template", "magnetic_1t2_template_cdp", "sync_magnetic_template",
-      "miniapp_xsd_super_subsidy_new", "home_sceneCard_container_v3", "home_sceneCardV3_timelinerefresh", "homepage_redpackage_use_banner_v1"
+      "miniapp_xsd_super_subsidy_new", "home_sceneCard_container_v3", "home_sceneCardV3_timelinerefresh", "homepage_redpackage_use_banner_v1",
+      "home_navigation_atmosphere"
     ]);
     if (pd.structure && filt(pd.structure, "root", (n) => !DROP.has(String((n && n.code) || "")))) ch = true;
     if (dm && del(dm, DROP)) ch = true;
 
     if (dm && !isFeed) {
-      // v9：顶部氛围图保留（下拉刷新时由它垫底，不然露出 App 自带的深蓝底），只去掉投放追踪与动效
-      const atm = dm.home_navigation_atmosphere && dm.home_navigation_atmosphere.fields;
-      if (atm && del(atm, ["alsc_ad_infos", "lottieFile", "cdpFeedBackCode", "cdpFeedBackId"])) ch = true;
-      if (atm && atm.isNeedCDPFeedBack) { atm.isNeedCDPFeedBack = false; ch = true; }
+      // 打开页面自带的下拉刷新头（二楼由 AB 实验那边关掉）
+      const ptr = pd.pageInfo && pd.pageInfo.pullToRefresh;
+      if (ptr && ptr.show !== true) { ptr.show = true; ch = true; }
 
       const FK = "frontend_page_filter_recommend";
       if (!isStatic && cfg.kk_mode === "none" && dm[FK] && dm[FK].fields) wStore(JSON.stringify(dm[FK]), FILT_KEY);
@@ -331,6 +368,8 @@ function tbpure() {
     const isFeedApi = url.includes("minecenterfeeds");
     let ch = false;
     const MINE_DROP = new Set(["personal_my_wallet", "eleme_personal_game_center", "eat_personal_feeds", "eat_personal_operation_strip", "eat_personal_promotiona_popup"]);
+    // 「我的关注 · 常点的店」卡片（AI 点外卖版有内容、排在更多功能上面；普通版是空的不显示），设置里可打开
+    if (!getCfg().show_follow) MINE_DROP.add("eat_personal_myfollow");
     // 翻页接口保留空的 eat_personal_feeds 节点（只清空内容），避免整页结构为空被 App 当成出错重试
     if (pd.structure && filt(pd.structure, "root", (n) => {
       const c = String((n && n.code) || "");
@@ -353,30 +392,37 @@ function tbpure() {
     }
 
     if (del(dm, MINE_DROP)) ch = true;
-    // 顶部「闪购会员 高端权益全新上线 去看看」= vipRankInfo
-    const uc = dm.eat_personal_userinfo_multi;
-    if (uc && uc.fields) {
+    // 顶部会员区 = vipRankInfo：非会员是「闪购会员 高端权益全新上线 去看看」，悦享会员是「悦享SVIP」权益卡；「悦享会员」开关打开就保留
+    const keepVip = getCfg().keep_vip, uc = dm.eat_personal_userinfo_multi;
+    if (uc && uc.fields && !keepVip) {
       if (del(uc.fields, ["vipRankInfo", "bodyBgIcon", "floatBgIcon", "smallBodyBgIcon"])) ch = true;
       if (uc.props && uc.props.supportSkin === "true") { uc.props.supportSkin = "false"; ch = true; }
     }
-    // 超级吃货卡「购卡即享优惠」
+    // 超级吃货卡「购卡即享优惠」（开关打开时保留）
     const rc = dm.eat_personal_cards_multi && dm.eat_personal_cards_multi.fields;
     if (rc && Array.isArray(rc.items)) for (const it of rc.items) {
       if (!it) continue;
       if (del(it, ["badge", "cdpLogExtInfo", "cdpLogExtInfos"])) ch = true;
-      if (it.bizType === "vipCard" && Array.isArray(it.subTitles) && filt(it, "subTitles", (x) => !(x && String(x.title || "").includes("购卡")))) ch = true;
+      if (!keepVip && it.bizType === "vipCard" && Array.isArray(it.subTitles) && filt(it, "subTitles", (x) => !(x && String(x.title || "").includes("购卡")))) ch = true;
     }
     // 「全部功能」：去活动中心与推广项，第一个放「去广告设置」
     const nf = dm.eat_personal_more_functions && dm.eat_personal_more_functions.fields;
     if (nf && typeof nf === "object") {
       if (Array.isArray(nf.items) && filt(nf, "items", (it) => it && (it.allFunctionsEntry || !DROP_FUNC.has(String(it.title || "").trim())))) ch = true;
-      if (Array.isArray(nf.allFunctions)) {
-        const setItem = {
+      const setItem = {
           bizId: "tbpure_settings", entry: false, needLogin: "0", position: 1, title: "去广告设置",
           image: "https://nr-op.elemecdn.com/image/mussel-1776429866260677.png",
           jumpUrl: "eleme://web?target_name=&navType=0&animation_type=1&title=%E5%8E%BB%E5%B9%BF%E5%91%8A%E8%AE%BE%E7%BD%AE&navColor=&url=https%3A%2F%2Fshopping.ele.me%2Ftbpure%2Fsettings",
           userTrack: { bizParamMap: { groupName: "常用功能", realtitle: "去广告设置" } }
-        };
+      };
+      // v10：翻页布局（moreFunctionsInlineMode 不是 true）直接显示 items 全部功能，没有「全部功能」入口，设置项放进 items 第一个
+      if (nf.moreFunctionsInlineMode !== true && Array.isArray(nf.items) && !nf.items.some((it) => it && it.allFunctionsEntry)) {
+        const rest = nf.items.filter((it) => it && it.title !== "去广告设置");
+        nf.items = [Object.assign({}, setItem)].concat(rest);
+        nf.items.forEach((it, idx) => { it.position = idx + 1; });
+        ch = true;
+      }
+      if (Array.isArray(nf.allFunctions)) {
         const groups = [];
         for (const g of nf.allFunctions) {
           if (!g || typeof g !== "object") continue;
@@ -431,16 +477,21 @@ function tbpure() {
   }
 
   function getCfg() {
-    const c = { kk_mode: "default", kk_list: [] };
+    if (getCfg.c) return getCfg.c;
+    const c = { kk_mode: "default", kk_list: [], keep_hb: true, keep_vip: false, show_search: true, show_follow: false };
     try {
       const sv = JSON.parse(rStore(SET_KEY) || "null");
+      if (sv && sv.keep_hb === false) c.keep_hb = false;
+      if (sv && sv.keep_vip === true) c.keep_vip = true;
+      if (sv && sv.show_search === false) c.show_search = false;
+      if (sv && sv.show_follow === true) c.show_follow = true;
       if (sv && (sv.kk_mode === "none" || sv.kk_mode === "custom")) {
         c.kk_mode = sv.kk_mode;
         c.kk_list = Array.isArray(sv.kk_list) ? sv.kk_list.map((x) => String(x || "").trim()).filter(Boolean) : [];
         if (c.kk_mode === "custom" && !c.kk_list.length) c.kk_mode = "none";
       }
     } catch (_) {}
-    return c;
+    return (getCfg.c = c);
   }
 
   function settingsPage() {
@@ -460,7 +511,11 @@ function tbpure() {
       const list = Array.isArray(inc.kk_list) ? Array.from(new Set(inc.kk_list.map((x) => String(x || "").trim()).filter(Boolean))) : [];
       wStore(JSON.stringify({
         kk_mode: mode === "custom" && !list.length ? "none" : mode,
-        kk_list: mode === "custom" ? list.slice(0, 20) : []
+        kk_list: mode === "custom" ? list.slice(0, 20) : [],
+        keep_hb: inc.keep_hb !== false,
+        keep_vip: inc.keep_vip === true,
+        show_search: inc.show_search !== false,
+        show_follow: inc.show_follow === true
       }), SET_KEY);
       return reply(200, "application/json; charset=utf-8", '{"ok":true}');
     }
@@ -487,6 +542,8 @@ function tbpure() {
       '.extra{width:100%;margin-top:10px;height:36px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--pill);color:var(--fg);font-size:13px;outline:none}' +
       '.bar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:.5px solid var(--line)}' +
       '.bar button{flex:1;height:46px;border:0;border-radius:12px;font-size:16px;font-weight:600}.save{background:var(--acc);color:#fff}.reset{background:var(--card);color:var(--fg)}' +
+      '.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px}.row span{font-size:15px}.row small{display:block;font-size:12px;color:var(--sub);margin-top:3px;line-height:1.4}' +
+      '.sw{position:relative;flex:none;width:51px;height:31px;border-radius:16px;background:var(--line);transition:background .2s}.sw:after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .2s}.sw.on{background:#34c759}.sw.on:after{transform:translateX(20px)}' +
       '.note{font-size:12px;color:var(--sub);margin:10px 4px;line-height:1.5}#toast{position:fixed;left:50%;top:42%;transform:translateX(-50%);background:rgba(0,0,0,.82);color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;display:none;z-index:99;white-space:nowrap}' +
       '</style></head><body><div class="sec">首页顶部按钮</div>' +
       '<div class="card"><div class="seg" id="seg">' +
@@ -494,9 +551,14 @@ function tbpure() {
       '</div><div id="modeDesc"></div><div id="kkBox" style="display:none"><div id="orderTip"></div><div class="chips" id="chips"></div>' +
       '<div class="tools"><button type="button" id="preset5">只留首排常用 5 项</button><button type="button" id="clearAll">清空重选</button></div>' +
       '<input class="extra" id="extraIn" placeholder="补充其他按钮名（可选，逗号分隔）"></div></div>' +
+      '<div class="sec" style="margin-top:18px">消息页</div><div class="card"><div class="row" id="hbRow"><div><span>平台消息保留「红包助手」</span><small>关掉会去掉红包到账提醒，但 App 会在那里留一块「暂无消息」空白</small></div><div class="sw" id="hbSw"></div></div></div>' +
+      '<div class="sec" style="margin-top:18px">「我的」页</div><div class="card"><div class="row" id="vipRow"><div><span>悦享会员</span><small>打开：显示顶部悦享会员卡和超级吃货卡「购卡即享优惠」；关闭：不显示。会员页（悦享频道、领红包）开关都能点进去</small></div><div class="sw" id="vipSw"></div></div>' +
+      '<div class="row" id="followRow" style="border-top:1px solid var(--line)"><div><span>我的关注 · 常点的店</span><small>AI 点外卖版排在更多功能上面的那块卡片，普通版本来就不显示</small></div><div class="sw" id="followSw"></div></div></div>' +
+      '<div class="sec" style="margin-top:18px">底栏</div><div class="card"><div class="row"><div><span>底栏中间是「AI 点外卖」？</span><small>这是服务器早先下发、App 存在手机里的。开着本模块把淘宝闪购卸载重装一次，打开后中间就变回自带的「爆红包」，之后不会再变回来</small></div></div></div>' +
+      '<div class="sec" style="margin-top:18px">搜索页</div><div class="card"><div class="row" id="searchRow"><div><span>搜索发现和推荐榜单</span><small>点搜索框后下面的热词和「专属好店 / 为你精选」榜单；历史搜索一直保留</small></div><div class="sw" id="searchSw"></div></div></div>' +
       '<div class="note">其余去广告与底栏精简一直开着。保存后把淘宝闪购从后台划掉重新打开生效；点「恢复默认」切回默认精简。</div>' +
       '<div class="bar"><button type="button" class="reset" id="reset">恢复默认</button><button type="button" class="save" id="save">保存</button></div><div id="toast"></div>' +
-      '<script>var D=' + D + ',S={kk_mode:D.cur.kk_mode||"default",kk_list:(D.cur.kk_list||[]).slice()};' +
+      '<script>var D=' + D + ',S={kk_mode:D.cur.kk_mode||"default",kk_list:(D.cur.kk_list||[]).slice(),keep_hb:D.cur.keep_hb!==false,keep_vip:D.cur.keep_vip===true,show_search:D.cur.show_search!==false,show_follow:D.cur.show_follow===true};' +
       'var segs=document.querySelectorAll("#seg button"),descEl=document.getElementById("modeDesc"),kkBox=document.getElementById("kkBox"),chipsEl=document.getElementById("chips"),tipEl=document.getElementById("orderTip"),extraEl=document.getElementById("extraIn");' +
       'function rSeg(){for(var i=0;i<segs.length;i++)segs[i].className=segs[i].getAttribute("data-m")===S.kk_mode?"on":"";' +
       'if(S.kk_mode==="custom"){descEl.style.display="none";kkBox.style.display="block";rChips()}else{kkBox.style.display="none";descEl.style.display="block";descEl.textContent=S.kk_mode==="none"?"整块隐藏首页顶部按钮区，搜索框下方直接显示筛选栏与店铺列表。":"保留常用频道入口，自动剔除赚吃货豆、0元领水果、抽奖、借钱等推广杂项与角标。"}}' +
@@ -508,12 +570,16 @@ function tbpure() {
       'for(var i=0;i<segs.length;i++)segs[i].onclick=function(){S.kk_mode=this.getAttribute("data-m");if(S.kk_mode==="custom"&&!S.kk_list.length)S.kk_list=["美食外卖","超市便利","看病买药","水果买菜","甜品饮品"];rSeg()};' +
       'document.getElementById("preset5").onclick=function(){S.kk_list=["美食外卖","超市便利","看病买药","水果买菜","甜品饮品"];rChips()};' +
       'document.getElementById("clearAll").onclick=function(){S.kk_list=[];rChips()};' +
+      'function tg(row,sw,k){var e=document.getElementById(sw);function r(){e.className=S[k]?"sw on":"sw"}document.getElementById(row).onclick=function(){S[k]=!S[k];r()};r()}' +
+      'tg("hbRow","hbSw","keep_hb");tg("vipRow","vipSw","keep_vip");tg("followRow","followSw","show_follow");tg("searchRow","searchSw","show_search");' +
       'function toast(m){var t=document.getElementById("toast");t.textContent=m;t.style.display="block";setTimeout(function(){t.style.display="none"},1700)}' +
       'document.getElementById("save").onclick=function(){var list=S.kk_list.slice();if(S.kk_mode==="custom"&&extraEl.value.trim()){extraEl.value.split(/[,，、;\\s]+/).forEach(function(x){x=x.trim();if(x&&list.indexOf(x)<0){list.push(x);if(D.options.indexOf(x)<0)D.options.push(x)}});extraEl.value="";S.kk_list=list;rChips()}' +
-      'var p={kk_mode:S.kk_mode==="custom"&&!list.length?"none":S.kk_mode,kk_list:S.kk_mode==="custom"?list:[]};' +
-      'fetch("/tbpure/save?d="+encodeURIComponent(JSON.stringify(p))+"&t="+Date.now()).then(function(r){return r.json()}).then(function(j){toast(j.ok?"已保存，重开淘宝闪购生效":"保存失败");if(j.ok){S.kk_mode=p.kk_mode;rSeg()}}).catch(function(){toast("保存失败：Surge 未接管请求")})};' +
+      'var p={kk_mode:S.kk_mode==="custom"&&!list.length?"none":S.kk_mode,kk_list:S.kk_mode==="custom"?list:[],keep_hb:S.keep_hb,keep_vip:S.keep_vip,show_search:S.show_search,show_follow:S.show_follow};' +
+      'req("/tbpure/save?d="+encodeURIComponent(JSON.stringify(p))+"&t="+Date.now(),function(j){toast(j&&j.ok?"已保存，重开淘宝闪购生效":"保存失败：代理软件没接管这个页面");if(j&&j.ok){S.kk_mode=p.kk_mode;rSeg()}})};' +
+      // XMLHttpRequest 比 fetch 兼容性好（App 内置网页和 Safari 都能用）
+      'function req(u,cb){try{var x=new XMLHttpRequest();x.open("GET",u,true);x.timeout=8000;x.onload=function(){var j=null;try{j=JSON.parse(x.responseText)}catch(e){}cb(j)};x.onerror=x.ontimeout=function(){cb(null)};x.send()}catch(e){cb(null)}}' +
       'var armed=0;document.getElementById("reset").onclick=function(){var b=this;if(!armed){armed=1;b.textContent="再点一次确认";setTimeout(function(){armed=0;b.textContent="恢复默认"},2500);return}' +
-      'fetch("/tbpure/reset?t="+Date.now()).then(function(){toast("已恢复为默认精简");setTimeout(function(){location.reload()},800)})};' +
+      'req("/tbpure/reset?t="+Date.now(),function(j){toast(j&&j.ok?"已恢复默认":"恢复失败：代理软件没接管这个页面");if(j&&j.ok)setTimeout(function(){location.reload()},800)})};' +
       'rSeg();</script></body></html>';
     return reply(200, "text/html; charset=utf-8", html);
   }

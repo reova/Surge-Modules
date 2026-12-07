@@ -30,9 +30,9 @@
   <main>
     <h1>Loon 插件合集（自动同步编译）</h1>
     <p>本仓库 fork 自 <a href="https://github.com/Hey-sayiwanna/Surge-Modules">Hey-sayiwanna/Surge-Modules</a>，通过 GitHub Actions 自动拉取上游更新并全量适配为 Loon 插件。启用前请在 Loon 中开启 MitM（HTTPS 解密）并信任证书。</p>
-    <p class="repo">当前仓库：<a href="https://github.com/reova/Surge-Modules">reova/Surge-Modules</a> · 已同步上游提交：<code>9928340</code></p>
+    <p class="repo">当前仓库：<a href="https://github.com/reova/Surge-Modules">reova/Surge-Modules</a> · 已同步上游提交：<code>5bf2f78</code></p>
 
-    <h2>全部 Loon 插件（共 8 个）</h2>
+    <h2>全部 Loon 插件（共 7 个）</h2>
     <section class="module">
       <div class="head">
         <h3>苹果直连 v8（仅 App Store / Apple Music / 图书 / 云上贵州直连 + 广告秒断）</h3>
@@ -61,27 +61,14 @@
 
     <section class="module">
       <div class="head">
-        <h3>拼多多去广告与界面极致精简（测试版）</h3>
+        <h3>拼多多去广告与界面极致精简</h3>
         <span class="badge official">上游官方插件适配</span>
       </div>
       <p class="meta">文件：<code>PDDPure.plugin</code> · 平台：iOS,iPadOS · 分类：去广告</p>
-      <p>Surge 模块 PDDPure v6 的 Loon 插件测试版：拦截 QUIC、HTTPDNS 与 Titan 裸 TCP 私有长连接，同时接管标准版与长辈版首页，去开屏、弹窗、金刚区与大促横幅，底栏精简为「首页 · 聊天 · 个人中心」。首次启用建议卸载重装一次拼多多以清除本地缓存。</p>
+      <p>Surge 模块 PDDPure v9 的 Loon 插件版：补拦 titan.pinduoduo.com 的腾讯云长连接服务器，以及电信、联通网络下的拼多多长连接网关（只拦不带域名的私有连接，正常 HTTPS 不受影响）；v8 补拦两段漏网的 Titan 私有长连接网段（114.110.98.0/23、49.235.102.0/24），修复用一会儿后首页又全是广告的问题；修复未解密 TLS 子域名（meta.pinduoduo.com 动态组件网关与跳转入口）被误拦及 Wi-Fi 下组件 CDN 加载受阻问题，继续封死老用户缓存裸 IP Titan 私有通道、QUIC 与 HTTPDNS，补齐拼多多 8.34.0 横滑金刚区（slide_icon_set）与商品页弹窗净化，底栏精简为「首页 · 聊天 · 个人中心」。</p>
       <div class="actions">
         <a class="button" href="loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Freova%2FSurge-Modules%2Fmain%2FPDDPure.plugin">一键导入 Loon</a>
         <a class="button secondary" href="https://raw.githubusercontent.com/reova/Surge-Modules/main/PDDPure.plugin" target="_blank" rel="noopener">查看原始插件</a>
-      </div>
-    </section>
-
-    <section class="module">
-      <div class="head">
-        <h3>SanlianPure</h3>
-        <span class="badge auto">Surge 模块自动编译</span>
-      </div>
-      <p class="meta">文件：<code>SanlianPure.plugin</code> · 平台：iOS,iPadOS · 分类：去广告</p>
-      <p>由上游 Surge 模块 SanlianPure v14 自动编译为 Loon 插件。</p>
-      <div class="actions">
-        <a class="button" href="loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Freova%2FSurge-Modules%2Fmain%2FSanlianPure.plugin">一键导入 Loon</a>
-        <a class="button secondary" href="https://raw.githubusercontent.com/reova/Surge-Modules/main/SanlianPure.plugin" target="_blank" rel="noopener">查看原始插件</a>
       </div>
     </section>
 
@@ -91,7 +78,7 @@
         <span class="badge official">上游官方插件适配</span>
       </div>
       <p class="meta">文件：<code>TaobaoFlashPure.plugin</code> · 平台：iOS,iPadOS · 分类：去广告</p>
-      <p>Surge 模块 TaobaoFlashPure v9 的 Loon 插件版。淘宝闪购（饿了么 12.11+）去广告：开屏、弹窗、首页金刚区角标与营销卡、信息流广告店和横幅、搜索热词、「我的」页会员横幅与推荐流、消息页推广。首页顶部按钮在「我的 → 全部功能 → 去广告设置」里选。</p>
+      <p>Surge 模块 TaobaoFlashPure v19 的 Loon 插件版。淘宝闪购（饿了么 12.11+）去广告：开屏、弹窗、首页金刚区角标与营销卡、信息流广告店和横幅、搜索热词、「我的」页会员横幅与推荐流、消息页推广。首页顶部按钮、红包助手、悦享会员卡、我的关注 · 常点的店、搜索页推荐榜单，在「我的 → 更多功能 / 全部功能 → 去广告设置」里选。底栏中间是「AI 点外卖」的：开着本模块把淘宝闪购卸载重装一次，就会变回自带的「爆红包」。</p>
       <div class="actions">
         <a class="button" href="loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Freova%2FSurge-Modules%2Fmain%2FTaobaoFlashPure.plugin">一键导入 Loon</a>
         <a class="button secondary" href="https://raw.githubusercontent.com/reova/Surge-Modules/main/TaobaoFlashPure.plugin" target="_blank" rel="noopener">查看原始插件</a>
@@ -100,11 +87,11 @@
 
     <section class="module">
       <div class="head">
-        <h3>腾讯视频去广告（协议净化版）v1.21</h3>
-        <span class="badge auto">Surge 模块自动编译</span>
+        <h3>腾讯视频去广告（iPhone 版）</h3>
+        <span class="badge official">上游官方插件适配</span>
       </div>
       <p class="meta">文件：<code>TencentVideoAdBlock.plugin</code> · 平台：iOS · 分类：去广告</p>
-      <p>由上游 Surge 模块 TencentVideoAdBlock 自动编译为 Loon 插件：基于 ZenmoFeiShi 协议逻辑适配 Surge 二进制接口（v1.21）：顶部频道栏不再被强推新剧 / 活动专题标签；去除开屏广告、前贴/中插/暂停广告、首页焦点与信息流广告、视频详情页横幅与双列推荐流广告及个人中心广告。默认保留底栏全部入口，可在模块参数中按需开启底栏精简。</p>
+      <p>Surge 模块 TencentVideoAdBlock v1.21 的 Loon 插件版（手机端腾讯视频专用，iPad 腾讯视频 HD 请装 iPad 版）：顶部频道栏不再被强推新剧 / 活动标签，去除开屏广告、前贴 / 中插 / 暂停广告、首页焦点与信息流广告、详情页横幅与双列推荐流广告、个人中心广告与底部「更多功能」。底栏全部保留。首次启用请先卸载重装一次腾讯视频以清除本地缓存广告。</p>
       <div class="actions">
         <a class="button" href="loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Freova%2FSurge-Modules%2Fmain%2FTencentVideoAdBlock.plugin">一键导入 Loon</a>
         <a class="button secondary" href="https://raw.githubusercontent.com/reova/Surge-Modules/main/TencentVideoAdBlock.plugin" target="_blank" rel="noopener">查看原始插件</a>
@@ -113,11 +100,11 @@
 
     <section class="module">
       <div class="head">
-        <h3>腾讯视频 HD 去广告（iPad 测试版）</h3>
+        <h3>腾讯视频 HD 去广告（iPad 版）</h3>
         <span class="badge official">上游官方插件适配</span>
       </div>
       <p class="meta">文件：<code>TencentVideoHD-iPad.plugin</code> · 平台：iPadOS · 分类：去广告</p>
-      <p>Surge 模块 TencentVideoHD-iPad v1.21 的 Loon 插件测试版（专为 iPad 腾讯视频 HD 定制，请勿与手机版混装）：顶部频道栏不再被强推新剧/活动标签，精准净化暂停广告、开屏等待与页面/二创广告，内置 API 与流媒体直连快速通道。首次启用请先卸载重装一次腾讯视频 HD 以清除本地缓存广告。</p>
+      <p>Surge 模块 TencentVideoHD-iPad v1.21 的 Loon 插件版（专为 iPad 腾讯视频 HD 定制，请勿与手机版混装）：顶部频道栏不再被强推新剧/活动标签，精准净化暂停广告、开屏等待与页面/二创广告，内置 API 与流媒体直连快速通道。首次启用请先卸载重装一次腾讯视频 HD 以清除本地缓存广告。</p>
       <div class="actions">
         <a class="button" href="loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Freova%2FSurge-Modules%2Fmain%2FTencentVideoHD-iPad.plugin">一键导入 Loon</a>
         <a class="button secondary" href="https://raw.githubusercontent.com/reova/Surge-Modules/main/TencentVideoHD-iPad.plugin" target="_blank" rel="noopener">查看原始插件</a>
@@ -126,11 +113,11 @@
 
     <section class="module">
       <div class="head">
-        <h3>微博去广告与极致精简（测试版）</h3>
+        <h3>微博去广告与极致精简</h3>
         <span class="badge official">上游官方插件适配</span>
       </div>
       <p class="meta">文件：<code>WeiboPure.plugin</code> · 平台：iOS,iPadOS · 分类：去广告</p>
-      <p>Surge 模块 WeiboPure v20 的 Loon 插件测试版，单插件同时接管「微博」与「微博轻享版（原国际版）」：去开屏/信息流/评论区/视频流广告与投票水帖，阻断点赞领金币/红包弹窗，推荐频道防自动刷新并剔除官方强塞活动栏，去除左上角超话抽屉与 AI 智搜圆钮；轻享版可在「我 → 设置 → 极简模式」实时调整 15 项开关并解锁个性图标。</p>
+      <p>Surge 模块 WeiboPure v20 的 Loon 插件版，单插件同时接管「微博」与「微博轻享版（原国际版）」：去开屏/信息流/评论区/视频流广告与投票水帖，阻断点赞领金币/红包弹窗，推荐频道防自动刷新并剔除官方强塞活动栏，去除左上角超话抽屉与 AI 智搜圆钮；轻享版可在「我 → 设置 → 极简模式」实时调整 15 项开关并解锁个性图标。</p>
       <div class="actions">
         <a class="button" href="loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Freova%2FSurge-Modules%2Fmain%2FWeiboPure.plugin">一键导入 Loon</a>
         <a class="button secondary" href="https://raw.githubusercontent.com/reova/Surge-Modules/main/WeiboPure.plugin" target="_blank" rel="noopener">查看原始插件</a>

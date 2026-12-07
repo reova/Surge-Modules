@@ -1,7 +1,7 @@
 {
   "upstreamRepo": "Hey-sayiwanna/Surge-Modules",
-  "upstreamSha": "9928340c3f3008dd30537ee54a5db7b45abd9118",
-  "upstreamDate": "2026-12-07",
+  "upstreamSha": "5bf2f78daae067719bf73a5a855e91da7da56bee",
+  "upstreamDate": "2026-12-08",
   "plugins": [
     {
       "file": "AppleDirect.plugin",
@@ -17,15 +17,9 @@
     },
     {
       "file": "PDDPure.plugin",
-      "name": "拼多多去广告与界面极致精简（测试版）",
+      "name": "拼多多去广告与界面极致精简",
       "origin": "upstream-plugin",
       "mockJs": null
-    },
-    {
-      "file": "SanlianPure.plugin",
-      "name": "SanlianPure",
-      "origin": "compiled-sgmodule",
-      "mockJs": "SanlianPure.loon-mock.js"
     },
     {
       "file": "TaobaoFlashPure.plugin",
@@ -35,19 +29,19 @@
     },
     {
       "file": "TencentVideoAdBlock.plugin",
-      "name": "腾讯视频去广告（协议净化版）v1.21",
-      "origin": "compiled-sgmodule",
+      "name": "腾讯视频去广告（iPhone 版）",
+      "origin": "upstream-plugin",
       "mockJs": null
     },
     {
       "file": "TencentVideoHD-iPad.plugin",
-      "name": "腾讯视频 HD 去广告（iPad 测试版）",
+      "name": "腾讯视频 HD 去广告（iPad 版）",
       "origin": "upstream-plugin",
       "mockJs": null
     },
     {
       "file": "WeiboPure.plugin",
-      "name": "微博去广告与极致精简（测试版）",
+      "name": "微博去广告与极致精简",
       "origin": "upstream-plugin",
       "mockJs": null
     }
@@ -58,7 +52,6 @@
     "JDPure.plugin",
     "PDDPure.plugin",
     "README.md",
-    "SanlianPure.plugin",
     "TaobaoFlashPure.plugin",
     "TencentVideoAdBlock.plugin",
     "TencentVideoHD-iPad.plugin",
@@ -66,10 +59,8 @@
     "assets/TaobaoFlashPure.png",
     "index.html",
     "scripts/JDPure.v18.js",
-    "scripts/PDDPure.v3.js",
-    "scripts/SanlianPure.loon-mock.js",
-    "scripts/SanlianPure.v10.js",
-    "scripts/TaobaoFlashPure.v9.js",
+    "scripts/PDDPure.v4.js",
+    "scripts/TaobaoFlashPure.v19.js",
     "scripts/Txvideoad.ipad.v1.21.js",
     "scripts/Txvideoad.surge.v1.21.js",
     "scripts/WeiboPure.v20.js"

@@ -1,5 +1,6 @@
-// PDDPure.v3.js — 拼多多去广告与底栏/首页(含长辈版)/个人中心极致精简脚本 (Hey-sayiwanna)
-// v3（含 Loon 兼容）：新增 Loon 插件（PDDPure.plugin）原生兼容：支持 Loon 的对象型 $argument（含布尔开关与中文单选下拉项）及请求阶段本地秒回；Surge 下行为完全不变
+// PDDPure.v4.js — 拼多多去广告与底栏/首页(含长辈版)/个人中心极致精简脚本 (Hey-sayiwanna)
+// v4：适配拼多多 8.34.0 首页横向滑动金刚区（slide_icon_set）与老用户专区/拼小圈开关（old_user_zone*、timeline_visible），支持 H5 WebView 代理前缀（/proxy/api/），兼容 Surge / Egern / Loon / Quantumult X
+// v3（含 Loon 兼容）：新增 Loon 插件（PDDPure.plugin）原生兼容：支持 Loon 的对象型 $argument（含布尔开关与中文单选下拉项）及请求阶段本地秒回
 // v3：去掉个人中心底部「优惠券即将过期」红包横幅（personal_banner）；商品页右下角「问一问」AI 按钮可选隐藏（默认保留）；
 //     商品页没有要删的内容时不解析、不重写（大响应更快）；同一份脚本兼容 Quantumult X（PDDPure.qx.conf），Surge 下其余行为不变
 (() => {
@@ -11,7 +12,8 @@
     const LOCAL = [
       [/\/api\/growth\/nagato\/app\/index\/gather(?:\?|$)/, '{"newer_index_banner":{"valid_data":false},"push_banner":{"valid_data":false}}'],
       [/\/api\/light\/live_tab\/query\/live_red_dot(?:\?|$)/, '{"success":true,"error_code":1000000,"result":{"red_dot_result_list":[]}}'],
-      [/\/api\/(?:aquarius|flow)\/hungary\/(?:window\/)?global\//, '{"result":{"list":[]},"list":[]}']
+      [/\/api\/(?:aquarius|flow)\/hungary\/(?:window\/)?global\//, '{"result":{"list":[]},"list":[]}'],
+      [/\/api\/(?:oak\/integration\/render\/banner_popup|goods_detail_lego_pages\/get_config\/banner_popup)(?:\?|$)/, '{}']
     ];
     for (const [re, b] of LOCAL) {
       if (re.test(url)) {
@@ -226,10 +228,11 @@
           }
         }
 
-        // (c) 首页中部十宫格金刚区去除
+        // (c) 首页中部十宫格与 8.34.0 横滑金刚区去除（icon_set / slide_icon_set / icon_fold_zone）
         if (args.hide_icon_set) {
-          if ("icon_set" in res) { delete res.icon_set; modified = true; }
-          if ("icon_fold_zone" in res) { delete res.icon_fold_zone; modified = true; }
+          for (const ik of ["icon_set", "slide_icon_set", "icon_fold_zone"]) {
+            if (ik in res) { delete res[ik]; modified = true; }
+          }
         }
 
         // (d) 彻底去除首页顶部「多多买菜（明天达）」「百亿补贴（大牌正品）」双横卡、双12大促横幅、新人专区与搜索框预填广告词
@@ -237,6 +240,10 @@
           res.carousel_banner_visible = false;
           if (res.template_ext && typeof res.template_ext === "object" && res.template_ext.is_show_mc) {
             res.template_ext.is_show_mc = false;
+            modified = true;
+          }
+          if (res.timeline_visible) {
+            res.timeline_visible = false;
             modified = true;
           }
           for (const directKey of [
@@ -247,6 +254,9 @@
             "new_user_zone",
             "new_user_zone_dy",
             "new_user_zone_v2",
+            "old_user_zone",
+            "old_user_zone_dy",
+            "old_user_zone_v2",
             "ad_module",
             "timeline"
           ]) {
@@ -277,6 +287,9 @@
               "new_user_zone",
               "new_user_zone_dy",
               "new_user_zone_v2",
+              "old_user_zone",
+              "old_user_zone_dy",
+              "old_user_zone_v2",
               "ad_module",
               "jiyun_entrance",
               "community_goods",
@@ -286,7 +299,11 @@
               "fresh_info",
               "maicai_entrance"
             ]);
-            if (args.hide_icon_set) dropModules.add("icon_set");
+            if (args.hide_icon_set) {
+              dropModules.add("icon_set");
+              dropModules.add("slide_icon_set");
+              dropModules.add("icon_fold_zone");
+            }
             if (!args.keep_subsidy) {
               dropModules.add("billion_subsidy_entrance");
               dropModules.add("billion_subsidy_entrance_dy");
@@ -415,7 +432,7 @@
         delete obj.shipping.banner_above_recommend;
         modified = true;
       }
-    } else if (url.includes("/search")) {
+    } else if (/\/search(?:\?|$)/.test(url)) {
       if ("expansion" in obj) { delete obj.expansion; modified = true; }
     }
 

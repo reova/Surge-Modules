@@ -1,22 +1,18 @@
-#!name = 腾讯视频去广告（协议净化版）v1.21
-#!desc = 由上游 Surge 模块 TencentVideoAdBlock 自动编译为 Loon 插件：基于 ZenmoFeiShi 协议逻辑适配 Surge 二进制接口（v1.21）：顶部频道栏不再被强推新剧 / 活动专题标签；去除开屏广告、前贴/中插/暂停广告、首页焦点与信息流广告、视频详情页横幅与双列推荐流广告及个人中心广告。默认保留底栏全部入口，可在模块参数中按需开启底栏精简。
+#!name = 腾讯视频去广告（iPhone 版）
+#!desc = Surge 模块 TencentVideoAdBlock v1.21 的 Loon 插件版（手机端腾讯视频专用，iPad 腾讯视频 HD 请装 iPad 版）：顶部频道栏不再被强推新剧 / 活动标签，去除开屏广告、前贴 / 中插 / 暂停广告、首页焦点与信息流广告、详情页横幅与双列推荐流广告、个人中心广告与底部「更多功能」。底栏全部保留。首次启用请先卸载重装一次腾讯视频以清除本地缓存广告。
 #!author = Hey-sayiwanna
 #!homepage = https://github.com/reova/Surge-Modules
 #!system = iOS
 #!date = 2026-12-07
 #!tag = 去广告
 
-[Argument]
-cut_tabs = switch,false,tag=精简底部导航栏,desc=是否精简底部导航栏（0=保留全部底栏含短剧与消息，1=仅保留首页/会员专区/个人中心）
-drop_more = switch,true,tag=隐藏个人中心底部“更多功能”区域,desc=是否隐藏个人中心底部“更多功能”区域（1=隐藏，0=保留）
-
 [Rule]
-# 阻断已纳入 MitM 域名的 QUIC（防止 HTTP/3 绕过解密）
+# 阻断需解密接口的 QUIC，防止 HTTP/3 绕过 MitM
 AND,((DOMAIN,i.video.qq.com),(PROTOCOL,QUIC)),REJECT
 AND,((DOMAIN,iacc.qq.com),(PROTOCOL,QUIC)),REJECT
 AND,((DOMAIN,config.ab.qq.com),(PROTOCOL,QUIC)),REJECT
-AND,((DOMAIN,rdelivery.qq.com),(PROTOCOL,QUIC)),REJECT
 
+# 私有旁路调度域名（和 Surge 版相同）
 DOMAIN,iacc.stgw.qq.com,REJECT
 DOMAIN,tacc.video.qq.com,REJECT
 DOMAIN,v6-accvideo.wns.qq.com,REJECT
@@ -24,9 +20,8 @@ DOMAIN,accvideo.wns.qq.com,REJECT
 DOMAIN,disp-qryapi.3g.qq.com,REJECT
 
 [Script]
-http-request ^https?:\/\/i\.video\.qq\.com\/(?:\?.*)?$ script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/Txvideoad.surge.v1.21.js, requires-body=true, binary-body-mode=true, timeout=10, argument={cut_tabs,drop_more}, tag=TxVideo-tRPC-Req
-http-response ^https?:\/\/(?:i\.video\.qq\.com\/|iacc\.qq\.com\/|config\.ab\.qq\.com\/tab\/GetTabRemoteConfig)(?:\?.*)?$ script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/Txvideoad.surge.v1.21.js, requires-body=true, binary-body-mode=true, timeout=10, argument={cut_tabs,drop_more}, tag=TxVideo-Binary-Resp
-http-response ^https:\/\/rdelivery\.qq\.com\/v1\/sdkconfig\/get(?:\?.*)?$ script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/Txvideoad.surge.v1.21.js, requires-body=true, timeout=10, argument={cut_tabs,drop_more}, tag=TxVideo-RDelivery-Resp
+http-request ^https?:\/\/i\.video\.qq\.com\/(?:\?.*)?$ script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/Txvideoad.surge.v1.21.js, requires-body=true, binary-body-mode=true, timeout=10, tag=腾讯视频请求去广告
+http-response ^https?:\/\/(?:i\.video\.qq\.com\/|iacc\.qq\.com\/|config\.ab\.qq\.com\/tab\/GetTabRemoteConfig)(?:\?.*)?$ script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/Txvideoad.surge.v1.21.js, requires-body=true, binary-body-mode=true, timeout=10, tag=腾讯视频二进制去广告
 
 [Mitm]
-hostname = i.video.qq.com, iacc.qq.com, config.ab.qq.com, rdelivery.qq.com
+hostname = i.video.qq.com, iacc.qq.com, config.ab.qq.com
