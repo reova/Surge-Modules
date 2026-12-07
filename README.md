@@ -44,6 +44,12 @@ https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/WeiboPure.qx.
 https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/JDPure.sgmodule
 ```
 
+**京东 / 京东外卖（Loon 测试）** 插件订阅链接：
+
+```text
+https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/JDPure.plugin
+```
+
 **京东 / 京东外卖（Quantumult X）** 重写订阅链接（只加这一个就行）：
 
 ```text
@@ -54,6 +60,12 @@ https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/JDPure.qx.con
 
 ```text
 https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/PDDPure.sgmodule
+```
+
+**拼多多（Loon 测试）** 插件订阅链接：
+
+```text
+https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/PDDPure.plugin
 ```
 
 ## 二、Surge 更新方式

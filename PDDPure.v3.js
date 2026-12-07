@@ -1,4 +1,5 @@
 // PDDPure.v3.js — 拼多多去广告与底栏/首页(含长辈版)/个人中心极致精简脚本 (Hey-sayiwanna)
+// v3（含 Loon 兼容）：新增 Loon 插件（PDDPure.plugin）原生兼容：支持 Loon 的对象型 $argument（含布尔开关与中文单选下拉项）及请求阶段本地秒回；Surge 下行为完全不变
 // v3：去掉个人中心底部「优惠券即将过期」红包横幅（personal_banner）；商品页右下角「问一问」AI 按钮可选隐藏（默认保留）；
 //     商品页没有要删的内容时不解析、不重写（大响应更快）；同一份脚本兼容 Quantumult X（PDDPure.qx.conf），Surge 下其余行为不变
 (() => {
@@ -50,23 +51,54 @@
     "去除信息流广告": "clean_feed_ad", clean_feed_ad: "clean_feed_ad",
     "隐藏商品页问一问": "hide_ai", hide_ai: "hide_ai"
   };
-  // Surge 用模块参数；Quantumult X 没有模块参数，可在 QX 本地存储 PDDPure_args 里写同样格式（如 隐藏商品页问一问=1），不写就用默认值
-  let argStr = typeof $argument === "string" ? $argument : "";
-  if (!argStr && typeof $prefs !== "undefined") {
-    try { argStr = $prefs.valueForKey("PDDPure_args") || ""; } catch (_) {}
-  }
-  if (argStr.length > 0) {
-    for (const pair of argStr.split("&")) {
-      const eq = pair.indexOf("=");
-      if (eq <= 0) continue;
-      let k = pair.slice(0, eq).trim();
-      let v = pair.slice(eq + 1).trim();
-      try { k = decodeURIComponent(k); } catch (_) {}
-      try { v = decodeURIComponent(v); } catch (_) {}
-      const mapped = ARG_MAP[k];
-      if (mapped && v !== "" && !v.startsWith("{{{")) {
-        const n = Number(v);
-        args[mapped] = Number.isNaN(n) ? v : n;
+  // Surge 用字符串模块参数；Loon 插件用对象型 $argument（含布尔开关与中文下拉选项）
+  const TOP_OPT_LABELS = {
+    "保留文字分类去图标": 2,
+    "仅留推荐": 1,
+    "保持原样": 0
+  };
+  const applyPddArg = (rawK, rawV) => {
+    const mapped = ARG_MAP[rawK];
+    if (!mapped || rawV === undefined || rawV === null || rawV === "") return;
+    if (typeof rawV === "boolean") {
+      args[mapped] = rawV ? 1 : 0;
+      return;
+    }
+    const s = String(rawV).trim();
+    if (!s || s.startsWith("{{{")) return;
+    if (s === "true") { args[mapped] = 1; return; }
+    if (s === "false") { args[mapped] = 0; return; }
+    if (mapped === "clean_top_opts" && Object.prototype.hasOwnProperty.call(TOP_OPT_LABELS, s)) {
+      args[mapped] = TOP_OPT_LABELS[s];
+      return;
+    }
+    const n = Number(s);
+    args[mapped] = Number.isNaN(n) ? s : n;
+  };
+  if (typeof $argument === "object" && $argument !== null) {
+    for (const k of Object.keys($argument)) applyPddArg(k, $argument[k]);
+  } else {
+    let argStr = typeof $argument === "string" ? $argument : "";
+    if (!argStr && typeof $prefs !== "undefined") {
+      try { argStr = $prefs.valueForKey("PDDPure_args") || ""; } catch (_) {}
+    }
+    const trimmed = argStr.trim();
+    if (trimmed.startsWith("{") && trimmed.endsWith("}")) {
+      try {
+        const parsedObj = JSON.parse(trimmed);
+        if (parsedObj && typeof parsedObj === "object") {
+          for (const k of Object.keys(parsedObj)) applyPddArg(k, parsedObj[k]);
+        }
+      } catch (_) {}
+    } else if (trimmed.length > 0) {
+      for (const pair of trimmed.split("&")) {
+        const eq = pair.indexOf("=");
+        if (eq <= 0) continue;
+        let k = pair.slice(0, eq).trim();
+        let v = pair.slice(eq + 1).trim();
+        try { k = decodeURIComponent(k); } catch (_) {}
+        try { v = decodeURIComponent(v); } catch (_) {}
+        applyPddArg(k, v);
       }
     }
   }
