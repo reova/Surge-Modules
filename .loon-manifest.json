@@ -1,0 +1,68 @@
+{
+  "upstreamRepo": "Hey-sayiwanna/Surge-Modules",
+  "upstreamSha": "9928340c3f3008dd30537ee54a5db7b45abd9118",
+  "upstreamDate": "2026-12-07",
+  "plugins": [
+    {
+      "file": "AppleDirect.plugin",
+      "name": "苹果直连 v8（仅 App Store / Apple Music / 图书 / 云上贵州直连 + 广告秒断）",
+      "origin": "compiled-sgmodule",
+      "mockJs": null
+    },
+    {
+      "file": "JDPure.plugin",
+      "name": "京东去广告与界面极致精简",
+      "origin": "upstream-plugin",
+      "mockJs": null
+    },
+    {
+      "file": "PDDPure.plugin",
+      "name": "拼多多去广告与界面极致精简（测试版）",
+      "origin": "upstream-plugin",
+      "mockJs": null
+    },
+    {
+      "file": "SanlianPure.plugin",
+      "name": "SanlianPure",
+      "origin": "compiled-sgmodule",
+      "mockJs": "SanlianPure.loon-mock.js"
+    },
+    {
+      "file": "TencentVideoAdBlock.plugin",
+      "name": "腾讯视频去广告（协议净化版）v1.21",
+      "origin": "compiled-sgmodule",
+      "mockJs": null
+    },
+    {
+      "file": "TencentVideoHD-iPad.plugin",
+      "name": "腾讯视频 HD 去广告（iPad 测试版）",
+      "origin": "upstream-plugin",
+      "mockJs": null
+    },
+    {
+      "file": "WeiboPure.plugin",
+      "name": "微博去广告与极致精简（测试版）",
+      "origin": "upstream-plugin",
+      "mockJs": null
+    }
+  ],
+  "files": [
+    ".nojekyll",
+    "AppleDirect.plugin",
+    "JDPure.plugin",
+    "PDDPure.plugin",
+    "README.md",
+    "SanlianPure.plugin",
+    "TencentVideoAdBlock.plugin",
+    "TencentVideoHD-iPad.plugin",
+    "WeiboPure.plugin",
+    "index.html",
+    "scripts/JDPure.v18.js",
+    "scripts/PDDPure.v3.js",
+    "scripts/SanlianPure.loon-mock.js",
+    "scripts/SanlianPure.v10.js",
+    "scripts/Txvideoad.ipad.v1.21.js",
+    "scripts/Txvideoad.surge.v1.21.js",
+    "scripts/WeiboPure.v20.js"
+  ]
+}

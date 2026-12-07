@@ -3,118 +3,127 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Surge-Modules 一键安装</title>
+  <title>Loon 插件自动同步与编译仓库</title>
   <style>
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: #f6f7f9;
-      color: #1f2328;
-      line-height: 1.5;
-    }
-    main {
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 28px 16px 40px;
-    }
-    h1 {
-      margin: 0 0 8px;
-      font-size: 28px;
-      letter-spacing: 0;
-    }
-    h2 {
-      margin: 28px 0 8px;
-      font-size: 20px;
-      letter-spacing: 0;
-    }
-    p {
-      color: #59636e;
-    }
-    .repo {
-      margin: 0 0 14px;
-      font-size: 14px;
-      word-break: break-all;
-    }
-    .repo a {
-      color: #0969da;
-      text-decoration: none;
-      font-weight: 600;
-    }
-    .repo a:hover {
-      text-decoration: underline;
-    }
-    .module {
-      margin: 12px 0;
-      padding: 16px;
-      border: 1px solid #d8dee4;
-      border-radius: 8px;
-      background: #fff;
-    }
-    .module h3 {
-      margin: 0 0 8px;
-      font-size: 17px;
-      letter-spacing: 0;
-    }
-    .module p {
-      margin: 0 0 12px;
-      font-size: 14px;
-    }
-    .button {
-      display: inline-flex;
-      min-height: 40px;
-      align-items: center;
-      justify-content: center;
-      margin: 0 8px 8px 0;
-      padding: 0 14px;
-      border-radius: 8px;
-      border: 1px solid #0969da;
-      color: #fff;
-      background: #0969da;
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 14px;
-    }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f6f7f9; color: #1f2328; line-height: 1.55; }
+    main { max-width: 780px; margin: 0 auto; padding: 28px 16px 44px; }
+    h1 { margin: 0 0 8px; font-size: 26px; }
+    h2 { margin: 28px 0 10px; font-size: 19px; }
+    p { color: #59636e; margin: 0 0 12px; font-size: 14px; }
+    .repo a { color: #0969da; text-decoration: none; font-weight: 600; }
+    .repo a:hover { text-decoration: underline; }
+    .module { margin: 12px 0; padding: 16px; border: 1px solid #d8dee4; border-radius: 10px; background: #fff; }
+    .head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .module h3 { margin: 0; font-size: 17px; }
+    .meta { font-size: 12px; color: #6e7781; margin-bottom: 8px; }
+    .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 600; }
+    .badge.official { background: #dafbe1; color: #116329; }
+    .badge.auto { background: #ddf4ff; color: #0969da; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .button { display: inline-flex; min-height: 38px; align-items: center; justify-content: center; padding: 0 14px; border-radius: 8px; border: 1px solid #0969da; color: #fff; background: #0969da; text-decoration: none; font-weight: 600; font-size: 14px; }
+    .button.secondary { background: #fff; color: #0969da; }
+    code { background: #f0f2f5; padding: 1px 5px; border-radius: 4px; font-size: 12px; }
   </style>
 </head>
 <body>
   <main>
-    <h1>Surge-Modules</h1>
-    <p>启用前请先安装并信任 MITM 证书，开启 HTTPS 解密并开启屏蔽 QUIC。首次启用腾讯视频 HD 或京东模块时，建议先卸载重装一次对应 App 以清除本地缓存广告。</p>
+    <h1>Loon 插件合集（自动同步编译）</h1>
+    <p>本仓库 fork 自 <a href="https://github.com/Hey-sayiwanna/Surge-Modules">Hey-sayiwanna/Surge-Modules</a>，通过 GitHub Actions 自动拉取上游更新并全量适配为 Loon 插件。启用前请在 Loon 中开启 MitM（HTTPS 解密）并信任证书。</p>
+    <p class="repo">当前仓库：<a href="https://github.com/reova/Surge-Modules">reova/Surge-Modules</a> · 已同步上游提交：<code>9928340</code></p>
 
-    <h2>去广告与精简模块</h2>
-    <p class="repo">仓库地址：<a href="https://github.com/Hey-sayiwanna/Surge-Modules">https://github.com/Hey-sayiwanna/Surge-Modules</a></p>
-
+    <h2>全部 Loon 插件（共 7 个）</h2>
     <section class="module">
-      <h3>腾讯视频 HD（iPad 端）</h3>
-      <p>适配腾讯视频 HD 9.04.90，专为 iPad 端定制，请勿与手机端混装。</p>
-      <a class="button" href="surge:///install-module?url=https%3A%2F%2Fraw.githubusercontent.com%2FHey-sayiwanna%2FSurge-Modules%2Fmain%2FTencentVideoHD-iPad.sgmodule">导入 Surge</a>
-      <a class="button" href="loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FHey-sayiwanna%2FSurge-Modules%2Fmain%2FTencentVideoHD-iPad.plugin">导入 Loon（测试）</a>
+      <div class="head">
+        <h3>苹果直连 v8（仅 App Store / Apple Music / 图书 / 云上贵州直连 + 广告秒断）</h3>
+        <span class="badge auto">Surge 模块自动编译</span>
+      </div>
+      <p class="meta">文件：<code>AppleDirect.plugin</code> · 平台：iOS,iPadOS · 分类：分流</p>
+      <p>由上游 Surge 模块 AppleDirect 自动编译为 Loon 插件：白名单精简架构：仅对 App Store（浏览/搜索/预览视频/下载更新，含 se2 与 apptrailers）、Apple Music（流媒体与曲库，排除 tv.applemusic.com）、Apple 图书（books.apple.com / books.itunes.apple.com / apple-ibooks.cn）及中国区云上贵州（icloud.com.cn / icloud-content.com.cn / apple.com.cn）走 DIRECT 直连提速；其余苹果服务（Apple News、Apple 播客、Apple TV 策略组、定位、地图、天气、国际区 iCloud 等）完全不触碰，交由外层配置各自策略组分流；同时用 pre-matching + REJECT-NO-DROP 秒断 fides-pol 空记录域名、Apple Search Ads 归因（api-adservices.apple.com）与内置 iAd 广告。</p>
+      <div class="actions">
+        <a class="button" href="loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Freova%2FSurge-Modules%2Fmain%2FAppleDirect.plugin">一键导入 Loon</a>
+        <a class="button secondary" href="https://raw.githubusercontent.com/reova/Surge-Modules/main/AppleDirect.plugin" target="_blank" rel="noopener">查看原始插件</a>
+      </div>
     </section>
 
     <section class="module">
-      <h3>微博 / 微博轻享版</h3>
-      <p>单模块同时接管微博主版与微博轻享版（7.2.7），轻享版可在「我的 - 设置 - 极简模式」调整开关。</p>
-      <a class="button" href="surge:///install-module?url=https%3A%2F%2Fraw.githubusercontent.com%2FHey-sayiwanna%2FSurge-Modules%2Fmain%2FWeiboPure.sgmodule">导入 Surge</a>
-      <a class="button" href="loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FHey-sayiwanna%2FSurge-Modules%2Fmain%2FWeiboPure.plugin">导入 Loon（测试）</a>
-      <a class="button" href="quantumult-x:///add-resource?remote-resource=%7B%22rewrite_remote%22%3A%5B%22https%3A%2F%2Fraw.githubusercontent.com%2FHey-sayiwanna%2FSurge-Modules%2Fmain%2FWeiboPure.qx.conf%2C%20tag%3D%E5%BE%AE%E5%8D%9A%E5%8E%BB%E5%B9%BF%E5%91%8A(%E6%B5%8B%E8%AF%95)%2C%20update-interval%3D86400%2C%20opt-parser%3Dfalse%2C%20enabled%3Dtrue%22%5D%7D">导入 Quantumult X（测试）</a>
+      <div class="head">
+        <h3>京东去广告与界面极致精简</h3>
+        <span class="badge official">上游官方插件适配</span>
+      </div>
+      <p class="meta">文件：<code>JDPure.plugin</code> · 平台：iOS,iPadOS · 分类：去广告</p>
+      <p>Surge 模块 JDPure v19 的 Loon 插件版，同时接管京东与京东外卖 App，去开屏、弹窗、首页营销图标与各页广告。可视化开关在京东「我的 → 设置 → 去广告设置」，也可直接在插件参数里改。</p>
+      <div class="actions">
+        <a class="button" href="loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Freova%2FSurge-Modules%2Fmain%2FJDPure.plugin">一键导入 Loon</a>
+        <a class="button secondary" href="https://raw.githubusercontent.com/reova/Surge-Modules/main/JDPure.plugin" target="_blank" rel="noopener">查看原始插件</a>
+      </div>
     </section>
 
     <section class="module">
-      <h3>京东 / 京东外卖</h3>
-      <p>适配京东 16.2.0 与京东外卖 16.1.83，可视化开关在京东「我的 - 设置 - 去广告设置」，QuanX 只加这一个重写即可。</p>
-      <a class="button" href="surge:///install-module?url=https%3A%2F%2Fraw.githubusercontent.com%2FHey-sayiwanna%2FSurge-Modules%2Fmain%2FJDPure.sgmodule">导入 Surge</a>
-      <a class="button" href="loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FHey-sayiwanna%2FSurge-Modules%2Fmain%2FJDPure.plugin">导入 Loon（测试）</a>
-      <a class="button" href="quantumult-x:///add-resource?remote-resource=%7B%22rewrite_remote%22%3A%5B%22https%3A%2F%2Fraw.githubusercontent.com%2FHey-sayiwanna%2FSurge-Modules%2Fmain%2FJDPure.qx.conf%2C%20tag%3D%E4%BA%AC%E4%B8%9C%E5%8E%BB%E5%B9%BF%E5%91%8A%2C%20update-interval%3D86400%2C%20opt-parser%3Dfalse%2C%20enabled%3Dtrue%22%5D%7D">导入 Quantumult X</a>
+      <div class="head">
+        <h3>拼多多去广告与界面极致精简（测试版）</h3>
+        <span class="badge official">上游官方插件适配</span>
+      </div>
+      <p class="meta">文件：<code>PDDPure.plugin</code> · 平台：iOS,iPadOS · 分类：去广告</p>
+      <p>Surge 模块 PDDPure v6 的 Loon 插件测试版：拦截 QUIC、HTTPDNS 与 Titan 裸 TCP 私有长连接，同时接管标准版与长辈版首页，去开屏、弹窗、金刚区与大促横幅，底栏精简为「首页 · 聊天 · 个人中心」。首次启用建议卸载重装一次拼多多以清除本地缓存。</p>
+      <div class="actions">
+        <a class="button" href="loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Freova%2FSurge-Modules%2Fmain%2FPDDPure.plugin">一键导入 Loon</a>
+        <a class="button secondary" href="https://raw.githubusercontent.com/reova/Surge-Modules/main/PDDPure.plugin" target="_blank" rel="noopener">查看原始插件</a>
+      </div>
     </section>
 
     <section class="module">
-      <h3>拼多多</h3>
-      <p>适配拼多多 8.34.0，同时接管标准版与长辈版首页，底栏精简为「首页 · 聊天 · 个人中心」。</p>
-      <a class="button" href="surge:///install-module?url=https%3A%2F%2Fraw.githubusercontent.com%2FHey-sayiwanna%2FSurge-Modules%2Fmain%2FPDDPure.sgmodule">导入 Surge</a>
-      <a class="button" href="loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FHey-sayiwanna%2FSurge-Modules%2Fmain%2FPDDPure.plugin">导入 Loon（测试）</a>
+      <div class="head">
+        <h3>SanlianPure</h3>
+        <span class="badge auto">Surge 模块自动编译</span>
+      </div>
+      <p class="meta">文件：<code>SanlianPure.plugin</code> · 平台：iOS,iPadOS · 分类：去广告</p>
+      <p>由上游 Surge 模块 SanlianPure v14 自动编译为 Loon 插件。</p>
+      <div class="actions">
+        <a class="button" href="loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Freova%2FSurge-Modules%2Fmain%2FSanlianPure.plugin">一键导入 Loon</a>
+        <a class="button secondary" href="https://raw.githubusercontent.com/reova/Surge-Modules/main/SanlianPure.plugin" target="_blank" rel="noopener">查看原始插件</a>
+      </div>
     </section>
 
-    <p>如果浏览器没有弹出 Surge、Loon 或 Quantumult X，请在 Safari 中打开本页面，或点击上方仓库地址复制订阅链接手动添加。</p>
+    <section class="module">
+      <div class="head">
+        <h3>腾讯视频去广告（协议净化版）v1.21</h3>
+        <span class="badge auto">Surge 模块自动编译</span>
+      </div>
+      <p class="meta">文件：<code>TencentVideoAdBlock.plugin</code> · 平台：iOS · 分类：去广告</p>
+      <p>由上游 Surge 模块 TencentVideoAdBlock 自动编译为 Loon 插件：基于 ZenmoFeiShi 协议逻辑适配 Surge 二进制接口（v1.21）：顶部频道栏不再被强推新剧 / 活动专题标签；去除开屏广告、前贴/中插/暂停广告、首页焦点与信息流广告、视频详情页横幅与双列推荐流广告及个人中心广告。默认保留底栏全部入口，可在模块参数中按需开启底栏精简。</p>
+      <div class="actions">
+        <a class="button" href="loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Freova%2FSurge-Modules%2Fmain%2FTencentVideoAdBlock.plugin">一键导入 Loon</a>
+        <a class="button secondary" href="https://raw.githubusercontent.com/reova/Surge-Modules/main/TencentVideoAdBlock.plugin" target="_blank" rel="noopener">查看原始插件</a>
+      </div>
+    </section>
+
+    <section class="module">
+      <div class="head">
+        <h3>腾讯视频 HD 去广告（iPad 测试版）</h3>
+        <span class="badge official">上游官方插件适配</span>
+      </div>
+      <p class="meta">文件：<code>TencentVideoHD-iPad.plugin</code> · 平台：iPadOS · 分类：去广告</p>
+      <p>Surge 模块 TencentVideoHD-iPad v1.21 的 Loon 插件测试版（专为 iPad 腾讯视频 HD 定制，请勿与手机版混装）：顶部频道栏不再被强推新剧/活动标签，精准净化暂停广告、开屏等待与页面/二创广告，内置 API 与流媒体直连快速通道。首次启用请先卸载重装一次腾讯视频 HD 以清除本地缓存广告。</p>
+      <div class="actions">
+        <a class="button" href="loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Freova%2FSurge-Modules%2Fmain%2FTencentVideoHD-iPad.plugin">一键导入 Loon</a>
+        <a class="button secondary" href="https://raw.githubusercontent.com/reova/Surge-Modules/main/TencentVideoHD-iPad.plugin" target="_blank" rel="noopener">查看原始插件</a>
+      </div>
+    </section>
+
+    <section class="module">
+      <div class="head">
+        <h3>微博去广告与极致精简（测试版）</h3>
+        <span class="badge official">上游官方插件适配</span>
+      </div>
+      <p class="meta">文件：<code>WeiboPure.plugin</code> · 平台：iOS,iPadOS · 分类：去广告</p>
+      <p>Surge 模块 WeiboPure v20 的 Loon 插件测试版，单插件同时接管「微博」与「微博轻享版（原国际版）」：去开屏/信息流/评论区/视频流广告与投票水帖，阻断点赞领金币/红包弹窗，推荐频道防自动刷新并剔除官方强塞活动栏，去除左上角超话抽屉与 AI 智搜圆钮；轻享版可在「我 → 设置 → 极简模式」实时调整 15 项开关并解锁个性图标。</p>
+      <div class="actions">
+        <a class="button" href="loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Freova%2FSurge-Modules%2Fmain%2FWeiboPure.plugin">一键导入 Loon</a>
+        <a class="button secondary" href="https://raw.githubusercontent.com/reova/Surge-Modules/main/WeiboPure.plugin" target="_blank" rel="noopener">查看原始插件</a>
+      </div>
+    </section>
+
+    <p>如点击按钮未拉起 Loon，请在 Safari 中打开本页面，或点击「查看原始插件」复制链接至 Loon → 插件 中手动添加。</p>
   </main>
 </body>
 </html>

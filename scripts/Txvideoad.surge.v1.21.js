@@ -1,3 +1,14 @@
+// [Auto-generated Loon compatibility wrapper — upstream script preserved verbatim below]
+((__loonDone, __loonArg, __loonStore) => {
+  const $argument = (typeof __loonArg === "object" && __loonArg !== null)
+    ? Object.entries(__loonArg).map(([k, v]) => encodeURIComponent(k) + "=" + encodeURIComponent(typeof v === "boolean" ? (v ? "1" : "0") : String(v))).join("&")
+    : __loonArg;
+  const $done = (o) => {
+    if (o && o.body instanceof Uint8Array && (o.body.byteOffset !== 0 || o.body.byteLength !== o.body.buffer.byteLength)) {
+      o = Object.assign({}, o, { body: new Uint8Array(o.body) });
+    }
+    return __loonDone(o);
+  };
 /*
  * Txvideoad.surge.v1.21.js（v1.21：删除顶部频道栏里被强推的新剧 / 活动专题标签；其余逻辑与 Txvideoad.surge.js 相同）
  * Upstream logic: TG@ZenMoFiShi (TxvideoAD.snippet / Txvideoad.js, 2026-11-03)
@@ -922,3 +933,4 @@
   }
   main();
 })();
+})($done, typeof $argument !== "undefined" ? $argument : undefined);

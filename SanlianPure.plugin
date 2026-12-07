@@ -1,0 +1,29 @@
+#!name = SanlianPure
+#!desc = 由上游 Surge 模块 SanlianPure v14 自动编译为 Loon 插件。
+#!author = Hey-sayiwanna
+#!homepage = https://github.com/reova/Surge-Modules
+#!system = iOS,iPadOS
+#!date = 2026-12-07
+#!tag = 去广告
+
+[Rule]
+DOMAIN-SUFFIX,growingio.com,REJECT
+DOMAIN,sysdk.cl2009.com,REJECT
+DOMAIN,sylogs.cl2009.com,REJECT
+DOMAIN,api.ipify.org,REJECT
+DOMAIN-SUFFIX,lifeweek.com.cn,DIRECT
+DOMAIN-SUFFIX,zdline.cn,DIRECT
+DOMAIN,zhongdu.oss-cn-beijing.aliyuncs.com,DIRECT
+
+[Script]
+# 本地 Map Local 响应（由 Loon http-request 脚本 0ms 秒回）
+http-request ^https?:\/\/apis\.lifeweek\.com\.cn\/+user\/dialogs(?:\?|$) script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/SanlianPure.loon-mock.js, requires-body=false, timeout=5, tag=SanlianPure-LocalMock-1
+http-request ^https?:\/\/apis\.lifeweek\.com\.cn\/+(?:vip\/loadRenewGlobal|zhuanlan\/getSellCoursePackage)(?:\?|$) script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/SanlianPure.loon-mock.js, requires-body=false, timeout=5, tag=SanlianPure-LocalMock-2
+http-request ^https?:\/\/apis\.lifeweek\.com\.cn\/+index\/receiveExperienceVip(?:\?|$) script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/SanlianPure.loon-mock.js, requires-body=false, timeout=5, tag=SanlianPure-LocalMock-3
+http-request ^https?:\/\/apis\.lifeweek\.com\.cn\/+api\/coupon\/lq(?:\?|$) script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/SanlianPure.loon-mock.js, requires-body=false, timeout=5, tag=SanlianPure-LocalMock-4
+http-request ^https?:\/\/apis\.lifeweek\.com\.cn\/+api\/intelligentRecommendationController\/getYouzanXiaoe(?:\?|$) script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/SanlianPure.loon-mock.js, requires-body=false, timeout=5, tag=SanlianPure-LocalMock-5
+http-request ^https?:\/\/apputentnp99646\.h5\.(?:xiaoeknow|xet\.pomoho)\.com\/xe\.more-terminal\.h5\.no-login\/get\.xiaoe\.domain\/ script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/SanlianPure.loon-mock.js, requires-body=false, timeout=5, tag=SanlianPure-LocalMock-6
+http-response ^https?:\/\/apis\.lifeweek\.com\.cn\/+(?:index\/home\.do|user\/newindex\.do|api\/(?:baseConfig\/getIosNewConfig|cueWord\/cueWordList|informationFlow\/V1|NewHomepage\/magazine))(?:\?|$) script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/SanlianPure.v10.js, requires-body=true, timeout=6, tag=SanlianPure-Core
+
+[Mitm]
+hostname = apis.lifeweek.com.cn, apputentnp99646.h5.xiaoeknow.com, apputentnp99646.h5.xet.pomoho.com
