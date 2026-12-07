@@ -23,12 +23,25 @@
       letter-spacing: 0;
     }
     h2 {
-      margin: 28px 0 12px;
+      margin: 28px 0 8px;
       font-size: 20px;
       letter-spacing: 0;
     }
     p {
       color: #59636e;
+    }
+    .repo {
+      margin: 0 0 14px;
+      font-size: 14px;
+      word-break: break-all;
+    }
+    .repo a {
+      color: #0969da;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .repo a:hover {
+      text-decoration: underline;
     }
     .module {
       margin: 12px 0;
@@ -54,17 +67,12 @@
       margin: 0 8px 8px 0;
       padding: 0 14px;
       border-radius: 8px;
-      border: 1px solid #d8dee4;
-      color: #1f2328;
-      background: #fff;
+      border: 1px solid #0969da;
+      color: #fff;
+      background: #0969da;
       text-decoration: none;
       font-weight: 600;
       font-size: 14px;
-    }
-    .primary {
-      color: #fff;
-      background: #0969da;
-      border-color: #0969da;
     }
   </style>
 </head>
@@ -74,42 +82,36 @@
     <p>启用前请先安装并信任 MITM 证书，开启 HTTPS 解密并开启屏蔽 QUIC。首次启用腾讯视频 HD 或京东模块时，建议先卸载重装一次对应 App 以清除本地缓存广告。</p>
 
     <h2>去广告与精简模块</h2>
+    <p class="repo">仓库地址：<a href="https://github.com/Hey-sayiwanna/Surge-Modules">https://github.com/Hey-sayiwanna/Surge-Modules</a></p>
 
     <section class="module">
       <h3>腾讯视频 HD（iPad 端）</h3>
       <p>适配腾讯视频 HD 9.04.90，专为 iPad 端定制，请勿与手机端混装。</p>
-      <a class="button primary" href="surge:///install-module?url=https%3A%2F%2Fraw.githubusercontent.com%2FHey-sayiwanna%2FSurge-Modules%2Fmain%2FTencentVideoHD-iPad.sgmodule">导入 Surge</a>
-      <a class="button" href="https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/TencentVideoHD-iPad.sgmodule">Surge 原始链接</a>
+      <a class="button" href="surge:///install-module?url=https%3A%2F%2Fraw.githubusercontent.com%2FHey-sayiwanna%2FSurge-Modules%2Fmain%2FTencentVideoHD-iPad.sgmodule">导入 Surge</a>
     </section>
 
     <section class="module">
       <h3>微博 / 微博轻享版</h3>
       <p>单模块同时接管微博主版与微博轻享版（7.2.7），轻享版可在「我的 - 设置 - 极简模式」调整开关。</p>
-      <a class="button primary" href="surge:///install-module?url=https%3A%2F%2Fraw.githubusercontent.com%2FHey-sayiwanna%2FSurge-Modules%2Fmain%2FWeiboPure.sgmodule">导入 Surge</a>
-      <a class="button primary" href="quantumult-x:///add-resource?remote-resource=%7B%22rewrite_remote%22%3A%5B%22https%3A%2F%2Fraw.githubusercontent.com%2FHey-sayiwanna%2FSurge-Modules%2Fmain%2FWeiboPure.qx.conf%2C%20tag%3D%E5%BE%AE%E5%8D%9A%E5%8E%BB%E5%B9%BF%E5%91%8A(%E6%B5%8B%E8%AF%95)%2C%20update-interval%3D86400%2C%20opt-parser%3Dfalse%2C%20enabled%3Dtrue%22%5D%7D">导入 Quantumult X（测试）</a>
-      <a class="button" href="https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/WeiboPure.sgmodule">Surge 原始链接</a>
-      <a class="button" href="https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/WeiboPure.qx.conf">QuanX 原始链接（测试）</a>
+      <a class="button" href="surge:///install-module?url=https%3A%2F%2Fraw.githubusercontent.com%2FHey-sayiwanna%2FSurge-Modules%2Fmain%2FWeiboPure.sgmodule">导入 Surge</a>
+      <a class="button" href="quantumult-x:///add-resource?remote-resource=%7B%22rewrite_remote%22%3A%5B%22https%3A%2F%2Fraw.githubusercontent.com%2FHey-sayiwanna%2FSurge-Modules%2Fmain%2FWeiboPure.qx.conf%2C%20tag%3D%E5%BE%AE%E5%8D%9A%E5%8E%BB%E5%B9%BF%E5%91%8A(%E6%B5%8B%E8%AF%95)%2C%20update-interval%3D86400%2C%20opt-parser%3Dfalse%2C%20enabled%3Dtrue%22%5D%7D">导入 Quantumult X（测试）</a>
     </section>
 
     <section class="module">
       <h3>京东 / 京东外卖</h3>
       <p>适配京东 16.2.0 与京东外卖 16.1.83，可视化开关在京东「我的 - 设置 - 去广告设置」，QuanX 只加这一个重写即可。</p>
-      <a class="button primary" href="surge:///install-module?url=https%3A%2F%2Fraw.githubusercontent.com%2FHey-sayiwanna%2FSurge-Modules%2Fmain%2FJDPure.sgmodule">导入 Surge</a>
-      <a class="button primary" href="quantumult-x:///add-resource?remote-resource=%7B%22rewrite_remote%22%3A%5B%22https%3A%2F%2Fraw.githubusercontent.com%2FHey-sayiwanna%2FSurge-Modules%2Fmain%2FJDPure.qx.conf%2C%20tag%3D%E4%BA%AC%E4%B8%9C%E5%8E%BB%E5%B9%BF%E5%91%8A%2C%20update-interval%3D86400%2C%20opt-parser%3Dfalse%2C%20enabled%3Dtrue%22%5D%7D">导入 Quantumult X</a>
-      <a class="button" href="https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/JDPure.sgmodule">Surge 原始链接</a>
-      <a class="button" href="https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/JDPure.qx.conf">QuanX 原始链接</a>
+      <a class="button" href="surge:///install-module?url=https%3A%2F%2Fraw.githubusercontent.com%2FHey-sayiwanna%2FSurge-Modules%2Fmain%2FJDPure.sgmodule">导入 Surge</a>
+      <a class="button" href="quantumult-x:///add-resource?remote-resource=%7B%22rewrite_remote%22%3A%5B%22https%3A%2F%2Fraw.githubusercontent.com%2FHey-sayiwanna%2FSurge-Modules%2Fmain%2FJDPure.qx.conf%2C%20tag%3D%E4%BA%AC%E4%B8%9C%E5%8E%BB%E5%B9%BF%E5%91%8A%2C%20update-interval%3D86400%2C%20opt-parser%3Dfalse%2C%20enabled%3Dtrue%22%5D%7D">导入 Quantumult X</a>
     </section>
 
     <section class="module">
       <h3>拼多多</h3>
       <p>适配拼多多 8.34.0，同时接管标准版与长辈版首页，底栏精简为「首页 · 聊天 · 个人中心」。</p>
-      <a class="button primary" href="surge:///install-module?url=https%3A%2F%2Fraw.githubusercontent.com%2FHey-sayiwanna%2FSurge-Modules%2Fmain%2FPDDPure.sgmodule">导入 Surge</a>
-      <a class="button primary" href="quantumult-x:///add-resource?remote-resource=%7B%22rewrite_remote%22%3A%5B%22https%3A%2F%2Fraw.githubusercontent.com%2FHey-sayiwanna%2FSurge-Modules%2Fmain%2FPDDPure.qx.conf%2C%20tag%3D%E6%8B%BC%E5%A4%9A%E5%A4%9A%E5%8E%BB%E5%B9%BF%E5%91%8A(%E6%B5%8B%E8%AF%95)%2C%20update-interval%3D86400%2C%20opt-parser%3Dfalse%2C%20enabled%3Dtrue%22%5D%7D">导入 Quantumult X（测试）</a>
-      <a class="button" href="https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/PDDPure.sgmodule">Surge 原始链接</a>
-      <a class="button" href="https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/PDDPure.qx.conf">QuanX 原始链接（测试）</a>
+      <a class="button" href="surge:///install-module?url=https%3A%2F%2Fraw.githubusercontent.com%2FHey-sayiwanna%2FSurge-Modules%2Fmain%2FPDDPure.sgmodule">导入 Surge</a>
+      <a class="button" href="quantumult-x:///add-resource?remote-resource=%7B%22rewrite_remote%22%3A%5B%22https%3A%2F%2Fraw.githubusercontent.com%2FHey-sayiwanna%2FSurge-Modules%2Fmain%2FPDDPure.qx.conf%2C%20tag%3D%E6%8B%BC%E5%A4%9A%E5%A4%9A%E5%8E%BB%E5%B9%BF%E5%91%8A(%E6%B5%8B%E8%AF%95)%2C%20update-interval%3D86400%2C%20opt-parser%3Dfalse%2C%20enabled%3Dtrue%22%5D%7D">导入 Quantumult X（测试）</a>
     </section>
 
-    <p>如果 Safari 没有弹出 Surge 或 Quantumult X，请长按原始链接复制，在客户端的模块或重写页面手动添加。</p>
+    <p>如果浏览器没有弹出 Surge 或 Quantumult X，请在 Safari 中打开本页面，或点击上方仓库地址复制订阅链接手动添加。</p>
   </main>
 </body>
 </html>
