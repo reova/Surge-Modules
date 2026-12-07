@@ -8,7 +8,7 @@
 > 首次启用本模块时，请先 **卸载并重新安装腾讯视频 / 腾讯视频 HD App**，以确保清除 App 本地缓存的广告视频。
 > 完成后，请安装并信任 Surge MITM 证书，开启 HTTPS 解密，并开启屏蔽 QUIC。
 
-一键导入页面（包含腾讯视频 HD、微博、京东、拼多多的 Surge / Quantumult X 一键导入）：https://hey-sayiwanna.github.io/Surge-Modules/
+一键安装页面（包含腾讯视频 HD、微博、京东、拼多多模块）：https://hey-sayiwanna.github.io/Surge-Modules/
 
 ## 一、安装
 
@@ -26,19 +26,13 @@ https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/TencentVideoA
 https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/TencentVideoHD-iPad.sgmodule
 ```
 
-**iPad 端（Quantumult X）** 重写订阅链接（只加这一个就行）：
-
-```text
-https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/TencentVideoHD-iPad.qx.conf
-```
-
 **微博 / 微博轻享版** 模块订阅链接：
 
 ```text
 https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/WeiboPure.sgmodule
 ```
 
-**微博 / 微博轻享版（Quantumult X）** 重写订阅链接（只加这一个就行）：
+**微博 / 微博轻享版（Quantumult X 测试）** 重写订阅链接（只加这一个就行）：
 
 ```text
 https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/WeiboPure.qx.conf
@@ -62,7 +56,7 @@ https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/JDPure.qx.con
 https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/PDDPure.sgmodule
 ```
 
-**拼多多（Quantumult X）** 重写订阅链接（只加这一个就行）：
+**拼多多（Quantumult X 测试）** 重写订阅链接（只加这一个就行）：
 
 ```text
 https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/PDDPure.qx.conf

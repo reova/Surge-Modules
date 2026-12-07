@@ -1,866 +1,115 @@
-<!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark">
+<!doctype html>
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="theme-color" content="#0b1120" id="metaThemeColor">
-  <title>Surge &amp; Quantumult X 去广告模块一键导入</title>
-  <script>
-    (function () {
-      var saved = "dark";
-      try {
-        var v = localStorage.getItem("sm_portal_theme");
-        if (v === "light" || v === "dark") saved = v;
-      } catch (e) {}
-      document.documentElement.setAttribute("data-theme", saved);
-      var meta = document.getElementById("metaThemeColor");
-      if (meta) meta.setAttribute("content", saved === "light" ? "#eef2f9" : "#0b1120");
-    })();
-  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Surge-Modules 一键安装</title>
   <style>
-    :root,
-    html[data-theme="dark"] {
-      --bg: #0b1120;
-      --bg-glow-1: rgba(56, 189, 248, 0.11);
-      --bg-glow-2: rgba(99, 102, 241, 0.10);
-      --card-bg: rgba(23, 32, 51, 0.78);
-      --card-border: rgba(148, 163, 184, 0.16);
-      --card-hover-border: rgba(148, 163, 184, 0.28);
-      --pill-bg: rgba(15, 23, 42, 0.72);
-      --pill-active: rgba(51, 65, 85, 0.92);
-      --text-main: #f1f5f9;
-      --text-sub: #94a3b8;
-      --text-muted: #64748b;
-      --surge-bg: #2563eb;
-      --surge-hover: #1d4ed8;
-      --surge-text: #ffffff;
-      --qx-bg: rgba(139, 92, 246, 0.18);
-      --qx-border: rgba(167, 139, 250, 0.38);
-      --qx-text: #ddd6fe;
-      --qx-hover: rgba(139, 92, 246, 0.28);
-      --ghost-bg: rgba(30, 41, 59, 0.65);
-      --ghost-border: rgba(148, 163, 184, 0.18);
-      --ghost-text: #cbd5e1;
-      --notice-bg: rgba(30, 41, 59, 0.72);
-      --notice-border: rgba(56, 189, 248, 0.28);
-      --badge-bg: rgba(56, 189, 248, 0.14);
-      --badge-text: #7dd3fc;
-      --warn-bg: rgba(245, 158, 11, 0.14);
-      --warn-border: rgba(245, 158, 11, 0.35);
-      --warn-text: #fcd34d;
-      --shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.45);
-    }
-
-    html[data-theme="light"] {
-      --bg: #eef2f9;
-      --bg-glow-1: rgba(37, 99, 235, 0.07);
-      --bg-glow-2: rgba(124, 58, 237, 0.06);
-      --card-bg: rgba(255, 255, 255, 0.84);
-      --card-border: rgba(15, 23, 42, 0.08);
-      --card-hover-border: rgba(15, 23, 42, 0.16);
-      --pill-bg: rgba(226, 232, 240, 0.75);
-      --pill-active: #ffffff;
-      --text-main: #0f172a;
-      --text-sub: #475569;
-      --text-muted: #64748b;
-      --surge-bg: #2563eb;
-      --surge-hover: #1d4ed8;
-      --surge-text: #ffffff;
-      --qx-bg: rgba(124, 58, 237, 0.10);
-      --qx-border: rgba(124, 58, 237, 0.28);
-      --qx-text: #5b21b6;
-      --qx-hover: rgba(124, 58, 237, 0.16);
-      --ghost-bg: rgba(241, 245, 249, 0.9);
-      --ghost-border: rgba(15, 23, 42, 0.10);
-      --ghost-text: #334155;
-      --notice-bg: rgba(255, 255, 255, 0.82);
-      --notice-border: rgba(37, 99, 235, 0.22);
-      --badge-bg: rgba(37, 99, 235, 0.10);
-      --badge-text: #1d4ed8;
-      --warn-bg: rgba(254, 243, 199, 0.9);
-      --warn-border: rgba(217, 119, 6, 0.32);
-      --warn-text: #92400e;
-      --shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.08);
-    }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html,
     body {
       margin: 0;
-      padding: 0;
-      background-color: var(--bg);
-      color: var(--text-main);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro SC", "PingFang SC", "Helvetica Neue", sans-serif;
-      font-variant-numeric: tabular-nums;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f6f7f9;
+      color: #1f2328;
       line-height: 1.5;
-      transition: none !important;
-      min-height: 100%;
     }
-
-    body {
-      background-image:
-        radial-gradient(circle at 12% 0%, var(--bg-glow-1), transparent 42%),
-        radial-gradient(circle at 88% 8%, var(--bg-glow-2), transparent 42%);
-      background-attachment: fixed;
-    }
-
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      background-color: var(--bg);
-      border-bottom: 1px solid var(--card-border);
-      padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px;
-      transition: none !important;
-    }
-
-    .topbar-inner {
-      max-width: 780px;
+    main {
+      max-width: 720px;
       margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      padding: 28px 16px 40px;
     }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
+    h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      letter-spacing: 0;
     }
-
-    .brand-icon {
-      width: 32px;
-      height: 32px;
-      border-radius: 9px;
-      background: linear-gradient(135deg, #2563eb, #7c3aed);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #ffffff;
-      flex-shrink: 0;
+    h2 {
+      margin: 28px 0 12px;
+      font-size: 20px;
+      letter-spacing: 0;
     }
-
-    .brand-title {
-      font-size: 17px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    p {
+      color: #59636e;
     }
-
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .repo-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      height: 34px;
-      padding: 0 11px;
-      border-radius: 999px;
-      background: var(--ghost-bg);
-      border: 1px solid var(--ghost-border);
-      color: var(--ghost-text);
-      font-size: 12.5px;
-      font-weight: 600;
-      text-decoration: none;
-      white-space: nowrap;
-    }
-
-    .theme-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: 1px solid var(--ghost-border);
-      background: var(--ghost-bg);
-      color: var(--text-main);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      padding: 0;
-    }
-
-    .container {
-      max-width: 780px;
-      margin: 0 auto;
-      padding: 16px 16px calc(32px + env(safe-area-inset-bottom, 0px));
-    }
-
-    .wx-banner {
-      display: none;
-      margin-bottom: 12px;
-      padding: 11px 14px;
-      border-radius: 14px;
-      background: var(--warn-bg);
-      border: 1px solid var(--warn-border);
-      color: var(--warn-text);
-      font-size: 13px;
-      font-weight: 500;
-    }
-
-    .wx-banner.visible {
-      display: block;
-    }
-
-    .notice-card {
-      padding: 14px 16px;
-      border-radius: 16px;
-      background: var(--notice-bg);
-      border: 1px solid var(--notice-border);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      margin-bottom: 14px;
-      box-shadow: var(--shadow);
-    }
-
-    .notice-title {
-      font-size: 13.5px;
-      font-weight: 700;
-      margin: 0 0 4px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .notice-text {
-      margin: 0;
-      font-size: 12.8px;
-      color: var(--text-sub);
-    }
-
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .segmented {
-      display: inline-flex;
-      padding: 3px;
-      border-radius: 12px;
-      background: var(--pill-bg);
-      border: 1px solid var(--card-border);
-      gap: 2px;
-    }
-
-    .seg-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-sub);
-      font-size: 13px;
-      font-weight: 600;
-      padding: 6px 12px;
-      border-radius: 9px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .seg-btn.active {
-      background: var(--pill-active);
-      color: var(--text-main);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
-    }
-
-    .search-box {
-      position: relative;
-      flex: 1 1 190px;
-      max-width: 280px;
-    }
-
-    @media (max-width: 540px) {
-      .search-box {
-        max-width: 100%;
-      }
-    }
-
-    .search-input {
-      width: 100%;
-      height: 36px;
-      padding: 0 30px 0 32px;
-      border-radius: 11px;
-      border: 1px solid var(--card-border);
-      background: var(--card-bg);
-      color: var(--text-main);
-      font-size: 13px;
-      outline: none;
-    }
-
-    .search-input::placeholder {
-      color: var(--text-muted);
-    }
-
-    .search-icon {
-      position: absolute;
-      left: 10px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--text-muted);
-      pointer-events: none;
-    }
-
-    .clear-btn {
-      position: absolute;
-      right: 6px;
-      top: 50%;
-      transform: translateY(-50%);
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      cursor: pointer;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 0;
-    }
-
-    .clear-btn.visible {
-      display: inline-flex;
-    }
-
-    .cards-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .module-card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 18px;
+    .module {
+      margin: 12px 0;
       padding: 16px;
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      box-shadow: var(--shadow);
+      border: 1px solid #d8dee4;
+      border-radius: 8px;
+      background: #fff;
     }
-
-    .module-card:hover {
-      border-color: var(--card-hover-border);
+    .module h3 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      letter-spacing: 0;
     }
-
-    .card-head {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 8px;
+    .module p {
+      margin: 0 0 12px;
+      font-size: 14px;
     }
-
-    .card-title-row {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .app-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-
-    .card-title {
-      margin: 0;
-      font-size: 16.5px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
-
-    .ver-badge {
-      font-size: 11.5px;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--badge-bg);
-      color: var(--badge-text);
-      white-space: nowrap;
-    }
-
-    .app-ver {
-      font-size: 12px;
-      color: var(--text-muted);
-      white-space: nowrap;
-    }
-
-    .card-desc {
-      margin: 0 0 13px;
-      font-size: 13px;
-      color: var(--text-sub);
-    }
-
-    .btn-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .act-btn {
+    .button {
       display: inline-flex;
+      min-height: 40px;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      height: 38px;
+      margin: 0 8px 8px 0;
       padding: 0 14px;
-      border-radius: 11px;
-      font-size: 13.5px;
-      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid #d8dee4;
+      color: #1f2328;
+      background: #fff;
       text-decoration: none;
-      cursor: pointer;
-      white-space: nowrap;
-      border: 1px solid transparent;
-    }
-
-    .btn-surge {
-      background: var(--surge-bg);
-      color: var(--surge-text);
-    }
-
-    .btn-surge:hover {
-      background: var(--surge-hover);
-    }
-
-    .btn-qx {
-      background: var(--qx-bg);
-      border-color: var(--qx-border);
-      color: var(--qx-text);
-    }
-
-    .btn-qx:hover {
-      background: var(--qx-hover);
-    }
-
-    .btn-copy {
-      height: 34px;
-      padding: 0 11px;
-      font-size: 12.5px;
-      font-weight: 500;
-      background: var(--ghost-bg);
-      border-color: var(--ghost-border);
-      color: var(--ghost-text);
-    }
-
-    .copy-divider {
-      width: 100%;
-      height: 1px;
-      background: var(--card-border);
-      margin: 10px 0 8px;
-    }
-
-    .copy-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .copy-label {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-right: 2px;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 36px 16px;
-      color: var(--text-muted);
+      font-weight: 600;
       font-size: 14px;
-      background: var(--card-bg);
-      border: 1px dashed var(--card-border);
-      border-radius: 16px;
     }
-
-    .footer-note {
-      margin-top: 18px;
-      text-align: center;
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    #appToast {
-      position: fixed;
-      left: 50%;
-      bottom: calc(22px + env(safe-area-inset-bottom, 0px));
-      transform: translateX(-50%) translateY(16px);
-      background-color: rgba(15, 23, 42, 0.95) !important;
-      color: #f8fafc !important;
-      border: 1px solid rgba(148, 163, 184, 0.25) !important;
-      padding: 9px 16px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 500;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.18s ease, transform 0.18s ease;
-      z-index: 100;
-      max-width: calc(100vw - 32px);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    #appToast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
+    .primary {
+      color: #fff;
+      background: #0969da;
+      border-color: #0969da;
     }
   </style>
 </head>
 <body>
-  <header class="topbar" id="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <div class="brand-icon" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 2L3 7l9 5 9-5-9-5z"></path>
-            <path d="M3 17l9 5 9-5"></path>
-            <path d="M3 12l9 5 9-5"></path>
-          </svg>
-        </div>
-        <span class="brand-title">Surge / QuanX 模块一键导入</span>
-      </div>
-      <div class="top-actions">
-        <a class="repo-link" href="https://github.com/Hey-sayiwanna/Surge-Modules" target="_blank" rel="noopener noreferrer">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.09 3.29 9.4 7.86 10.92.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.38-3.88-1.38-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.78 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.24 2.76.12 3.05.74.81 1.18 1.83 1.18 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"></path>
-          </svg>
-          仓库主页
-        </a>
-        <button type="button" class="theme-btn" id="themeToggleBtn" aria-label="切换深浅色主题" title="切换深浅色主题"></button>
-      </div>
-    </div>
-  </header>
+  <main>
+    <h1>Surge-Modules</h1>
+    <p>启用前请先安装并信任 MITM 证书，开启 HTTPS 解密并开启屏蔽 QUIC。首次启用腾讯视频 HD 或京东模块时，建议先卸载重装一次对应 App 以清除本地缓存广告。</p>
 
-  <main class="container">
-    <div class="wx-banner" id="wxBanner">
-      当前在内置浏览器中打开，可能无法直接唤起 Surge 或 Quantumult X；请点击右上角选择「在 Safari 中打开」，或直接点卡片下方的「复制链接」手动添加。
-    </div>
+    <h2>去广告与精简模块</h2>
 
-    <section class="notice-card">
-      <div class="notice-title">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="10"></circle>
-          <line x1="12" y1="8" x2="12" y2="12"></line>
-          <line x1="12" y1="16" x2="12.01" y2="16"></line>
-        </svg>
-        启用前必读
-      </div>
-      <p class="notice-text">
-        请确保已在 Surge 或 Quantumult X 中安装并系统信任 <strong>MITM 证书</strong>、开启 <strong>HTTPS 解密（MITM）</strong> 与 <strong>重写 / 模块</strong>，并开启屏蔽 QUIC。首次启用腾讯视频 HD 或京东模块时，请先<strong>卸载重装一次对应 App</strong> 以清掉本地残留缓存广告。
-      </p>
+    <section class="module">
+      <h3>腾讯视频 HD（iPad 端）</h3>
+      <p>适配腾讯视频 HD 9.04.90，专为 iPad 端定制，请勿与手机端混装。</p>
+      <a class="button primary" href="surge:///install-module?url=https%3A%2F%2Fraw.githubusercontent.com%2FHey-sayiwanna%2FSurge-Modules%2Fmain%2FTencentVideoHD-iPad.sgmodule">导入 Surge</a>
+      <a class="button" href="https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/TencentVideoHD-iPad.sgmodule">Surge 原始链接</a>
     </section>
 
-    <div class="toolbar">
-      <div class="segmented" role="tablist" aria-label="客户端筛选">
-        <button type="button" class="seg-btn active" data-filter="all">全部显示</button>
-        <button type="button" class="seg-btn" data-filter="surge">仅看 Surge</button>
-        <button type="button" class="seg-btn" data-filter="qx">仅看 QuanX</button>
-      </div>
-      <div class="search-box">
-        <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="11" cy="11" r="8"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-        </svg>
-        <input type="search" class="search-input" id="searchInput" placeholder="搜索模块（腾讯视频 HD、微博、京东、拼多多）" autocomplete="off">
-        <button type="button" class="clear-btn" id="clearSearchBtn" aria-label="清空搜索">✕</button>
-      </div>
-    </div>
+    <section class="module">
+      <h3>微博 / 微博轻享版</h3>
+      <p>单模块同时接管微博主版与微博轻享版（7.2.7），轻享版可在「我的 - 设置 - 极简模式」调整开关。</p>
+      <a class="button primary" href="surge:///install-module?url=https%3A%2F%2Fraw.githubusercontent.com%2FHey-sayiwanna%2FSurge-Modules%2Fmain%2FWeiboPure.sgmodule">导入 Surge</a>
+      <a class="button primary" href="quantumult-x:///add-resource?remote-resource=%7B%22rewrite_remote%22%3A%5B%22https%3A%2F%2Fraw.githubusercontent.com%2FHey-sayiwanna%2FSurge-Modules%2Fmain%2FWeiboPure.qx.conf%2C%20tag%3D%E5%BE%AE%E5%8D%9A%E5%8E%BB%E5%B9%BF%E5%91%8A(%E6%B5%8B%E8%AF%95)%2C%20update-interval%3D86400%2C%20opt-parser%3Dfalse%2C%20enabled%3Dtrue%22%5D%7D">导入 Quantumult X（测试）</a>
+      <a class="button" href="https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/WeiboPure.sgmodule">Surge 原始链接</a>
+      <a class="button" href="https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/WeiboPure.qx.conf">QuanX 原始链接（测试）</a>
+    </section>
 
-    <div class="cards-grid" id="cardsContainer"></div>
+    <section class="module">
+      <h3>京东 / 京东外卖</h3>
+      <p>适配京东 16.2.0 与京东外卖 16.1.83，可视化开关在京东「我的 - 设置 - 去广告设置」，QuanX 只加这一个重写即可。</p>
+      <a class="button primary" href="surge:///install-module?url=https%3A%2F%2Fraw.githubusercontent.com%2FHey-sayiwanna%2FSurge-Modules%2Fmain%2FJDPure.sgmodule">导入 Surge</a>
+      <a class="button primary" href="quantumult-x:///add-resource?remote-resource=%7B%22rewrite_remote%22%3A%5B%22https%3A%2F%2Fraw.githubusercontent.com%2FHey-sayiwanna%2FSurge-Modules%2Fmain%2FJDPure.qx.conf%2C%20tag%3D%E4%BA%AC%E4%B8%9C%E5%8E%BB%E5%B9%BF%E5%91%8A%2C%20update-interval%3D86400%2C%20opt-parser%3Dfalse%2C%20enabled%3Dtrue%22%5D%7D">导入 Quantumult X</a>
+      <a class="button" href="https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/JDPure.sgmodule">Surge 原始链接</a>
+      <a class="button" href="https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/JDPure.qx.conf">QuanX 原始链接</a>
+    </section>
 
-    <p class="footer-note">
-      点击「导入 Surge / 导入 QuanX」将在 Safari 中直接唤起客户端安装；若未弹出提示，可一键复制下方原始订阅链接手动粘贴。
-    </p>
+    <section class="module">
+      <h3>拼多多</h3>
+      <p>适配拼多多 8.34.0，同时接管标准版与长辈版首页，底栏精简为「首页 · 聊天 · 个人中心」。</p>
+      <a class="button primary" href="surge:///install-module?url=https%3A%2F%2Fraw.githubusercontent.com%2FHey-sayiwanna%2FSurge-Modules%2Fmain%2FPDDPure.sgmodule">导入 Surge</a>
+      <a class="button primary" href="quantumult-x:///add-resource?remote-resource=%7B%22rewrite_remote%22%3A%5B%22https%3A%2F%2Fraw.githubusercontent.com%2FHey-sayiwanna%2FSurge-Modules%2Fmain%2FPDDPure.qx.conf%2C%20tag%3D%E6%8B%BC%E5%A4%9A%E5%A4%9A%E5%8E%BB%E5%B9%BF%E5%91%8A(%E6%B5%8B%E8%AF%95)%2C%20update-interval%3D86400%2C%20opt-parser%3Dfalse%2C%20enabled%3Dtrue%22%5D%7D">导入 Quantumult X（测试）</a>
+      <a class="button" href="https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/PDDPure.sgmodule">Surge 原始链接</a>
+      <a class="button" href="https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/PDDPure.qx.conf">QuanX 原始链接（测试）</a>
+    </section>
+
+    <p>如果 Safari 没有弹出 Surge 或 Quantumult X，请长按原始链接复制，在客户端的模块或重写页面手动添加。</p>
   </main>
-
-  <div id="appToast" role="status" aria-live="polite"></div>
-
-  <script>
-    (function () {
-      var BASE = "https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/";
-
-      var MODULES = [
-        {
-          id: "txvideo-ipad",
-          title: "腾讯视频 HD（iPad 极速专享版）",
-          version: "v1.21",
-          appVer: "适配 HD 9.04.90",
-          color: "#38bdf8",
-          desc: "专为 iPad 腾讯视频 HD 定制，清理暂停广告、开屏广告、顶部强推标签与页面二创推广，严格豁免 FairPlay 域名保障 VIP 正片播放。",
-          surgeFile: "TencentVideoHD-iPad.sgmodule",
-          qxFile: "TencentVideoHD-iPad.qx.conf",
-          qxTag: "腾讯视频HD去广告(iPad)"
-        },
-        {
-          id: "weibo",
-          title: "微博 / 微博轻享版（二合一）",
-          version: "v20",
-          appVer: "主版 + 轻享版 7.2.7",
-          color: "#f59e0b",
-          desc: "单模块同时接管微博与微博轻享版，去开屏与信息流广告、屏蔽投票水帖与点赞领金币任务；轻享版可在「我的 - 设置 - 极简模式」调整界面开关。",
-          surgeFile: "WeiboPure.sgmodule",
-          qxFile: "WeiboPure.qx.conf",
-          qxTag: "微博去广告与极致精简"
-        },
-        {
-          id: "jd",
-          title: "京东 / 京东外卖（二合一）",
-          version: "v19",
-          appVer: "适配 16.2.0 · 外卖 16.1.83",
-          color: "#ef4444",
-          desc: "去开屏、首页营销图标与各页推广，京东与京东外卖双端生效，可视化开关位于京东「我的 - 设置 - 去广告设置」。QuanX 只加重写即可，可选分流多拦一层直连 IP。",
-          surgeFile: "JDPure.sgmodule",
-          qxFile: "JDPure.qx.conf",
-          qxTag: "京东去广告与界面精简",
-          qxFilterFile: "JDPure.qx.list",
-          qxFilterTag: "京东HTTPDNS分流拦截"
-        },
-        {
-          id: "pdd",
-          title: "拼多多（标准版 + 长辈版）",
-          version: "v6",
-          appVer: "适配 8.34.0",
-          color: "#ec4899",
-          desc: "拦截私有协议通道，去除开屏广告、活动弹窗、过期券横幅与首页推广流，同时接管标准版与长辈版，底栏精简为「首页 · 聊天 · 个人中心」。",
-          surgeFile: "PDDPure.sgmodule",
-          qxFile: "PDDPure.qx.conf",
-          qxTag: "拼多多去广告与界面精简"
-        }
-      ];
-
-      var state = {
-        filter: "all",
-        query: "",
-        theme: document.documentElement.getAttribute("data-theme") || "dark"
-      };
-
-      var toastTimer = null;
-
-      function showToast(msg) {
-        var el = document.getElementById("appToast");
-        if (!el) return;
-        el.textContent = msg;
-        el.classList.add("show");
-        if (toastTimer) clearTimeout(toastTimer);
-        toastTimer = setTimeout(function () {
-          el.classList.remove("show");
-        }, 2200);
-      }
-
-      function buildSurgeScheme(rawUrl) {
-        return "surge:///install-module?url=" + encodeURIComponent(rawUrl);
-      }
-
-      function buildQxRewriteScheme(rawUrl, tag) {
-        var payload = {
-          rewrite_remote: [
-            rawUrl + ", tag=" + tag + ", update-interval=86400, opt-parser=false, enabled=true"
-          ]
-        };
-        return "quantumult-x:///add-resource?remote-resource=" + encodeURIComponent(JSON.stringify(payload));
-      }
-
-      function buildQxFilterScheme(rawUrl, tag) {
-        var payload = {
-          filter_remote: [
-            rawUrl + ", tag=" + tag + ", update-interval=86400, opt-parser=false, enabled=true"
-          ]
-        };
-        return "quantumult-x:///add-resource?remote-resource=" + encodeURIComponent(JSON.stringify(payload));
-      }
-
-      function copyText(text, label) {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(function () {
-            showToast("已复制 " + label);
-          }).catch(function () {
-            fallbackCopy(text, label);
-          });
-        } else {
-          fallbackCopy(text, label);
-        }
-      }
-
-      function fallbackCopy(text, label) {
-        var ta = document.createElement("textarea");
-        ta.value = text;
-        ta.setAttribute("readonly", "");
-        ta.style.position = "fixed";
-        ta.style.opacity = "0";
-        document.body.appendChild(ta);
-        ta.select();
-        try {
-          document.execCommand("copy");
-          showToast("已复制 " + label);
-        } catch (e) {
-          showToast("复制失败，请长按链接手动复制");
-        }
-        document.body.removeChild(ta);
-      }
-
-      function escapeHtml(str) {
-        return String(str)
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
-      }
-
-      function renderThemeButton() {
-        var btn = document.getElementById("themeToggleBtn");
-        if (!btn) return;
-        if (state.theme === "dark") {
-          btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>';
-        } else {
-          btn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
-        }
-      }
-
-      function renderCards() {
-        var container = document.getElementById("cardsContainer");
-        if (!container) return;
-
-        var q = state.query.trim().toLowerCase();
-        var list = MODULES.filter(function (m) {
-          if (!q) return true;
-          var hay = (m.title + " " + m.version + " " + m.appVer + " " + m.desc).toLowerCase();
-          return hay.indexOf(q) !== -1;
-        });
-
-        if (list.length === 0) {
-          container.innerHTML = '<div class="empty-state">没有找到匹配的模块，换个关键词试试</div>';
-          return;
-        }
-
-        var showSurge = state.filter === "all" || state.filter === "surge";
-        var showQx = state.filter === "all" || state.filter === "qx";
-
-        var html = "";
-        for (var i = 0; i < list.length; i++) {
-          var m = list[i];
-          var surgeRaw = BASE + m.surgeFile;
-          var qxRaw = BASE + m.qxFile;
-          var surgeHref = buildSurgeScheme(surgeRaw);
-          var qxHref = buildQxRewriteScheme(qxRaw, m.qxTag);
-
-          html += '<article class="module-card" data-module-id="' + escapeHtml(m.id) + '">';
-          html += '  <div class="card-head">';
-          html += '    <div class="card-title-row">';
-          html += '      <span class="app-dot" style="background:' + escapeHtml(m.color) + '"></span>';
-          html += '      <h2 class="card-title">' + escapeHtml(m.title) + '</h2>';
-          html += '      <span class="ver-badge">' + escapeHtml(m.version) + '</span>';
-          html += '    </div>';
-          html += '    <span class="app-ver">' + escapeHtml(m.appVer) + '</span>';
-          html += '  </div>';
-          html += '  <p class="card-desc">' + escapeHtml(m.desc) + '</p>';
-          html += '  <div class="btn-row">';
-          if (showSurge) {
-            html += '    <a class="act-btn btn-surge" data-launch="Surge" href="' + escapeHtml(surgeHref) + '">导入 Surge</a>';
-          }
-          if (showQx) {
-            html += '    <a class="act-btn btn-qx" data-launch="Quantumult X" href="' + escapeHtml(qxHref) + '">导入 Quantumult X</a>';
-            if (m.qxFilterFile) {
-              var qxFilterRaw = BASE + m.qxFilterFile;
-              var qxFilterHref = buildQxFilterScheme(qxFilterRaw, m.qxFilterTag);
-              html += '    <a class="act-btn btn-qx" data-launch="Quantumult X" href="' + escapeHtml(qxFilterHref) + '">+ 导入 QX 可选分流</a>';
-            }
-          }
-          html += '  </div>';
-          html += '  <div class="copy-divider"></div>';
-          html += '  <div class="copy-row">';
-          html += '    <span class="copy-label">手动订阅：</span>';
-          if (showSurge) {
-            html += '    <button type="button" class="act-btn btn-copy" data-copy-url="' + escapeHtml(surgeRaw) + '" data-copy-label="' + escapeHtml(m.title + " Surge 链接") + '">复制 Surge 链接</button>';
-          }
-          if (showQx) {
-            html += '    <button type="button" class="act-btn btn-copy" data-copy-url="' + escapeHtml(qxRaw) + '" data-copy-label="' + escapeHtml(m.title + " QuanX 链接") + '">复制 QuanX 链接</button>';
-          }
-          html += '  </div>';
-          html += '</article>';
-        }
-        container.innerHTML = html;
-      }
-
-      document.getElementById("themeToggleBtn").addEventListener("click", function () {
-        state.theme = state.theme === "dark" ? "light" : "dark";
-        document.documentElement.setAttribute("data-theme", state.theme);
-        var meta = document.getElementById("metaThemeColor");
-        if (meta) meta.setAttribute("content", state.theme === "light" ? "#eef2f9" : "#0b1120");
-        try {
-          localStorage.setItem("sm_portal_theme", state.theme);
-        } catch (e) {}
-        renderThemeButton();
-      });
-
-      var segBtns = document.querySelectorAll(".seg-btn");
-      for (var s = 0; s < segBtns.length; s++) {
-        segBtns[s].addEventListener("click", function (ev) {
-          var val = ev.currentTarget.getAttribute("data-filter") || "all";
-          state.filter = val;
-          for (var j = 0; j < segBtns.length; j++) {
-            segBtns[j].classList.toggle("active", segBtns[j].getAttribute("data-filter") === val);
-          }
-          renderCards();
-        });
-      }
-
-      var searchInput = document.getElementById("searchInput");
-      var clearBtn = document.getElementById("clearSearchBtn");
-      searchInput.addEventListener("input", function () {
-        state.query = searchInput.value || "";
-        clearBtn.classList.toggle("visible", state.query.length > 0);
-        renderCards();
-      });
-      clearBtn.addEventListener("click", function () {
-        searchInput.value = "";
-        state.query = "";
-        clearBtn.classList.remove("visible");
-        renderCards();
-        searchInput.focus();
-      });
-
-      document.getElementById("cardsContainer").addEventListener("click", function (ev) {
-        var copyBtn = ev.target.closest("[data-copy-url]");
-        if (copyBtn) {
-          ev.preventDefault();
-          copyText(copyBtn.getAttribute("data-copy-url"), copyBtn.getAttribute("data-copy-label"));
-          return;
-        }
-        var launchLink = ev.target.closest("[data-launch]");
-        if (launchLink) {
-          var appName = launchLink.getAttribute("data-launch");
-          showToast("正在唤起 " + appName + "… 若未跳转请点下方复制链接");
-        }
-      });
-
-      var ua = navigator.userAgent || "";
-      if (/MicroMessenger|QQ\/|Weibo/i.test(ua)) {
-        document.getElementById("wxBanner").classList.add("visible");
-      }
-
-      renderThemeButton();
-      renderCards();
-    })();
-  </script>
 </body>
 </html>
