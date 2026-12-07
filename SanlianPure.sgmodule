@@ -1,12 +1,9 @@
-#!name=三联中读基础统计拦截
-#!desc=仅拦截第三方统计域名，接口重写已停用。
+#!name=三联中读模块（已停用）
+#!desc=已停用规则匹配。
 #!author=Hey-sayiwanna
 #!category=Surge去广告
 #!date=2026-12-06
-#!version=10
-
-[Rule]
-DOMAIN-SUFFIX,growingio.com,REJECT-NO-DROP,pre-matching
+#!version=11
 
 [Script]
-SanlianPure-Core = type=http-response,pattern=^https?:\/\/apis\.lifeweek\.com\.cn\/api\/cueWord\/recommend(?:\?|$),requires-body=1,max-size=16384,timeout=5,engine=jsc,script-path=https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/SanlianPure.v9.js,script-update-interval=3600
+SanlianPure-Noop = type=http-request,pattern=^https:\/\/disabled\.invalid\/sanlian$,timeout=3,script-path=https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/SanlianPure.v9.js,script-update-interval=3600

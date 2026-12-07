@@ -1,13 +1,9 @@
-#!name=经济学人基础统计拦截
-#!desc=仅拦截第三方统计域名，界面与内容脚本已停用。
+#!name=经济学人模块（已停用）
+#!desc=已停用规则匹配。
 #!author=Hey-sayiwanna
 #!category=Surge去广告
 #!date=2026-12-06
-#!version=28
-
-[Rule]
-DOMAIN-SUFFIX,doubleverify.com,REJECT-NO-DROP,pre-matching
-DOMAIN-SUFFIX,permutive.app,REJECT-NO-DROP,pre-matching
+#!version=29
 
 [Script]
-EconomistPure-Core = type=http-response,pattern=^https?:\/\/api\.economist\.com\/eco\/user\/all\/bff\/api\/v1\/ads(?:\?|$),requires-body=1,max-size=16384,timeout=5,engine=jsc,script-path=https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/EconomistPure.v24.js,script-update-interval=3600
+EconomistPure-Noop = type=http-request,pattern=^https:\/\/disabled\.invalid\/economist$,timeout=3,script-path=https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/EconomistPure.v24.js,script-update-interval=3600
