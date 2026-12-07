@@ -1,0 +1,100 @@
+name: Sync Upstream & Build Loon Plugins
+
+on:
+  schedule:
+    # Check upstream every 2 hours
+    - cron: "0 */2 * * *"
+  workflow_dispatch:
+    inputs:
+      force_rebuild:
+        description: "Force rebuild even if upstream commit has not changed"
+        required: false
+        default: "true"
+        type: boolean
+  push:
+    branches:
+      - main
+    paths:
+      - "tools/**"
+      - ".github/workflows/sync-loon.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-loon-plugins
+  cancel-in-progress: false
+
+env:
+  UPSTREAM_REPO: Hey-sayiwanna/Surge-Modules
+  UPSTREAM_BRANCH: main
+
+jobs:
+  sync-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout fork repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Fetch upstream repository
+        id: upstream
+        run: |
+          rm -rf .upstream-src
+          git clone --depth 1 --branch "${UPSTREAM_BRANCH}" "https://github.com/${UPSTREAM_REPO}.git" .upstream-src
+          UPSTREAM_SHA=$(git -C .upstream-src rev-parse HEAD)
+          UPSTREAM_SHORT=$(git -C .upstream-src rev-parse --short HEAD)
+          UPSTREAM_DATE=$(git -C .upstream-src log -1 --format=%cs)
+          UPSTREAM_MSG=$(git -C .upstream-src log -1 --format=%s)
+          echo "sha=${UPSTREAM_SHA}" >> "$GITHUB_OUTPUT"
+          echo "short=${UPSTREAM_SHORT}" >> "$GITHUB_OUTPUT"
+          echo "date=${UPSTREAM_DATE}" >> "$GITHUB_OUTPUT"
+          echo "msg=${UPSTREAM_MSG}" >> "$GITHUB_OUTPUT"
+          echo "Upstream HEAD: ${UPSTREAM_SHORT} (${UPSTREAM_DATE}) - ${UPSTREAM_MSG}"
+
+      - name: Mirror upstream branch
+        run: |
+          git fetch "https://github.com/${UPSTREAM_REPO}.git" "${UPSTREAM_BRANCH}"
+          git push origin "FETCH_HEAD:refs/heads/upstream" --force
+
+      - name: Compile and adapt all modules for Loon
+        run: |
+          node tools/build_loon.mjs \
+            --src .upstream-src \
+            --out . \
+            --clean \
+            --repo "${GITHUB_REPOSITORY}" \
+            --branch "${GITHUB_REF_NAME}" \
+            --upstream-repo "${UPSTREAM_REPO}" \
+            --upstream-branch "${UPSTREAM_BRANCH}" \
+            --upstream-sha "${{ steps.upstream.outputs.sha }}" \
+            --upstream-date "${{ steps.upstream.outputs.date }}"
+
+      - name: Verify compiled Loon plugins & scripts
+        run: |
+          node tools/build_loon.mjs \
+            --verify \
+            --out . \
+            --repo "${GITHUB_REPOSITORY}" \
+            --branch "${GITHUB_REF_NAME}"
+
+      - name: Clean temporary upstream checkout
+        run: rm -rf .upstream-src
+
+      - name: Commit and push updated Loon plugins
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "No changes detected; fork is already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "chore(loon): sync & adapt upstream ${{ steps.upstream.outputs.short }}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
