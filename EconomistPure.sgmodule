@@ -1,9 +1,3 @@
-#!name=经济学人模块（已停用）
-#!desc=已停用规则匹配。
-#!author=Hey-sayiwanna
-#!category=Surge去广告
-#!date=2026-12-06
-#!version=29
-
-[Script]
-EconomistPure-Noop = type=http-request,pattern=^https:\/\/disabled\.invalid\/economist$,timeout=3,script-path=https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/EconomistPure.v24.js,script-update-interval=3600
+#!name=EconomistPure (Deprecated)
+#!desc=Deprecated empty module.
+#!version=30
