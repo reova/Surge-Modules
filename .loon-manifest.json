@@ -28,6 +28,12 @@
       "mockJs": "SanlianPure.loon-mock.js"
     },
     {
+      "file": "TaobaoFlashPure.plugin",
+      "name": "淘宝闪购去广告与界面精简",
+      "origin": "upstream-plugin",
+      "mockJs": null
+    },
+    {
       "file": "TencentVideoAdBlock.plugin",
       "name": "腾讯视频去广告（协议净化版）v1.21",
       "origin": "compiled-sgmodule",
@@ -53,14 +59,17 @@
     "PDDPure.plugin",
     "README.md",
     "SanlianPure.plugin",
+    "TaobaoFlashPure.plugin",
     "TencentVideoAdBlock.plugin",
     "TencentVideoHD-iPad.plugin",
     "WeiboPure.plugin",
+    "assets/TaobaoFlashPure.png",
     "index.html",
     "scripts/JDPure.v18.js",
     "scripts/PDDPure.v3.js",
     "scripts/SanlianPure.loon-mock.js",
     "scripts/SanlianPure.v10.js",
+    "scripts/TaobaoFlashPure.v9.js",
     "scripts/Txvideoad.ipad.v1.21.js",
     "scripts/Txvideoad.surge.v1.21.js",
     "scripts/WeiboPure.v20.js"

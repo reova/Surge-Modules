@@ -4,8 +4,9 @@
 
 本仓库 Fork 自 [Hey-sayiwanna/Surge-Modules](https://github.com/Hey-sayiwanna/Surge-Modules)，专门改造为 **Loon** 适配版，并配置了 GitHub Actions 自动同步与自动编译流水线：
 
-- **上游已有官方 `.plugin`**（如京东、拼多多、微博、腾讯视频 HD）：保留上游调优逻辑，自动重写 `script-path` 与 `#!homepage` 指向本仓库。
-- **上游仅有 `.sgmodule`**（如腾讯视频 iPhone 版、淘宝闪购、三联中读、苹果直连及未来新增模块）：自动编译为 Loon 原生 `.plugin`，包括规则语法清洗、`[Header Rewrite]` / `[URL Rewrite]` 合并、非空 `[Map Local]` 转 `http-request` 本地秒回脚本，以及针对 Loon 对象型 `$argument` 与二进制 `Uint8Array` 的非侵入式脚本兼容层。
+- **递归扫描上游全部目录与子文件夹**：无论上游将模块放在根目录还是按 App 分文件夹（含中文路径与自定义图标），均会自动发现并适配。
+- **上游已有官方 `.plugin`**：保留上游调优逻辑，自动重写 `script-path`、`#!icon` 与 `#!homepage` 指向本仓库。
+- **上游仅有 `.sgmodule`**：自动编译为 Loon 原生 `.plugin`，包括规则语法清洗、`[Header Rewrite]` / `[URL Rewrite]` 合并、非空 `[Map Local]` 转 `http-request` 本地秒回脚本，以及针对 Loon 对象型 `$argument` 与二进制 `Uint8Array` 的非侵入式脚本兼容层。
 - **自动跟踪上游更新**：GitHub Actions 每 2 小时检测上游 `main` 分支（亦支持手动 `workflow_dispatch`），同步 `upstream` 镜像分支并自动重新编译、校验、提交至本仓库 `main`。
 
 > 当前已同步上游提交：[`9928340`](https://github.com/Hey-sayiwanna/Surge-Modules/commit/9928340c3f3008dd30537ee54a5db7b45abd9118)（2026-12-07）
@@ -16,7 +17,7 @@
 - 首次启用前，请在 Loon 中安装并信任 **MitM 证书**，开启 **HTTPS 解密**。
 - 首次启用腾讯视频 / 京东 / 拼多多等插件时，建议先卸载重装对应 App 以清除本地缓存广告。
 
-### 插件总览（共 7 个）
+### 插件总览（共 8 个）
 
 | 插件名称 | 文件名 | 平台 | 适配方式 | 订阅链接 |
 | --- | --- | --- | --- | --- |
@@ -24,6 +25,7 @@
 | 京东去广告与界面极致精简 | `JDPure.plugin` | iOS,iPadOS | 上游官方插件适配 | `https://raw.githubusercontent.com/reova/Surge-Modules/main/JDPure.plugin` |
 | 拼多多去广告与界面极致精简（测试版） | `PDDPure.plugin` | iOS,iPadOS | 上游官方插件适配 | `https://raw.githubusercontent.com/reova/Surge-Modules/main/PDDPure.plugin` |
 | SanlianPure | `SanlianPure.plugin` | iOS,iPadOS | Surge 模块自动编译 | `https://raw.githubusercontent.com/reova/Surge-Modules/main/SanlianPure.plugin` |
+| 淘宝闪购去广告与界面精简 | `TaobaoFlashPure.plugin` | iOS,iPadOS | 上游官方插件适配 | `https://raw.githubusercontent.com/reova/Surge-Modules/main/TaobaoFlashPure.plugin` |
 | 腾讯视频去广告（协议净化版）v1.21 | `TencentVideoAdBlock.plugin` | iOS | Surge 模块自动编译 | `https://raw.githubusercontent.com/reova/Surge-Modules/main/TencentVideoAdBlock.plugin` |
 | 腾讯视频 HD 去广告（iPad 测试版） | `TencentVideoHD-iPad.plugin` | iPadOS | 上游官方插件适配 | `https://raw.githubusercontent.com/reova/Surge-Modules/main/TencentVideoHD-iPad.plugin` |
 | 微博去广告与极致精简（测试版） | `WeiboPure.plugin` | iOS,iPadOS | 上游官方插件适配 | `https://raw.githubusercontent.com/reova/Surge-Modules/main/WeiboPure.plugin` |
@@ -45,7 +47,7 @@ https://raw.githubusercontent.com/reova/Surge-Modules/main/AppleDirect.plugin
 
 - 文件：[`JDPure.plugin`](./JDPure.plugin)
 - 适用平台：iOS,iPadOS
-- 来源：上游官方 Loon 插件（已重定向脚本链接至本仓库）
+- 来源：上游官方 Loon 插件（已重定向脚本与图标链接至本仓库）
 - 订阅链接：
 
 ```text
@@ -56,7 +58,7 @@ https://raw.githubusercontent.com/reova/Surge-Modules/main/JDPure.plugin
 
 - 文件：[`PDDPure.plugin`](./PDDPure.plugin)
 - 适用平台：iOS,iPadOS
-- 来源：上游官方 Loon 插件（已重定向脚本链接至本仓库）
+- 来源：上游官方 Loon 插件（已重定向脚本与图标链接至本仓库）
 - 订阅链接：
 
 ```text
@@ -74,6 +76,17 @@ https://raw.githubusercontent.com/reova/Surge-Modules/main/PDDPure.plugin
 https://raw.githubusercontent.com/reova/Surge-Modules/main/SanlianPure.plugin
 ```
 
+### 淘宝闪购去广告与界面精简
+
+- 文件：[`TaobaoFlashPure.plugin`](./TaobaoFlashPure.plugin)
+- 适用平台：iOS,iPadOS
+- 来源：上游官方 Loon 插件（已重定向脚本与图标链接至本仓库）
+- 订阅链接：
+
+```text
+https://raw.githubusercontent.com/reova/Surge-Modules/main/TaobaoFlashPure.plugin
+```
+
 ### 腾讯视频去广告（协议净化版）v1.21
 
 - 文件：[`TencentVideoAdBlock.plugin`](./TencentVideoAdBlock.plugin)
@@ -89,7 +102,7 @@ https://raw.githubusercontent.com/reova/Surge-Modules/main/TencentVideoAdBlock.p
 
 - 文件：[`TencentVideoHD-iPad.plugin`](./TencentVideoHD-iPad.plugin)
 - 适用平台：iPadOS
-- 来源：上游官方 Loon 插件（已重定向脚本链接至本仓库）
+- 来源：上游官方 Loon 插件（已重定向脚本与图标链接至本仓库）
 - 订阅链接：
 
 ```text
@@ -100,7 +113,7 @@ https://raw.githubusercontent.com/reova/Surge-Modules/main/TencentVideoHD-iPad.p
 
 - 文件：[`WeiboPure.plugin`](./WeiboPure.plugin)
 - 适用平台：iOS,iPadOS
-- 来源：上游官方 Loon 插件（已重定向脚本链接至本仓库）
+- 来源：上游官方 Loon 插件（已重定向脚本与图标链接至本仓库）
 - 订阅链接：
 
 ```text
@@ -113,8 +126,8 @@ https://raw.githubusercontent.com/reova/Surge-Modules/main/WeiboPure.plugin
 - GitHub Actions 工作流：[`.github/workflows/sync-loon.yml`](./.github/workflows/sync-loon.yml)
 - 每次自动构建都会执行：
   1. 拉取 `Hey-sayiwanna/Surge-Modules` 最新 `main` 并更新本仓库 `upstream` 镜像分支；
-  2. 全量编译 / 适配所有 `.plugin` 与 `scripts/*.js`；
-  3. 校验所有 `.plugin` 无 Surge 残留语法、所有 `script-path` 指向本仓库且文件存在；
+  2. 全量递归扫描并编译 / 适配所有 `.plugin`、`scripts/*.js` 与 `assets/*`；
+  3. 校验所有 `.plugin` 无 Surge 残留语法、所有 `script-path` 与 `#!icon` 指向本仓库且文件存在；
   4. 对 `scripts/*.js` 执行 `node --check` 语法校验及 VM 运行时烟雾测试；
   5. 校验通过且有变更时自动提交并推送。
 

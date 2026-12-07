@@ -14,6 +14,7 @@
     .repo a:hover { text-decoration: underline; }
     .module { margin: 12px 0; padding: 16px; border: 1px solid #d8dee4; border-radius: 10px; background: #fff; }
     .head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .icon { width: 24px; height: 24px; border-radius: 6px; object-fit: cover; }
     .module h3 { margin: 0; font-size: 17px; }
     .meta { font-size: 12px; color: #6e7781; margin-bottom: 8px; }
     .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 600; }
@@ -31,7 +32,7 @@
     <p>本仓库 fork 自 <a href="https://github.com/Hey-sayiwanna/Surge-Modules">Hey-sayiwanna/Surge-Modules</a>，通过 GitHub Actions 自动拉取上游更新并全量适配为 Loon 插件。启用前请在 Loon 中开启 MitM（HTTPS 解密）并信任证书。</p>
     <p class="repo">当前仓库：<a href="https://github.com/reova/Surge-Modules">reova/Surge-Modules</a> · 已同步上游提交：<code>9928340</code></p>
 
-    <h2>全部 Loon 插件（共 7 个）</h2>
+    <h2>全部 Loon 插件（共 8 个）</h2>
     <section class="module">
       <div class="head">
         <h3>苹果直连 v8（仅 App Store / Apple Music / 图书 / 云上贵州直连 + 广告秒断）</h3>
@@ -81,6 +82,19 @@
       <div class="actions">
         <a class="button" href="loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Freova%2FSurge-Modules%2Fmain%2FSanlianPure.plugin">一键导入 Loon</a>
         <a class="button secondary" href="https://raw.githubusercontent.com/reova/Surge-Modules/main/SanlianPure.plugin" target="_blank" rel="noopener">查看原始插件</a>
+      </div>
+    </section>
+
+    <section class="module">
+      <div class="head">
+        <img class="icon" src="https://raw.githubusercontent.com/reova/Surge-Modules/main/assets/TaobaoFlashPure.png" alt=""><h3>淘宝闪购去广告与界面精简</h3>
+        <span class="badge official">上游官方插件适配</span>
+      </div>
+      <p class="meta">文件：<code>TaobaoFlashPure.plugin</code> · 平台：iOS,iPadOS · 分类：去广告</p>
+      <p>Surge 模块 TaobaoFlashPure v9 的 Loon 插件版。淘宝闪购（饿了么 12.11+）去广告：开屏、弹窗、首页金刚区角标与营销卡、信息流广告店和横幅、搜索热词、「我的」页会员横幅与推荐流、消息页推广。首页顶部按钮在「我的 → 全部功能 → 去广告设置」里选。</p>
+      <div class="actions">
+        <a class="button" href="loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Freova%2FSurge-Modules%2Fmain%2FTaobaoFlashPure.plugin">一键导入 Loon</a>
+        <a class="button secondary" href="https://raw.githubusercontent.com/reova/Surge-Modules/main/TaobaoFlashPure.plugin" target="_blank" rel="noopener">查看原始插件</a>
       </div>
     </section>
 
