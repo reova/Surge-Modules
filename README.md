@@ -8,6 +8,8 @@
 > 首次启用本模块时，请先 **卸载并重新安装腾讯视频 / 腾讯视频 HD App**，以确保清除 App 本地缓存的广告视频。
 > 完成后，请安装并信任 Surge MITM 证书，开启 HTTPS 解密，并开启屏蔽 QUIC。
 
+一键导入页面（包含腾讯视频 HD、微博、京东、拼多多的 Surge / Quantumult X 一键导入）：https://hey-sayiwanna.github.io/Surge-Modules/
+
 ## 一、安装
 
 已适配的 App 版本：腾讯视频 iPhone 9.00.30、腾讯视频 HD 9.04.90、微博轻享版 7.2.7、京东 16.2.0、京东外卖 16.1.83、拼多多 8.34.0。
@@ -22,6 +24,12 @@ https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/TencentVideoA
 
 ```text
 https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/TencentVideoHD-iPad.sgmodule
+```
+
+**iPad 端（Quantumult X）** 重写订阅链接（只加这一个就行）：
+
+```text
+https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/TencentVideoHD-iPad.qx.conf
 ```
 
 **微博 / 微博轻享版** 模块订阅链接：
