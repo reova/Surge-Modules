@@ -34,6 +34,12 @@ https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/WeiboPure.sgm
 https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/JDPure.sgmodule
 ```
 
+**京东 / 京东外卖（Quantumult X）** 重写订阅链接（只加这一个就行）：
+
+```text
+https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/JDPure.qx.conf
+```
+
 **拼多多** 模块订阅链接：
 
 ```text
@@ -51,6 +57,12 @@ https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/PDDPure.sgmod
 3. 点击模块上的「更新」按钮，随后上滑强制退出并重新打开软件即可生效。
 
 ## 三、更新日志
+
+### 2026-12-07
+
+- **京东 v19**：新增 Quantumult X 版（一个重写链接），去广告内容和 Surge 版一样，开关同样在京东「**我的 → 设置 → 去广告设置**」。
+
+- **拼多多 v3**：拦截新版走裸 IP 的加密通道，让聊天页、个人中心底部推荐流和首页数据重新经过模块处理（去推荐流、底栏「多多视频」「领券」）。
 
 ### 2026-12-06
 
