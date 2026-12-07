@@ -4,14 +4,15 @@
  * Zero external dependencies (Node.js 20+).
  *
  * Behavior:
+ * - Recursively scans upstream (including per-app subdirectories) for .plugin and .sgmodule files.
  * - If upstream already provides <Name>.plugin: preserve upstream's hand-tuned Loon plugin,
- *   rewrite homepage & raw script-path URLs to this fork's scripts/ directory, and copy referenced JS.
+ *   rewrite homepage, icon (copied to assets/), and raw script-path URLs (copied to scripts/).
  * - If upstream only provides <Name>.sgmodule: compile into a Loon-native <Name>.plugin,
  *   generate companion scripts/<Name>.loon-mock.js for non-empty [Map Local] responses,
  *   and wrap paired JS with a non-invasive Loon compatibility shim ($argument object + Uint8Array + $persistentStore).
  * - Generate Loon-focused README.md and GitHub Pages index.html (loon://import?plugin=...).
- * - Verify mode (--verify): lint every generated .plugin, syntax-check every scripts/*.js,
- *   and run vm smoke tests on mock responders and wrapped scripts.
+ * - Verify mode (--verify): lint every generated .plugin, verify referenced scripts & assets exist,
+ *   syntax-check every scripts/*.js, and run vm smoke tests on mock responders and wrapped scripts.
  */
 
 import fs from "node:fs";
@@ -63,7 +64,6 @@ function escapeHtml(str) {
 }
 
 function sanitizeLoonParamText(str) {
-  // Loon [Argument] tag= and desc= are comma-delimited; replace ASCII commas with Chinese commas.
   return String(str || "")
     .replace(/\r?\n/g, " ")
     .replace(/,/g, "，")
@@ -72,6 +72,31 @@ function sanitizeLoonParamText(str) {
 
 function rawBaseUrl(repo, branch) {
   return `https://raw.githubusercontent.com/${repo}/${branch}`;
+}
+
+function walkFiles(dir, baseDir = dir, acc = []) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (e.name === ".git" || e.name === ".github" || e.name === "node_modules") continue;
+    const full = path.join(dir, e.name);
+    if (e.isDirectory()) {
+      walkFiles(full, baseDir, acc);
+    } else if (e.isFile()) {
+      acc.push({
+        name: e.name,
+        fullPath: full,
+        relPath: path.relative(baseDir, full).split(path.sep).join("/"),
+      });
+    }
+  }
+  return acc;
+}
+
+function safeDecodePath(p) {
+  try {
+    return decodeURIComponent(p);
+  } catch {
+    return p;
+  }
 }
 
 function parseSections(content) {
@@ -106,9 +131,6 @@ function getSection(sections, nameLower) {
   return sections.find((s) => s.name.toLowerCase() === nameLower) || null;
 }
 
-/**
- * Tokenize a line respecting double-quoted strings with backslash escapes.
- */
 function tokenizeLine(line) {
   const tokens = [];
   let i = 0;
@@ -153,9 +175,6 @@ function unquoteSurgeString(val) {
   return s;
 }
 
-/**
- * Parse Surge [Script] entry params safely (regex patterns may contain commas like \d{3,4}).
- */
 const SURGE_SCRIPT_KEYS = new Set([
   "type",
   "pattern",
@@ -309,9 +328,9 @@ function extractScriptFilename(scriptPath) {
   const clean = scriptPath.trim().replace(/^["']|["']$/g, "");
   try {
     const u = new URL(clean);
-    return path.posix.basename(u.pathname);
+    return path.posix.basename(safeDecodePath(u.pathname));
   } catch {
-    return path.posix.basename(clean);
+    return path.posix.basename(safeDecodePath(clean));
   }
 }
 
@@ -415,11 +434,28 @@ ${serialized}
 `;
 }
 
-function adaptUpstreamPlugin(baseName, rawContent, opts, referencedScripts) {
+function rewriteIconIfUpstream(baseName, iconUrl, opts, referencedAssets) {
+  if (!iconUrl) return "";
+  const targetRaw = rawBaseUrl(opts.repo, opts.branch);
+  const escapedUpstream = opts.upstreamRepo.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const rawAssetUrlRe = new RegExp(
+    `^https://raw\\.githubusercontent\\.com/${escapedUpstream}/[^/\\s,]+/([^\\s,]+\\.(?:png|jpg|jpeg|webp|svg|ico))$`,
+    "i"
+  );
+  const am = iconUrl.trim().match(rawAssetUrlRe);
+  if (!am) return iconUrl.trim();
+  const srcRelPath = safeDecodePath(am[1]);
+  const ext = path.posix.extname(srcRelPath).toLowerCase() || ".png";
+  const assetFile = `${baseName}${ext}`;
+  referencedAssets.set(assetFile, { srcRelPath });
+  return `${targetRaw}/assets/${assetFile}`;
+}
+
+function adaptUpstreamPlugin(baseName, rawContent, opts, referencedScripts, referencedAssets) {
   const targetRaw = rawBaseUrl(opts.repo, opts.branch);
   const forkHomepage = `https://github.com/${opts.repo}`;
   const escapedUpstream = opts.upstreamRepo.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const rawUrlRe = new RegExp(
+  const rawJsUrlRe = new RegExp(
     `https://raw\\.githubusercontent\\.com/${escapedUpstream}/[^/\\s,]+/([^\\s,]+\\.js)`,
     "gi"
   );
@@ -432,20 +468,28 @@ function adaptUpstreamPlugin(baseName, rawContent, opts, referencedScripts) {
     const m = line.match(/^#!([A-Za-z0-9_-]+)\s*=\s*(.*)$/);
     if (m) {
       const k = m[1].toLowerCase();
+      const v = m[2].trim();
       if (k === "homepage") {
         meta[k] = forkHomepage;
         outLines.push(`#!homepage = ${forkHomepage}`);
         continue;
       }
-      meta[k] = m[2].trim();
+      if (k === "icon") {
+        const newIcon = rewriteIconIfUpstream(baseName, v, opts, referencedAssets);
+        meta[k] = newIcon;
+        outLines.push(`#!icon = ${newIcon}`);
+        continue;
+      }
+      meta[k] = v;
       outLines.push(line);
       continue;
     }
 
-    const replaced = line.replace(rawUrlRe, (_full, relPath) => {
-      const filename = path.posix.basename(relPath);
+    const replaced = line.replace(rawJsUrlRe, (_full, relPath) => {
+      const decodedRel = safeDecodePath(relPath);
+      const filename = path.posix.basename(decodedRel);
       referencedScripts.set(filename, {
-        srcRelPath: relPath,
+        srcRelPath: decodedRel,
         source: "upstream-plugin",
         hasArgs: false,
         isBinary: false,
@@ -462,6 +506,7 @@ function adaptUpstreamPlugin(baseName, rawContent, opts, referencedScripts) {
     origin: "upstream-plugin",
     name: meta.name || baseName,
     desc: meta.desc || "",
+    icon: meta.icon || "",
     system: meta.system || "iOS,iPadOS",
     tag: meta.tag || "去广告",
     date: meta.date || opts.upstreamDate || new Date().toISOString().slice(0, 10),
@@ -471,7 +516,7 @@ function adaptUpstreamPlugin(baseName, rawContent, opts, referencedScripts) {
   };
 }
 
-function compileSgmoduleToLoon(baseName, rawContent, opts, referencedScripts) {
+function compileSgmoduleToLoon(baseName, rawContent, opts, referencedScripts, referencedAssets) {
   const { meta, sections } = parseSections(rawContent);
   const targetRaw = rawBaseUrl(opts.repo, opts.branch);
   const forkHomepage = `https://github.com/${opts.repo}`;
@@ -483,12 +528,14 @@ function compileSgmoduleToLoon(baseName, rawContent, opts, referencedScripts) {
   const desc = meta.desc
     ? `由上游 Surge 模块 ${baseName}${versionSuffix} 自动编译为 Loon 插件：${meta.desc}`
     : `由上游 Surge 模块 ${baseName}${versionSuffix} 自动编译为 Loon 插件。`;
+  const icon = meta.icon ? rewriteIconIfUpstream(baseName, meta.icon, opts, referencedAssets) : "";
 
   const out = [];
   out.push(`#!name = ${name}`);
   out.push(`#!desc = ${desc}`);
   out.push(`#!author = ${meta.author || "Hey-sayiwanna"}`);
   out.push(`#!homepage = ${forkHomepage}`);
+  if (icon) out.push(`#!icon = ${icon}`);
   out.push(`#!system = ${system}`);
   out.push(`#!date = ${dateStr}`);
   out.push(`#!tag = ${tag}`);
@@ -719,7 +766,7 @@ function compileSgmoduleToLoon(baseName, rawContent, opts, referencedScripts) {
         const argMatches = params["argument"].matchAll(/\{\{\{?([^{}]+?)\}?\}\}/g);
         for (const am of argMatches) {
           const k = am[1].trim();
-          if (validArgNames.has(k) && !usedArgNamesHas(usedArgKeys, k)) {
+          if (validArgNames.has(k) && !usedArgKeys.includes(k)) {
             usedArgKeys.push(k);
           }
         }
@@ -730,7 +777,7 @@ function compileSgmoduleToLoon(baseName, rawContent, opts, referencedScripts) {
         const relMatch = rawScriptPath
           .trim()
           .match(/^https:\/\/raw\.githubusercontent\.com\/[^/]+\/[^/]+\/[^/]+\/(.+)$/i);
-        const srcRelPath = relMatch ? relMatch[1] : filename;
+        const srcRelPath = safeDecodePath(relMatch ? relMatch[1] : filename);
         finalScriptUrl = `${targetRaw}/scripts/${filename}`;
         const prev = referencedScripts.get(filename) || {
           srcRelPath,
@@ -793,6 +840,7 @@ function compileSgmoduleToLoon(baseName, rawContent, opts, referencedScripts) {
     origin: "compiled-sgmodule",
     name,
     desc,
+    icon,
     system,
     tag,
     date: dateStr,
@@ -800,10 +848,6 @@ function compileSgmoduleToLoon(baseName, rawContent, opts, referencedScripts) {
     mockJsFile,
     mockJsCode,
   };
-}
-
-function usedArgNamesHas(arr, val) {
-  return arr.includes(val);
 }
 
 function trimBlankEdges(lines) {
@@ -828,9 +872,12 @@ function generateIndexHtml(plugins, opts) {
         p.origin === "upstream-plugin"
           ? '<span class="badge official">上游官方插件适配</span>'
           : '<span class="badge auto">Surge 模块自动编译</span>';
+      const iconHtml = p.icon
+        ? `<img class="icon" src="${escapeHtml(p.icon)}" alt="">`
+        : "";
       return `    <section class="module">
       <div class="head">
-        <h3>${escapeHtml(p.name)}</h3>
+        ${iconHtml}<h3>${escapeHtml(p.name)}</h3>
         ${badge}
       </div>
       <p class="meta">文件：<code>${escapeHtml(p.pluginFile)}</code> · 平台：${escapeHtml(p.system)} · 分类：${escapeHtml(p.tag)}</p>
@@ -859,6 +906,7 @@ function generateIndexHtml(plugins, opts) {
     .repo a:hover { text-decoration: underline; }
     .module { margin: 12px 0; padding: 16px; border: 1px solid #d8dee4; border-radius: 10px; background: #fff; }
     .head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .icon { width: 24px; height: 24px; border-radius: 6px; object-fit: cover; }
     .module h3 { margin: 0; font-size: 17px; }
     .meta { font-size: 12px; color: #6e7781; margin-bottom: 8px; }
     .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 600; }
@@ -908,7 +956,7 @@ function generateReadme(plugins, opts) {
 
 - 文件：[\`${p.pluginFile}\`](./${p.pluginFile})
 - 适用平台：${p.system}
-- 来源：${p.origin === "upstream-plugin" ? "上游官方 Loon 插件（已重定向脚本链接至本仓库）" : "由上游 `.sgmodule` 自动编译为 Loon 插件"}
+- 来源：${p.origin === "upstream-plugin" ? "上游官方 Loon 插件（已重定向脚本与图标链接至本仓库）" : "由上游 `.sgmodule` 自动编译为 Loon 插件"}
 - 订阅链接：
 
 \`\`\`text
@@ -924,8 +972,9 @@ ${url}
 
 本仓库 Fork 自 [${opts.upstreamRepo}](https://github.com/${opts.upstreamRepo})，专门改造为 **Loon** 适配版，并配置了 GitHub Actions 自动同步与自动编译流水线：
 
-- **上游已有官方 \`.plugin\`**（如京东、拼多多、微博、腾讯视频 HD）：保留上游调优逻辑，自动重写 \`script-path\` 与 \`#!homepage\` 指向本仓库。
-- **上游仅有 \`.sgmodule\`**（如腾讯视频 iPhone 版、淘宝闪购、三联中读、苹果直连及未来新增模块）：自动编译为 Loon 原生 \`.plugin\`，包括规则语法清洗、\`[Header Rewrite]\` / \`[URL Rewrite]\` 合并、非空 \`[Map Local]\` 转 \`http-request\` 本地秒回脚本，以及针对 Loon 对象型 \`$argument\` 与二进制 \`Uint8Array\` 的非侵入式脚本兼容层。
+- **递归扫描上游全部目录与子文件夹**：无论上游将模块放在根目录还是按 App 分文件夹（含中文路径与自定义图标），均会自动发现并适配。
+- **上游已有官方 \`.plugin\`**：保留上游调优逻辑，自动重写 \`script-path\`、\`#!icon\` 与 \`#!homepage\` 指向本仓库。
+- **上游仅有 \`.sgmodule\`**：自动编译为 Loon 原生 \`.plugin\`，包括规则语法清洗、\`[Header Rewrite]\` / \`[URL Rewrite]\` 合并、非空 \`[Map Local]\` 转 \`http-request\` 本地秒回脚本，以及针对 Loon 对象型 \`$argument\` 与二进制 \`Uint8Array\` 的非侵入式脚本兼容层。
 - **自动跟踪上游更新**：GitHub Actions 每 2 小时检测上游 \`main\` 分支（亦支持手动 \`workflow_dispatch\`），同步 \`upstream\` 镜像分支并自动重新编译、校验、提交至本仓库 \`main\`。
 
 > 当前已同步上游提交：[\`${shortSha}\`](https://github.com/${opts.upstreamRepo}/commit/${opts.upstreamSha || "main"})（${syncDate}）
@@ -951,8 +1000,8 @@ ${blocks}
 - GitHub Actions 工作流：[\`.github/workflows/sync-loon.yml\`](./.github/workflows/sync-loon.yml)
 - 每次自动构建都会执行：
   1. 拉取 \`${opts.upstreamRepo}\` 最新 \`main\` 并更新本仓库 \`upstream\` 镜像分支；
-  2. 全量编译 / 适配所有 \`.plugin\` 与 \`scripts/*.js\`；
-  3. 校验所有 \`.plugin\` 无 Surge 残留语法、所有 \`script-path\` 指向本仓库且文件存在；
+  2. 全量递归扫描并编译 / 适配所有 \`.plugin\`、\`scripts/*.js\` 与 \`assets/*\`；
+  3. 校验所有 \`.plugin\` 无 Surge 残留语法、所有 \`script-path\` 与 \`#!icon\` 指向本仓库且文件存在；
   4. 对 \`scripts/*.js\` 执行 \`node --check\` 语法校验及 VM 运行时烟雾测试；
   5. 校验通过且有变更时自动提交并推送。
 
@@ -967,18 +1016,18 @@ function build(opts) {
   const srcDir = path.resolve(opts.src);
   const outDir = path.resolve(opts.out);
   const scriptsOutDir = path.join(outDir, "scripts");
+  const assetsOutDir = path.join(outDir, "assets");
   fs.mkdirSync(scriptsOutDir, { recursive: true });
 
-  const entries = fs.readdirSync(srcDir, { withFileTypes: true });
+  const allFiles = walkFiles(srcDir);
   const upstreamPlugins = new Map();
   const upstreamSgmodules = new Map();
 
-  for (const e of entries) {
-    if (!e.isFile()) continue;
-    if (e.name.endsWith(".plugin")) {
-      upstreamPlugins.set(e.name.slice(0, -".plugin".length), path.join(srcDir, e.name));
-    } else if (e.name.endsWith(".sgmodule")) {
-      upstreamSgmodules.set(e.name.slice(0, -".sgmodule".length), path.join(srcDir, e.name));
+  for (const f of allFiles) {
+    if (f.name.endsWith(".plugin")) {
+      upstreamPlugins.set(f.name.slice(0, -".plugin".length), f.fullPath);
+    } else if (f.name.endsWith(".sgmodule")) {
+      upstreamSgmodules.set(f.name.slice(0, -".sgmodule".length), f.fullPath);
     }
   }
 
@@ -987,6 +1036,7 @@ function build(opts) {
   );
 
   const referencedScripts = new Map();
+  const referencedAssets = new Map();
   const builtPlugins = [];
   const generatedFiles = new Set();
 
@@ -994,10 +1044,10 @@ function build(opts) {
     let result;
     if (upstreamPlugins.has(baseName)) {
       const raw = fs.readFileSync(upstreamPlugins.get(baseName), "utf8");
-      result = adaptUpstreamPlugin(baseName, raw, opts, referencedScripts);
+      result = adaptUpstreamPlugin(baseName, raw, opts, referencedScripts, referencedAssets);
     } else {
       const raw = fs.readFileSync(upstreamSgmodules.get(baseName), "utf8");
-      result = compileSgmoduleToLoon(baseName, raw, opts, referencedScripts);
+      result = compileSgmoduleToLoon(baseName, raw, opts, referencedScripts, referencedAssets);
     }
     fs.writeFileSync(path.join(outDir, result.pluginFile), result.content, "utf8");
     generatedFiles.add(result.pluginFile);
@@ -1025,6 +1075,19 @@ function build(opts) {
     const rel = path.posix.join("scripts", filename);
     fs.writeFileSync(path.join(outDir, rel), finalJs, "utf8");
     generatedFiles.add(rel);
+  }
+
+  if (referencedAssets.size > 0) {
+    fs.mkdirSync(assetsOutDir, { recursive: true });
+    for (const [assetFile, info] of referencedAssets.entries()) {
+      const srcAssetPath = path.join(srcDir, info.srcRelPath);
+      if (!fs.existsSync(srcAssetPath)) {
+        throw new Error(`Referenced upstream asset not found: ${srcAssetPath}`);
+      }
+      const rel = path.posix.join("assets", assetFile);
+      fs.copyFileSync(srcAssetPath, path.join(outDir, rel));
+      generatedFiles.add(rel);
+    }
   }
 
   fs.writeFileSync(path.join(outDir, "index.html"), generateIndexHtml(builtPlugins, opts), "utf8");
@@ -1071,6 +1134,15 @@ function build(opts) {
         fs.unlinkSync(path.join(scriptsOutDir, e.name));
       }
     }
+    if (fs.existsSync(assetsOutDir)) {
+      for (const e of fs.readdirSync(assetsOutDir, { withFileTypes: true })) {
+        if (!e.isFile()) continue;
+        const rel = path.posix.join("assets", e.name);
+        if (!generatedFiles.has(rel)) {
+          fs.unlinkSync(path.join(assetsOutDir, e.name));
+        }
+      }
+    }
   }
 
   const manifest = {
@@ -1087,7 +1159,7 @@ function build(opts) {
   };
   fs.writeFileSync(path.join(outDir, MANIFEST_FILE), JSON.stringify(manifest, null, 2) + "\n", "utf8");
 
-  console.log(`Built ${builtPlugins.length} Loon plugins and ${referencedScripts.size} JS scripts.`);
+  console.log(`Built ${builtPlugins.length} Loon plugins, ${referencedScripts.size} scripts, ${referencedAssets.size} assets.`);
   for (const p of builtPlugins) {
     console.log(`  - ${p.pluginFile} (${p.origin}${p.mockJsFile ? ` + ${p.mockJsFile}` : ""})`);
   }
@@ -1125,6 +1197,12 @@ function verify(opts) {
     if (!meta.desc) errors.push(`${pf}: missing #!desc`);
     if (!meta.homepage || !meta.homepage.includes(opts.repo)) {
       errors.push(`${pf}: #!homepage should point to ${opts.repo}, got ${meta.homepage || "(empty)"}`);
+    }
+    if (meta.icon && meta.icon.startsWith(`${expectedBase}/assets/`)) {
+      const assetName = meta.icon.slice(`${expectedBase}/assets/`.length);
+      if (!fs.existsSync(path.join(outDir, "assets", assetName))) {
+        errors.push(`${pf}: referenced icon asset missing locally: assets/${assetName}`);
+      }
     }
 
     const nonCommentText = content
