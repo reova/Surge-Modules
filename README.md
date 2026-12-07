@@ -70,7 +70,7 @@ https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/PDDPure.qx.co
 
 2. 找到已安装的「腾讯视频去广告」或「腾讯视频 HD 去广告（iPad 极速专享版）」模块，或者其他在本仓库安装的模块
 
-3. 点击模块上的「更新」按钮，随后上滑强制退出并重新打开软件即可生效。
+3. 点击模块上的「更新」按钮，并更新「外部资源」，随后上滑强制退出并重新打开软件即可生效。
 
 ## 三、更新日志
 
