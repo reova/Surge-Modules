@@ -48,6 +48,12 @@ https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/JDPure.qx.con
 https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/PDDPure.sgmodule
 ```
 
+**拼多多（Quantumult X）** 重写订阅链接（只加这一个就行）：
+
+```text
+https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/PDDPure.qx.conf
+```
+
 ## 二、Surge 更新方式
 
 本项目脚本与模块文件会持续维护；发现规则更新后，按以下方式同步：
@@ -59,16 +65,6 @@ https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/PDDPure.sgmod
 3. 点击模块上的「更新」按钮，随后上滑强制退出并重新打开软件即可生效。
 
 ## 三、更新日志
-
-### 2026-12-07
-
-- **拼多多 v5**：拦截拼多多的私有协议直连，聊天页、个人中心的推荐商品和横幅不再绕过模块。如果更新后这两页还有推荐，卸载重装一次拼多多。
-
-- **拼多多 v4**：修正 v3 一条没生效的拦截规则（Surge 提示「未知策略」），补拦更多私有长连接通道。
-
-- **京东 v19**：新增 Quantumult X 版（一个重写链接），去广告内容和 Surge 版一样，开关同样在京东「**我的 → 设置 → 去广告设置**」。
-
-- **拼多多 v3**：拦截新版走裸 IP 的加密通道，让聊天页、个人中心底部推荐流和首页数据重新经过模块处理（去推荐流、底栏「多多视频」「领券」）。
 
 ### 2026-12-06
 
