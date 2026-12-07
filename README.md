@@ -30,6 +30,12 @@ https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/TencentVideoH
 https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/WeiboPure.sgmodule
 ```
 
+**微博 / 微博轻享版（Quantumult X）** 重写订阅链接（只加这一个就行）：
+
+```text
+https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/WeiboPure.qx.conf
+```
+
 **京东 / 京东外卖** 模块订阅链接：
 
 ```text
