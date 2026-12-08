@@ -1,7 +1,7 @@
 {
   "upstreamRepo": "Hey-sayiwanna/Surge-Modules",
-  "upstreamSha": "b7bd7b8ccee71829ed71223227178bac4123f31f",
-  "upstreamDate": "2026-12-08",
+  "upstreamSha": "943bda9744c64c9a99c9e48f17916f2c8cd603db",
+  "upstreamDate": "2026-12-09",
   "plugins": [
     {
       "file": "AppleDirect.plugin",
@@ -63,6 +63,6 @@
     "scripts/TaobaoFlashPure.v20.js",
     "scripts/Txvideoad.ipad.v1.21.js",
     "scripts/Txvideoad.surge.v1.21.js",
-    "scripts/WeiboPure.v22.js"
+    "scripts/WeiboPure.v23.js"
   ]
 }

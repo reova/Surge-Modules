@@ -30,7 +30,7 @@
   <main>
     <h1>Loon 插件合集（自动同步编译）</h1>
     <p>本仓库 fork 自 <a href="https://github.com/Hey-sayiwanna/Surge-Modules">Hey-sayiwanna/Surge-Modules</a>，通过 GitHub Actions 自动拉取上游更新并全量适配为 Loon 插件。启用前请在 Loon 中开启 MitM（HTTPS 解密）并信任证书。</p>
-    <p class="repo">当前仓库：<a href="https://github.com/reova/Surge-Modules">reova/Surge-Modules</a> · 已同步上游提交：<code>b7bd7b8</code></p>
+    <p class="repo">当前仓库：<a href="https://github.com/reova/Surge-Modules">reova/Surge-Modules</a> · 已同步上游提交：<code>943bda9</code></p>
 
     <h2>全部 Loon 插件（共 7 个）</h2>
     <section class="module">
@@ -65,7 +65,7 @@
         <span class="badge official">上游官方插件适配</span>
       </div>
       <p class="meta">文件：<code>PDDPure.plugin</code> · 平台：iOS,iPadOS · 分类：去广告</p>
-      <p>Surge 模块 PDDPure v9 的 Loon 插件版：补拦 titan.pinduoduo.com 的腾讯云长连接服务器，以及电信、联通网络下的拼多多长连接网关（只拦不带域名的私有连接，正常 HTTPS 不受影响）；v8 补拦两段漏网的 Titan 私有长连接网段（114.110.98.0/23、49.235.102.0/24），修复用一会儿后首页又全是广告的问题；修复未解密 TLS 子域名（meta.pinduoduo.com 动态组件网关与跳转入口）被误拦及 Wi-Fi 下组件 CDN 加载受阻问题，继续封死老用户缓存裸 IP Titan 私有通道、QUIC 与 HTTPDNS，补齐拼多多 8.34.0 横滑金刚区（slide_icon_set）与商品页弹窗净化，底栏精简为「首页 · 聊天 · 个人中心」。</p>
+      <p>Surge 模块 PDDPure v10 的 Loon 插件版：v10 补拦腾讯云长连接服务器 81.69.208.23；v9 补拦 titan.pinduoduo.com 的腾讯云长连接服务器，以及电信、联通网络下的拼多多长连接网关（只拦不带域名的私有连接，正常 HTTPS 不受影响）；v8 补拦两段漏网的 Titan 私有长连接网段（114.110.98.0/23、49.235.102.0/24），修复用一会儿后首页又全是广告的问题；修复未解密 TLS 子域名（meta.pinduoduo.com 动态组件网关与跳转入口）被误拦及 Wi-Fi 下组件 CDN 加载受阻问题，继续封死老用户缓存裸 IP Titan 私有通道、QUIC 与 HTTPDNS，补齐拼多多 8.34.0 横滑金刚区（slide_icon_set）与商品页弹窗净化，底栏精简为「首页 · 聊天 · 个人中心」。</p>
       <div class="actions">
         <a class="button" href="loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Freova%2FSurge-Modules%2Fmain%2FPDDPure.plugin">一键导入 Loon</a>
         <a class="button secondary" href="https://raw.githubusercontent.com/reova/Surge-Modules/main/PDDPure.plugin" target="_blank" rel="noopener">查看原始插件</a>
@@ -117,7 +117,7 @@
         <span class="badge official">上游官方插件适配</span>
       </div>
       <p class="meta">文件：<code>WeiboPure.plugin</code> · 平台：iOS,iPadOS · 分类：去广告</p>
-      <p>Surge 模块 WeiboPure v22 的 Loon 插件版（v22：修复轻享版极简模式关闭首页推荐后空白的问题，默认进关注仅对主版生效；v21：动态页删领红包通知、任务中心去弹窗），单插件同时接管「微博」与「微博轻享版（原国际版）」：去开屏/信息流/评论区/视频流广告与投票水帖，阻断点赞领金币/红包弹窗，推荐频道防自动刷新并剔除官方强塞活动栏，去除左上角超话抽屉与 AI 智搜圆钮；轻享版可在「我 → 设置 → 极简模式」实时调整 15 项开关并解锁个性图标。</p>
+      <p>Surge 模块 WeiboPure v23 的 Loon 插件版（v23：去掉点赞、评论后弹出的「完成点赞任务 领取奖励」弹窗，删除「默认进关注」参数、按官方来；v22：修复轻享版极简模式关闭首页推荐后空白的问题），单插件同时接管「微博」与「微博轻享版（原国际版）」：去开屏/信息流/评论区/视频流广告与投票水帖，阻断点赞领金币/红包弹窗，推荐频道防自动刷新并剔除官方强塞活动栏，去除左上角超话抽屉与 AI 智搜圆钮；轻享版可在「我 → 设置 → 极简模式」实时调整 15 项开关并解锁个性图标。</p>
       <div class="actions">
         <a class="button" href="loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Freova%2FSurge-Modules%2Fmain%2FWeiboPure.plugin">一键导入 Loon</a>
         <a class="button secondary" href="https://raw.githubusercontent.com/reova/Surge-Modules/main/WeiboPure.plugin" target="_blank" rel="noopener">查看原始插件</a>
