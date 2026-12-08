@@ -1,5 +1,8 @@
-// TaobaoFlashPure.v19.js — 淘宝闪购（饿了么 12.11+）去广告与界面精简 v19 (Hey-sayiwanna)
+// TaobaoFlashPure.v20.js — 淘宝闪购（饿了么 12.11+）去广告与界面精简 v20 (Hey-sayiwanna)
 // 同一份脚本通用 Surge / Loon / Quantumult X；Surge 的 Map Local 在 Loon / QX 由请求阶段本地应答代替。
+// v20：订单详情页去三样：地图右下角「免单 / 开卡领取」浮标（ALSC_ELEMAP_GAMEWINDOW 广告位，在 header 的 triggerService 和
+//      afterPurchaseService 里）、「本单限时福利」跨频道红包（order.detail.tb.window）、页面底部商品推荐流（order_detail_feeds）。
+//      订单状态、地图、骑手、商品、客服 / 刷新 / 分享按钮、店铺集点返红包都不动。
 // v19：底栏 AI 点外卖查清了：服务器底栏接口把中间自带的「爆红包」换成 AI 点外卖，App 把它存在本地；
 //      模块一直本地回空这个接口，所以开着模块卸载重装一次，中间就变回爆红包。v16–v18 的实验开关、
 //      eleme_tabbar 改写、Surge 参数 tab_api 全部撤掉；设置页和模块说明里写明「卸载重装一次」。
@@ -78,6 +81,58 @@ function tbpure() {
     return true;
   };
   const hasAny = (s, arr) => arr.some((x) => s.includes(x));
+  // 在 JSON 原文 [from, to) 范围里找 "key": 后面的对象 / 数组，返回 {k: 键的起点, start, end}（跳过字符串里的括号）
+  const span = (s, from, to, key) => {
+    const kq = '"' + key + '"';
+    let i = s.indexOf(kq, from);
+    while (i >= 0 && i < to) {
+      let j = i + kq.length;
+      while (s[j] === " ") j++;
+      if (s[j] === ":") {
+        j++;
+        while (s[j] === " ") j++;
+        if (s[j] === "{" || s[j] === "[") {
+          let depth = 0, inStr = false;
+          for (let q = j; q < to; q++) {
+            const c = s[q];
+            if (inStr) { if (c === "\\") q++; else if (c === '"') inStr = false; continue; }
+            if (c === '"') inStr = true;
+            else if (c === "{" || c === "[") depth++;
+            else if (c === "}" || c === "]") { if (--depth === 0) return { k: i, start: j, end: q + 1 }; }
+          }
+          return null;
+        }
+      }
+      i = s.indexOf(kq, i + kq.length);
+    }
+    return null;
+  };
+  // 数组原文 [start, end) 里每个元素的起止位置
+  const elems = (s, start, end) => {
+    const out = [];
+    let depth = 0, inStr = false, b = -1;
+    for (let q = start + 1; q < end - 1; q++) {
+      const c = s[q];
+      if (inStr) { if (c === "\\") q++; else if (c === '"') inStr = false; continue; }
+      if (c === " " || c === "\n" || c === "\r" || c === "\t") continue;
+      if (b < 0) b = q;
+      if (c === '"') inStr = true;
+      else if (c === "{" || c === "[") depth++;
+      else if (c === "}" || c === "]") depth--;
+      else if (c === "," && depth === 0) { out.push([b, q]); b = -1; }
+    }
+    if (b >= 0) { let e = end - 1; while (e > b && /\s/.test(s[e - 1])) e--; out.push([b, e]); }
+    return out;
+  };
+  // 删掉一个 "key": 值 成员，连带它前面或后面的逗号
+  const dropMember = (s, sp) => {
+    let a = sp.k, b = sp.end;
+    let r = b; while (s[r] === " ") r++;
+    if (s[r] === ",") return s.slice(0, a) + s.slice(r + 1);
+    let l = a - 1; while (l >= 0 && s[l] === " ") l--;
+    if (s[l] === ",") return s.slice(0, l) + s.slice(b);
+    return s.slice(0, a) + s.slice(b);
+  };
   const send = (obj, dropHeaders) => {
     const body = JSON.stringify(obj);
     if (!dropHeaders) return $done({ body });
@@ -112,6 +167,49 @@ function tbpure() {
     if (rStore("TaobaoFlashPure_tab_touched") === "1") DROP_NS.delete("eleme_tabbar");
     if (filt(obj.data, "allNamespaces", (it) => !DROP_NS.has(String((it && it.namespace) || "")))) ch = true;
     return ch ? send(obj, /^(?:content-length|etag)$/i) : $done({});
+  }
+
+  // ── 订单详情页：地图上的免单 / 开卡浮标、「本单限时福利」红包、底部商品推荐流 ──
+  // 只在原文上精确删这几段，其余内容一个字节不动（整包重新序列化会把 1.0 写成 1，订单页数字多，不冒这个险）
+  if (url.includes("mtop.alsc.eleme.order.detail.")) {
+    const AD_MARK = "ALSC_ELEMAP_GAMEWINDOW";
+    let out = raw;
+    if (url.includes("order.detail.tb.window")) {
+      const sp = span(out, 0, out.length, "orderDetailTbWindow");
+      if (sp && out[sp.start] === "[" && sp.end - sp.start > 2) out = out.slice(0, sp.start) + "[]" + out.slice(sp.end);
+    } else {
+      if (!hasAny(raw, [AD_MARK, '"order_detail_feeds"'])) return $done({});
+      // 页头里的地图浮标：triggerService 只删带浮标广告位的那几项；afterPurchaseService（购后浮标）带广告位才整段删
+      let svc = span(out, 0, out.length, "order_detail_services");
+      if (svc && out.slice(svc.start, svc.end).includes(AD_MARK)) {
+        const tr = span(out, svc.start, svc.end, "triggerService");
+        if (tr && out[tr.start] === "[") {
+          const els = elems(out, tr.start, tr.end);
+          const keep = els.filter((e) => !out.slice(e[0], e[1]).includes(AD_MARK));
+          if (keep.length !== els.length) out = out.slice(0, tr.start) + "[" + keep.map((e) => out.slice(e[0], e[1])).join(",") + "]" + out.slice(tr.end);
+        }
+        svc = span(out, 0, out.length, "order_detail_services");
+        const ap = svc && span(out, svc.start, svc.end, "afterPurchaseService");
+        if (ap && out.slice(ap.start, ap.end).includes(AD_MARK)) out = dropMember(out, ap);
+      }
+      // 页面底部商品推荐流：清空列表并告诉 App 没有下一页
+      const fd = span(out, 0, out.length, "order_detail_feeds");
+      if (fd) {
+        const it = span(out, fd.start, fd.end, "items");
+        if (it && out[it.start] === "[" && it.end - it.start > 2) {
+          out = out.slice(0, it.start) + "[]" + out.slice(it.end);
+          const fd2 = span(out, 0, out.length, "order_detail_feeds");
+          const eb = fd2 && span(out, fd2.start, fd2.end, "extendBlock");
+          if (eb) {
+            const seg = out.slice(eb.start, eb.end), seg2 = seg.replace(/"hasMore":\s*true/, '"hasMore":false');
+            if (seg2 !== seg) out = out.slice(0, eb.start) + seg2 + out.slice(eb.end);
+          }
+        }
+      }
+    }
+    if (out === raw) return $done({});
+    try { JSON.parse(out); } catch (_) { return $done({}); }
+    return $done({ body: out });
   }
 
   // ── 消息：底栏红点、消息中心推广、红包助手 ──

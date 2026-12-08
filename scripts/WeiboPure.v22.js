@@ -1,4 +1,6 @@
-// WeiboPure.v20.js — 微博 & 微博轻享版全合一极速去广告、双端屏蔽投票水帖、60年免溢出防刷新与精简脚本 (Hey-sayiwanna)
+// WeiboPure.v22.js — 微博 & 微博轻享版全合一极速去广告、双端屏蔽投票水帖、60年免溢出防刷新与精简脚本 (Hey-sayiwanna)
+// v22：修复轻享版 7.2.9 在「极简模式」关闭「首页推荐」后因 allgroups/v2 删掉 homeHot 导致首页空白不加载关注流的问题（保留完整 [homeFeed, homeHot] 交由 open_app 的 vip_lite_index_recommand=0 原生隐藏推荐）；「默认进关注」参数严格限定仅对微博主版生效，不再影响轻享版及轻享版关注默认分组。
+// v21：消息页「动态」里删掉「微博任务」发的「你完成了一项任务，快去领取奖励」这类领红包通知；任务中心（m.weibo.cn 签到页）去掉活动大弹窗、回归红包等弹窗，任务、积分和提现照常。
 // v20（含 Loon 兼容）：同一份脚本同时兼容 Surge、Loon（WeiboPure.plugin）与 Quantumult X（WeiboPure.qx.conf）：支持 Loon 对象型 $argument 图形参数、$persistentStore 标准持久化与请求阶段本地秒回。Surge 与 QX 行为不变
 (() => {
   const url = (typeof $request !== "undefined" && $request && $request.url) || "";
@@ -184,6 +186,7 @@
     url.includes("Weibo_intl") ||
     url.includes("weibointl.") ||
     /WeiboOverseas|Weibo_intl|Weibo(?:%20|\s)intl|com\.weibo\.international/i.test(String(reqUA));
+  const mainDefaultFollow = !isIntl && Boolean(args.default_follow);
   if (
     isIntl && (
       (url.includes("/2/statuses/container_detail") && !url.includes("container_detail_")) ||
@@ -262,7 +265,30 @@
   };
   const finish = () => $done({ body: JSON.stringify(obj) });
 
+  // v21：消息页「动态」里官方号推的领奖励 / 领红包通知（如「微博任务」：你完成了一项任务，快去领取奖励）
+  const TASK_MSG_UIDS = new Set(["6336710565"]);
+  const TASK_MSG_TITLE_RE = /完成了?(?:一项|\d+项)?任务|领取奖励|领(?:取)?红包|领现金|抽红包|赢红包|红包到账|任务中心/;
+  const isTaskMsg = (msg) => {
+    const card = msg && msg.msg_card;
+    const title = card && card.title;
+    if (!title || typeof title !== "object") return false;
+    const mu = title.main_user || {};
+    if (TASK_MSG_UIDS.has(String(mu.idstr || mu.id || ""))) return true;
+    return TASK_MSG_TITLE_RE.test(String(title.text || ""));
+  };
+
+  // v21：任务中心签到页弹窗（字段名取自任务中心网页代码），只删弹窗，签到、任务、积分与提现数据全部保留
+  const TASK_CENTER_LAYERS = [
+    "activityLayer", "business_layer", "newback_popup", "newback_layer", "newback_redpacket_layer",
+    "channel_redpacket_layer", "windfall_layer", "guest_withdraw_layer"
+  ];
+
   try {
+    if (/^https?:\/\/m\.weibo\.cn\/c\/checkin\/ug\/v2\/signin\/signin/.test(url)) {
+      if (obj.data && typeof obj.data === "object" && !Array.isArray(obj.data)) del(obj.data, TASK_CENTER_LAYERS);
+      return finish();
+    }
+
     // 4. 开屏预载清理
     if (url.includes("/ad/preload") || url.includes("/wbapplua/wbpullad.lua") || url.includes("/preload/get_ad")) {
       if (Array.isArray(obj.ads)) obj.ads = [];
@@ -326,8 +352,7 @@
 
     // 8. 登录、启动中断配置、全局激活与红点
     if (url.includes("/2/account/login")) {
-      const intlHideHot = isIntl && readIntlSimpleSwitches()["1"] === 0;
-      if (args.default_follow || intlHideHot) {
+      if (mainDefaultFollow) {
         if (typeof obj.tabbar === "string" && obj.tabbar.length > 2) {
           try {
             const tb = JSON.parse(obj.tabbar);
@@ -384,7 +409,7 @@
       if (typeof obj.abserver_version === "string" && obj.abserver_version && !obj.abserver_version.endsWith("_wp7")) {
         obj.abserver_version = obj.abserver_version.replace(/_wp\d+$/, "") + "_wp7";
       }
-      if (args.default_follow) obj.feedlist_change_group = [];
+      if (mainDefaultFollow) obj.feedlist_change_group = [];
       if (args.clean_ai) obj.ai_preload_config = {};
       if (args.clean_message) delete obj.groupscheme;
       if (obj.remind_list && Array.isArray(obj.remind_list.cards)) {
@@ -463,14 +488,11 @@
     }
 
     // 9. 首页顶栏标签、关注流分组与双端「推荐」子频道强力锁定（阻断微博大赏/精选等官方推送频道插入）
+    // 注意：轻享版（isIntl）必须保留 allgroups/v2 的完整 [homeFeed, homeHot] 双栏结构，由 open_app 的 vip_lite_index_recommand=0 原生隐藏推荐，否则轻享版 7.2.9 会卡在灰色「关注」空白页；且「默认进关注」仅对微博主版生效。
     if (url.includes("/2/groups/allgroups")) {
       const lockedHotTitles = parseLockedHotChannels(args.lock_hot_channels);
-      if (isIntl && !args.default_follow && lockedHotTitles.length === 0 && !url.includes("/allgroups/v")) {
-        return $done({});
-      }
       if (url.includes("/allgroups/v")) {
-        const intlHideHot = isIntl && readIntlSimpleSwitches()["1"] === 0;
-        if (args.default_follow || intlHideHot) {
+        if (mainDefaultFollow) {
           obj.defaultPageId = "homeFeed";
           obj.feed_default = 0;
         }
@@ -478,7 +500,7 @@
           obj.pageDatas = obj.pageDatas.filter((item) => {
             if (!item || item.pageDataType === "homeExtend") return false;
             const isHomeHot = item.pageDataType === "homeHot" || item.pageId === "homeHot";
-            if ((!isIntl && args.hide_home_hot && isHomeHot) || (intlHideHot && isHomeHot)) {
+            if (!isIntl && args.hide_home_hot && isHomeHot) {
               return false;
             }
             if (isHomeHot) {
@@ -496,7 +518,7 @@
                 );
               }
             }
-            if (args.default_follow && Array.isArray(item.categories)) {
+            if (mainDefaultFollow && Array.isArray(item.categories)) {
               for (const cate of item.categories) {
                 if (cate && cate.title === "默认分组" && Array.isArray(cate.pageDatas)) {
                   cate.pageDatas = cate.pageDatas.filter((g) => ALLOW_FOLLOW_GROUPS.has(g && g.title));
@@ -507,14 +529,20 @@
           });
         }
       } else {
-        if (args.default_follow) obj.feed_default = 0;
+        let v1Changed = false;
+        if (mainDefaultFollow && obj.feed_default !== 0) {
+          obj.feed_default = 0;
+          v1Changed = true;
+        }
         if (Array.isArray(obj.groups)) {
           let myHotGrp = null;
           let optHotGrp = null;
           for (const grp of obj.groups) {
             if (!grp) continue;
-            if (args.default_follow && grp.title === "默认分组" && Array.isArray(grp.group)) {
+            if (mainDefaultFollow && grp.title === "默认分组" && Array.isArray(grp.group)) {
+              const origLen = grp.group.length;
               grp.group = grp.group.filter((g) => ALLOW_FOLLOW_GROUPS.has(g && g.title));
+              if (grp.group.length !== origLen) v1Changed = true;
             } else if (grp.title === "我的频道" && Array.isArray(grp.group)) {
               myHotGrp = grp;
             } else if ((grp.title === "频道推荐" || grp.title === "全部频道") && Array.isArray(grp.group)) {
@@ -522,15 +550,21 @@
             }
           }
           if (myHotGrp) {
-            myHotGrp.group = lockHotChannelArray(
+            const origHotLen = myHotGrp.group.length;
+            const nextHot = lockHotChannelArray(
               myHotGrp.group,
               optHotGrp ? optHotGrp.group : [],
               lockedHotTitles,
               isIntl,
               false
             );
+            if (lockedHotTitles.length > 0 || nextHot.length !== origHotLen) {
+              myHotGrp.group = nextHot;
+              v1Changed = true;
+            }
           }
         }
+        if (isIntl && !v1Changed) return $done({});
       }
       return finish();
     }
@@ -988,7 +1022,7 @@
 
     if (url.includes("/2/messageflow/notice")) {
       if (Array.isArray(obj.messages)) {
-        obj.messages = obj.messages.filter((msg) => msg && !(msg.msg_card && msg.msg_card.ad_tag));
+        obj.messages = obj.messages.filter((msg) => msg && !(msg.msg_card && msg.msg_card.ad_tag) && !isTaskMsg(msg));
       }
       return finish();
     }
@@ -1462,7 +1496,7 @@
   }
 
   function patchTabbarDefaultFollow(target) {
-    if (args.default_follow && target && target.tabbar) patchTabbarObject(target.tabbar);
+    if (mainDefaultFollow && target && target.tabbar) patchTabbarObject(target.tabbar);
   }
 
   function patchTabbarObject(tb) {
