@@ -1,22 +1,11 @@
 #!name = 拼多多去广告与界面极致精简
-#!desc = Surge 模块 PDDPure v10 的 Loon 插件版：v10 补拦腾讯云长连接服务器 81.69.208.23；v9 补拦 titan.pinduoduo.com 的腾讯云长连接服务器，以及电信、联通网络下的拼多多长连接网关（只拦不带域名的私有连接，正常 HTTPS 不受影响）；v8 补拦两段漏网的 Titan 私有长连接网段（114.110.98.0/23、49.235.102.0/24），修复用一会儿后首页又全是广告的问题；修复未解密 TLS 子域名（meta.pinduoduo.com 动态组件网关与跳转入口）被误拦及 Wi-Fi 下组件 CDN 加载受阻问题，继续封死老用户缓存裸 IP Titan 私有通道、QUIC 与 HTTPDNS，补齐拼多多 8.34.0 横滑金刚区（slide_icon_set）与商品页弹窗净化，底栏精简为「首页 · 聊天 · 个人中心」。
+#!desc = 拼多多去广告与界面精简（Surge 模块 PDDPure v14 的 Loon 版）。v14：加了个去广告开关（个人中心 → 服务区最后一个「去广告设置」）。
 #!author = Hey-sayiwanna
 #!homepage = https://github.com/reova/Surge-Modules
 #!system = iOS,iPadOS
 #!loon_version = 3.2.1(734)
-#!date = 2026-12-08
+#!date = 2026-12-09
 #!tag = 去广告
-
-[Argument]
-keep_chat = switch,true,tag=保留底栏聊天,desc=默认保留「首页·聊天·个人中心」3栏；关闭后仅留「首页·个人中心」2栏（「多多视频」「大促领券」「多多买菜」一律去除）
-keep_cat_tab = switch,false,tag=保留底栏分类,desc=开启后恢复底栏「分类」入口
-clean_top_opts = select,"保留文字分类去图标","仅留推荐","保持原样",tag=精简首页顶栏,desc=控制首页顶部分类栏：默认保留清爽纯文字分类并去除促销图标
-hide_icon_set = switch,true,tag=隐藏首页金刚区,desc=隐藏首页「限时秒杀·多多买菜·9块9特卖」等一整排营销图标
-hide_banners = switch,true,tag=隐藏大促横幅与补贴栏,desc=去除首页多多买菜横卡、大促领券横幅、新人专区与搜索框预填广告词
-keep_subsidy = switch,false,tag=保留百亿补贴入口,desc=开启后保留首页「百亿补贴」横卡
-clean_personal = switch,true,tag=精简个人中心,desc=去除个人中心省钱月卡、优惠券即将过期红包、果园/视频/短剧娱乐栏与底部推荐瀑布流
-clean_feed_ad = switch,true,tag=去除信息流广告,desc=剔除显式带广告角标与非商品活动卡，100%保留正常商品下拉刷新与翻页
-hide_ai = switch,false,tag=隐藏商品页问一问,desc=开启后去除商品详情页右下角「问一问」AI 助手按钮
 
 [Rule]
 # 阻断 QUIC 与 Titan 私有长连接 / WebSocket 隧道，强制核心接口回退标准 HTTPS
@@ -120,10 +109,13 @@ DOMAIN-SUFFIX,pddugc.com,DIRECT
 
 [Script]
 # 一、全屏弹窗层、首页底部悬浮领券条与多多视频红点轮询：请求阶段本地 0ms 秒回（内容与 Surge 版 Map Local 完全一致）
-http-request ^https?:\/\/(?:api\.(?:pinduoduo|yangkeduo)\.com|(?:mobile\.yangkeduo\.com|m\.pinduoduo\.net)\/proxy\/api)\/api\/(?:growth\/nagato\/app\/index\/gather(?:\?|$)|light\/live_tab\/query\/live_red_dot(?:\?|$)|(?:aquarius|flow)\/hungary\/(?:window\/)?global\/) script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/PDDPure.v4.js, requires-body=false, timeout=8, tag=拼多多弹窗与红点本地秒空
+http-request ^https?:\/\/(?:api\.(?:pinduoduo|yangkeduo)\.com|(?:mobile\.yangkeduo\.com|m\.pinduoduo\.net)\/proxy\/api)\/api\/(?:growth\/nagato\/app\/index\/gather(?:\?|$)|light\/live_tab\/query\/live_red_dot(?:\?|$)|(?:aquarius|flow)\/hungary\/(?:window\/)?global\/) script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/PDDPure.v8.js, requires-body=false, timeout=8, tag=拼多多弹窗与红点本地秒空
+
+# App 内「去广告设置」页面（个人中心 → 去广告设置），本地生成，不经过拼多多服务器
+http-request ^https?:\/\/(?:m\.pinduoduo\.net|mobile\.yangkeduo\.com)\/pddpure\/ script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/PDDPure.v8.js, requires-body=false, timeout=10, tag=拼多多去广告设置
 
 # 二、接管拼多多标准版与长辈版首页、底栏/顶栏、个人中心、商品详情与订单页净化
-http-response ^https?:\/\/(?:(?:api\.(?:pinduoduo|yangkeduo)\.com|(?:mobile\.yangkeduo\.com|m\.pinduoduo\.net)\/proxy\/api)\/(?:api\/(?:alexa\/(?:homepage\/hub(?:\/[a-z0-9_]+)?|cells\/hub\/v\d+)|philo\/personal\/hub(?:\/[a-z0-9_]+)?|oak\/integration\/render|aristotle\/order_list_v\d+|express\/post\/waybill\/red_packet\/goods_list)|order\/[^?]*|search))(?:\?|$) script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/PDDPure.v4.js, requires-body=true, timeout=10, argument=[{keep_chat},{keep_cat_tab},{clean_top_opts},{hide_icon_set},{hide_banners},{keep_subsidy},{clean_personal},{clean_feed_ad},{hide_ai}], tag=拼多多核心页面净化
+http-response ^https?:\/\/(?:(?:api\.(?:pinduoduo|yangkeduo)\.com|(?:mobile\.yangkeduo\.com|m\.pinduoduo\.net)\/proxy\/api)\/(?:api\/(?:alexa\/(?:homepage\/hub(?:\/[a-z0-9_]+)?|cells\/hub\/v\d+)|philo\/personal\/hub(?:\/[a-z0-9_]+)?|oak\/integration\/render|aristotle\/order_list_v\d+|express\/post\/waybill\/red_packet\/goods_list|brand-hermes-special-api\/widget\/getall)|order\/[^?]*|search))(?:\?|$) script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/PDDPure.v8.js, requires-body=true, timeout=10, tag=拼多多核心页面净化
 
 [Mitm]
 hostname = api.pinduoduo.com, api.yangkeduo.com, mobile.yangkeduo.com, m.pinduoduo.net
