@@ -1,7 +1,7 @@
 {
   "upstreamRepo": "Hey-sayiwanna/Surge-Modules",
-  "upstreamSha": "40217178b4bad09eb416696091c729908e360788",
-  "upstreamDate": "2026-12-16",
+  "upstreamSha": "17d7ce33250d0e097e8f38237e55d1b712a25a8d",
+  "upstreamDate": "2026-12-17",
   "plugins": [
     {
       "file": "AmapPure.plugin",
@@ -40,6 +40,12 @@
       "mockJs": null
     },
     {
+      "file": "TaobaoGlobal.plugin",
+      "name": "Hey淘宝Global！",
+      "origin": "upstream-plugin",
+      "mockJs": null
+    },
+    {
       "file": "TencentVideoAdBlock.plugin",
       "name": "Hey腾讯视频！",
       "origin": "upstream-plugin",
@@ -73,6 +79,7 @@
     "PDDPure.plugin",
     "README.md",
     "TaobaoFlashPure.plugin",
+    "TaobaoGlobal.plugin",
     "TencentVideoAdBlock.plugin",
     "TencentVideoHD-iPad.plugin",
     "WeiboPure.plugin",
@@ -83,7 +90,8 @@
     "scripts/GongkaoleidaPure.v1.js",
     "scripts/JDPure.v22.js",
     "scripts/PDDPure.v14.js",
-    "scripts/TaobaoFlashPure.v20.js",
+    "scripts/TaobaoFlashPure.v22.js",
+    "scripts/TaobaoGlobal.v5.js",
     "scripts/Txvideoad.ipad.v1.21.js",
     "scripts/Txvideoad.surge.v1.21.js",
     "scripts/WeiboPure.v28.js",

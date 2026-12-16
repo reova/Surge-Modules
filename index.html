@@ -30,9 +30,9 @@
   <main>
     <h1>Loon 插件合集（自动同步编译）</h1>
     <p>本仓库 fork 自 <a href="https://github.com/Hey-sayiwanna/Surge-Modules">Hey-sayiwanna/Surge-Modules</a>，通过 GitHub Actions 自动拉取上游更新并全量适配为 Loon 插件。启用前请在 Loon 中开启 MitM（HTTPS 解密）并信任证书。</p>
-    <p class="repo">当前仓库：<a href="https://github.com/reova/Surge-Modules">reova/Surge-Modules</a> · 已同步上游提交：<code>4021717</code></p>
+    <p class="repo">当前仓库：<a href="https://github.com/reova/Surge-Modules">reova/Surge-Modules</a> · 已同步上游提交：<code>17d7ce3</code></p>
 
-    <h2>全部 Loon 插件（共 10 个）</h2>
+    <h2>全部 Loon 插件（共 11 个）</h2>
     <section class="module">
       <div class="head">
         <h3>Hey高德地图！</h3>
@@ -91,7 +91,7 @@
         <span class="badge official">上游官方插件适配</span>
       </div>
       <p class="meta">文件：<code>PDDPure.plugin</code> · 平台：iOS,iPadOS · 分类：去广告</p>
-      <p>v17：支持拼多多 8.34.0。主要功能：去除开屏广告及各类弹窗广告，精简首页、商品页和个人中心。自定义：拼多多「个人中心 → 服务区最后一个 → 去广告设置」。</p>
+      <p>v18：支持拼多多 8.34.0。主要功能：去除开屏广告及各类弹窗广告，精简首页、商品页和个人中心。自定义：拼多多「个人中心 → 服务区最后一个 → 去广告设置」。</p>
       <div class="actions">
         <a class="button" href="loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Freova%2FSurge-Modules%2Fmain%2FPDDPure.plugin">一键导入 Loon</a>
         <a class="button secondary" href="https://raw.githubusercontent.com/reova/Surge-Modules/main/PDDPure.plugin" target="_blank" rel="noopener">查看原始插件</a>
@@ -104,10 +104,23 @@
         <span class="badge official">上游官方插件适配</span>
       </div>
       <p class="meta">文件：<code>TaobaoFlashPure.plugin</code> · 平台：iOS,iPadOS · 分类：去广告</p>
-      <p>v21：支持淘宝闪购（饿了么）12.11.68。主要功能：去除开屏广告及各类弹窗广告，精简首页、搜索页、订单页和我的页面。自定义：淘宝闪购「我的 → 更多功能 / 全部功能 → 去广告设置」。</p>
+      <p>v26：支持淘宝闪购（饿了么）12.11.68。主要功能：去除开屏广告及各类弹窗广告，精简首页、搜索页、订单页、爆品团和我的页面；淘宝里的「闪购」频道同样生效，并在顶部加「搜索」入口。自定义：淘宝闪购「我的 → 更多功能 / 全部功能 → 去广告设置」；淘宝里是「闪购 → 我的闪购 → 全部功能 → 去广告设置」。</p>
       <div class="actions">
         <a class="button" href="loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Freova%2FSurge-Modules%2Fmain%2FTaobaoFlashPure.plugin">一键导入 Loon</a>
         <a class="button secondary" href="https://raw.githubusercontent.com/reova/Surge-Modules/main/TaobaoFlashPure.plugin" target="_blank" rel="noopener">查看原始插件</a>
+      </div>
+    </section>
+
+    <section class="module">
+      <div class="head">
+        <h3>Hey淘宝Global！</h3>
+        <span class="badge official">上游官方插件适配</span>
+      </div>
+      <p class="meta">文件：<code>TaobaoGlobal.plugin</code> · 平台：iOS,iPadOS · 分类：去广告</p>
+      <p>v5：支持淘宝 10.69.16（地区选「全球」的国际版界面）。主要功能：首页顶栏加「闪购」频道，去掉首页活动横幅、秒杀直播新品栏，去掉购物车、订单列表、我的淘宝底部商品推荐和闪购频道的红包条、悬浮红包，顶栏频道和图标栏可自选。自定义：淘宝「我的淘宝 → 设置 → 通用设置 → 去广告设置」。</p>
+      <div class="actions">
+        <a class="button" href="loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Freova%2FSurge-Modules%2Fmain%2FTaobaoGlobal.plugin">一键导入 Loon</a>
+        <a class="button secondary" href="https://raw.githubusercontent.com/reova/Surge-Modules/main/TaobaoGlobal.plugin" target="_blank" rel="noopener">查看原始插件</a>
       </div>
     </section>
 
