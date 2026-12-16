@@ -1,0 +1,37 @@
+#!name = Hey小蚕霸王餐！
+#!desc = v3：支持小蚕霸王餐 3.23.5。主要功能：去除各类弹窗广告，修好每次打开都要重新登录，精简首页、会员页和我的页面。自定义：插件参数「去掉首页金刚区」。
+#!author = Hey-sayiwanna
+#!homepage = https://github.com/reova/Surge-Modules
+#!system = iOS,iPadOS
+#!loon_version = 3.2.1(734)
+#!date = 2026-12-12
+#!tag = 去广告
+
+[Argument]
+kk = switch,true,tag=去掉首页金刚区,desc=开启时首页金刚区整块去掉；关闭后只留挑战赛、红包雨、开红包、购物返现、爆品好价
+
+[Rule]
+# 拒绝一律用 REJECT-NO-DROP：普通 REJECT 被频繁命中会自动升级成 REJECT-DROP，App 只能干等超时
+AND,((DOMAIN,gw.xiaocantech.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+# 首页 / 搜索框右侧 / 免费开红包悬浮 / 我的页中部这 4 个广告位的广告联盟
+DOMAIN-SUFFIX,baihemob.com,REJECT-NO-DROP
+DOMAIN-SUFFIX,shunchangzhixing.com,REJECT-NO-DROP
+DOMAIN-SUFFIX,bwton.com,REJECT-NO-DROP
+IP-CIDR,119.3.254.92/32,REJECT-NO-DROP,no-resolve
+# 行为统计
+DOMAIN,sensorsdata.xiaocanapp.com,REJECT-NO-DROP
+DOMAIN,analytics.oceanengine.com,REJECT-NO-DROP
+# 小蚕自家接口和图片直连
+DOMAIN-SUFFIX,xiaocantech.com,DIRECT
+DOMAIN-SUFFIX,xinyifm.cn,DIRECT
+DOMAIN-SUFFIX,realtech-inc.com,DIRECT
+
+[Rewrite]
+# 底栏「大额补贴」大动画图标（580 KB，每次打开都重下好几遍）
+^https?:\/\/web\.xinyifm\.cn\/oss\/xc-app-assets\/images\/lynx\/shopping-rebate\/tab_shopping_rebate_guide\.svga reject
+
+[Script]
+http-response ^https?:\/\/gw\.xiaocantech\.com\/rpc(?:\?|$) script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/XiaocanPure.v3.js, requires-body=true, timeout=10, argument=[{kk}], tag=小蚕霸王餐净化
+
+[Mitm]
+hostname = gw.xiaocantech.com, web.xinyifm.cn

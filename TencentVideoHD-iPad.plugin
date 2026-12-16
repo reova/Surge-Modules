@@ -1,5 +1,5 @@
-#!name = 腾讯视频 HD 去广告（iPad 版）
-#!desc = Surge 模块 TencentVideoHD-iPad v1.21 的 Loon 插件版（专为 iPad 腾讯视频 HD 定制，请勿与手机版混装）：顶部频道栏不再被强推新剧/活动标签，精准净化暂停广告、开屏等待与页面/二创广告，内置 API 与流媒体直连快速通道。首次启用请先卸载重装一次腾讯视频 HD 以清除本地缓存广告。
+#!name = Hey腾讯视频HD！
+#!desc = v1.21：支持腾讯视频 HD（iPad）9.04.90，基于 TG@ZenMoFiShi 的腾讯视频去广告修改。主要功能：去除开屏、暂停和页面广告，加快冷启动。自定义：插件参数里可隐藏个人中心「更多功能」。
 #!author = Hey-sayiwanna
 #!homepage = https://github.com/reova/Surge-Modules
 #!system = iPadOS

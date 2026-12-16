@@ -1,5 +1,5 @@
-#!name = 腾讯视频去广告（iPhone 版）
-#!desc = Surge 模块 TencentVideoAdBlock v1.21 的 Loon 插件版（手机端腾讯视频专用，iPad 腾讯视频 HD 请装 iPad 版）：顶部频道栏不再被强推新剧 / 活动标签，去除开屏广告、前贴 / 中插 / 暂停广告、首页焦点与信息流广告、详情页横幅与双列推荐流广告、个人中心广告与底部「更多功能」。底栏全部保留。首次启用请先卸载重装一次腾讯视频以清除本地缓存广告。
+#!name = Hey腾讯视频！
+#!desc = v1.21：支持腾讯视频 9.04.90，基于 TG@ZenMoFiShi 的腾讯视频去广告修改。主要功能：去除开屏、片头和暂停广告及首页信息流广告，精简详情页和个人中心。
 #!author = Hey-sayiwanna
 #!homepage = https://github.com/reova/Surge-Modules
 #!system = iOS

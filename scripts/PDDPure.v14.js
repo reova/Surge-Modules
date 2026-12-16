@@ -1,4 +1,7 @@
-// PDDPure.v13.js — 拼多多去广告与底栏/首页(含长辈版)/个人中心极致精简脚本 (Hey-sayiwanna)
+// PDDPure.v14.js — 拼多多去广告与底栏/首页(含长辈版)/个人中心极致精简脚本 (Hey-sayiwanna)
+// v14：物流页底部「为你推荐」（caterham/v3/query/order_express_group）不再本地回 {}：回 {} 时物流页按「没有推荐」排版，
+//      卡片整体上移、下面露出整片地图。改成放行真实接口，只把商品清空（goods_list = []、has_more = false），其余字段原样；
+//      接口结构不认识时，回一份最小的合法空列表
 // v13：去广告设置去掉「给 AI 的话」和复制按钮，其余同 v12
 // v12：去广告设置底部说明改写：不再收 IP 名单，教大家借助 AI 排查、Fork 后自己增减 IP，附一句可直接复制给 AI 的话，只留仓库地址
 // v11：去广告设置加「顶部横栏」开关（搜索框下面「限时秒杀 · 9块9特卖…」那一排图标，即 icon_set / slide_icon_set / icon_fold_zone，默认不显示）；
@@ -101,6 +104,21 @@
         }
       }
       return $done(hit ? { body: stringifySafe(w) } : {});
+    }
+    // v14：物流页底部「为你推荐」：保留接口结构，只清空商品
+    if (/\/caterham\/v\d+\/query\/order_express_group(?:_elder)?(?:\?|$)/.test(url)) {
+      let g = null;
+      try { g = parseSafe(rawBody); } catch (_) { g = null; }
+      const EMPTY = { success: true, has_more: false, data: { goods_list: [] } };
+      if (!g || typeof g !== "object" || Array.isArray(g)) return $done({ body: JSON.stringify(EMPTY) });
+      let hit = false;
+      if (g.data && typeof g.data === "object" && !Array.isArray(g.data)) {
+        if (Array.isArray(g.data.goods_list)) { g.data.goods_list = []; hit = true; }
+      } else if (!("data" in g)) { g.data = { goods_list: [] }; hit = true; }
+      if (Array.isArray(g.goods_list)) { g.goods_list = []; hit = true; }
+      if (!hit) return $done({ body: JSON.stringify(EMPTY) });
+      g.has_more = false;
+      return $done({ body: stringifySafe(g) });
     }
     // 快递包裹红包推广秒空
     if (url.includes("/waybill/red_packet/goods_list")) {

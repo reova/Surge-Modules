@@ -30,16 +30,29 @@
   <main>
     <h1>Loon 插件合集（自动同步编译）</h1>
     <p>本仓库 fork 自 <a href="https://github.com/Hey-sayiwanna/Surge-Modules">Hey-sayiwanna/Surge-Modules</a>，通过 GitHub Actions 自动拉取上游更新并全量适配为 Loon 插件。启用前请在 Loon 中开启 MitM（HTTPS 解密）并信任证书。</p>
-    <p class="repo">当前仓库：<a href="https://github.com/reova/Surge-Modules">reova/Surge-Modules</a> · 已同步上游提交：<code>73f4aac</code></p>
+    <p class="repo">当前仓库：<a href="https://github.com/reova/Surge-Modules">reova/Surge-Modules</a> · 已同步上游提交：<code>4021717</code></p>
 
-    <h2>全部 Loon 插件（共 7 个）</h2>
+    <h2>全部 Loon 插件（共 10 个）</h2>
     <section class="module">
       <div class="head">
-        <h3>苹果直连 v8（仅 App Store / Apple Music / 图书 / 云上贵州直连 + 广告秒断）</h3>
+        <h3>Hey高德地图！</h3>
+        <span class="badge official">上游官方插件适配</span>
+      </div>
+      <p class="meta">文件：<code>AmapPure.plugin</code> · 平台：iOS,iPadOS · 分类：去广告</p>
+      <p>v5：支持高德地图 17.06.0。主要功能：去除开屏广告及各类弹窗广告，精简首页、打车页和我的页面；探索页和导航、打车等正常功能不动。</p>
+      <div class="actions">
+        <a class="button" href="loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Freova%2FSurge-Modules%2Fmain%2FAmapPure.plugin">一键导入 Loon</a>
+        <a class="button secondary" href="https://raw.githubusercontent.com/reova/Surge-Modules/main/AmapPure.plugin" target="_blank" rel="noopener">查看原始插件</a>
+      </div>
+    </section>
+
+    <section class="module">
+      <div class="head">
+        <h3>Hey苹果直连！</h3>
         <span class="badge auto">Surge 模块自动编译</span>
       </div>
       <p class="meta">文件：<code>AppleDirect.plugin</code> · 平台：iOS,iPadOS · 分类：分流</p>
-      <p>由上游 Surge 模块 AppleDirect 自动编译为 Loon 插件：白名单精简架构：仅对 App Store（浏览/搜索/预览视频/下载更新，含 se2 与 apptrailers）、Apple Music（流媒体与曲库，排除 tv.applemusic.com）、Apple 图书（books.apple.com / books.itunes.apple.com / apple-ibooks.cn）及中国区云上贵州（icloud.com.cn / icloud-content.com.cn / apple.com.cn）走 DIRECT 直连提速；其余苹果服务（Apple News、Apple 播客、Apple TV 策略组、定位、地图、天气、国际区 iCloud 等）完全不触碰，交由外层配置各自策略组分流；同时用 pre-matching + REJECT-NO-DROP 秒断 fides-pol 空记录域名、Apple Search Ads 归因（api-adservices.apple.com）与内置 iAd 广告。</p>
+      <p>由上游 Surge 模块 AppleDirect 自动编译为 Loon 插件：v8：支持 iPadOS 17.4（只给 iPad 用）。主要功能：App Store、Apple Music、图书和云上贵州 iCloud 直连提速，拦掉苹果搜索广告。</p>
       <div class="actions">
         <a class="button" href="loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Freova%2FSurge-Modules%2Fmain%2FAppleDirect.plugin">一键导入 Loon</a>
         <a class="button secondary" href="https://raw.githubusercontent.com/reova/Surge-Modules/main/AppleDirect.plugin" target="_blank" rel="noopener">查看原始插件</a>
@@ -48,11 +61,24 @@
 
     <section class="module">
       <div class="head">
-        <h3>京东去广告与界面极致精简</h3>
+        <h3>Hey公考雷达！</h3>
+        <span class="badge official">上游官方插件适配</span>
+      </div>
+      <p class="meta">文件：<code>GongkaoleidaPure.plugin</code> · 平台：iOS,iPadOS · 分类：去广告</p>
+      <p>v1：支持公考雷达 6.8.0。主要功能：去除开屏、弹窗和右下角浮窗广告，去掉首页和我的页面的角标，精简我的页面（去掉活动、帮助中心和省考横条）；精选考试、推荐公告等内容不动。</p>
+      <div class="actions">
+        <a class="button" href="loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Freova%2FSurge-Modules%2Fmain%2FGongkaoleidaPure.plugin">一键导入 Loon</a>
+        <a class="button secondary" href="https://raw.githubusercontent.com/reova/Surge-Modules/main/GongkaoleidaPure.plugin" target="_blank" rel="noopener">查看原始插件</a>
+      </div>
+    </section>
+
+    <section class="module">
+      <div class="head">
+        <h3>Hey京东！</h3>
         <span class="badge official">上游官方插件适配</span>
       </div>
       <p class="meta">文件：<code>JDPure.plugin</code> · 平台：iOS,iPadOS · 分类：去广告</p>
-      <p>Surge 模块 JDPure v19 的 Loon 插件版，同时接管京东与京东外卖 App，去开屏、弹窗、首页营销图标与各页广告。可视化开关在京东「我的 → 设置 → 去广告设置」，也可直接在插件参数里改。</p>
+      <p>v21：支持京东 16.2.0、京东外卖 16.1.83。主要功能：去除开屏广告及各类弹窗广告，精简首页、商品页、订单页、外卖页和我的页面。自定义：京东「我的 → 设置 → 去广告设置」（秒送页按钮和超级补贴的开关只在这里），或插件参数。</p>
       <div class="actions">
         <a class="button" href="loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Freova%2FSurge-Modules%2Fmain%2FJDPure.plugin">一键导入 Loon</a>
         <a class="button secondary" href="https://raw.githubusercontent.com/reova/Surge-Modules/main/JDPure.plugin" target="_blank" rel="noopener">查看原始插件</a>
@@ -61,11 +87,11 @@
 
     <section class="module">
       <div class="head">
-        <h3>拼多多去广告与界面极致精简</h3>
+        <h3>Hey拼多多！</h3>
         <span class="badge official">上游官方插件适配</span>
       </div>
       <p class="meta">文件：<code>PDDPure.plugin</code> · 平台：iOS,iPadOS · 分类：去广告</p>
-      <p>拼多多去广告与界面精简（Surge 模块 PDDPure v16 的 Loon 版）。v16：去广告设置说明改写，补两个长连接 IP（个人中心 → 服务区最后一个「去广告设置」）。</p>
+      <p>v17：支持拼多多 8.34.0。主要功能：去除开屏广告及各类弹窗广告，精简首页、商品页和个人中心。自定义：拼多多「个人中心 → 服务区最后一个 → 去广告设置」。</p>
       <div class="actions">
         <a class="button" href="loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Freova%2FSurge-Modules%2Fmain%2FPDDPure.plugin">一键导入 Loon</a>
         <a class="button secondary" href="https://raw.githubusercontent.com/reova/Surge-Modules/main/PDDPure.plugin" target="_blank" rel="noopener">查看原始插件</a>
@@ -74,11 +100,11 @@
 
     <section class="module">
       <div class="head">
-        <img class="icon" src="https://raw.githubusercontent.com/reova/Surge-Modules/main/assets/TaobaoFlashPure.png" alt=""><h3>淘宝闪购去广告与界面精简</h3>
+        <img class="icon" src="https://raw.githubusercontent.com/reova/Surge-Modules/main/assets/TaobaoFlashPure.png" alt=""><h3>Hey淘宝闪购！</h3>
         <span class="badge official">上游官方插件适配</span>
       </div>
       <p class="meta">文件：<code>TaobaoFlashPure.plugin</code> · 平台：iOS,iPadOS · 分类：去广告</p>
-      <p>Surge 模块 TaobaoFlashPure v20 的 Loon 插件版。淘宝闪购（饿了么 12.11+）去广告：开屏、弹窗、首页金刚区角标与营销卡、信息流广告店和横幅、搜索热词、「我的」页会员横幅与推荐流、消息页推广、订单页地图上的免单 / 开卡浮标、「本单限时福利」红包和底部商品推荐。首页顶部按钮、红包助手、悦享会员卡、我的关注 · 常点的店、搜索页推荐榜单，在「我的 → 更多功能 / 全部功能 → 去广告设置」里选。底栏中间是「AI 点外卖」的：开着本模块把淘宝闪购卸载重装一次，就会变回自带的「爆红包」。</p>
+      <p>v21：支持淘宝闪购（饿了么）12.11.68。主要功能：去除开屏广告及各类弹窗广告，精简首页、搜索页、订单页和我的页面。自定义：淘宝闪购「我的 → 更多功能 / 全部功能 → 去广告设置」。</p>
       <div class="actions">
         <a class="button" href="loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Freova%2FSurge-Modules%2Fmain%2FTaobaoFlashPure.plugin">一键导入 Loon</a>
         <a class="button secondary" href="https://raw.githubusercontent.com/reova/Surge-Modules/main/TaobaoFlashPure.plugin" target="_blank" rel="noopener">查看原始插件</a>
@@ -87,11 +113,11 @@
 
     <section class="module">
       <div class="head">
-        <h3>腾讯视频去广告（iPhone 版）</h3>
+        <h3>Hey腾讯视频！</h3>
         <span class="badge official">上游官方插件适配</span>
       </div>
       <p class="meta">文件：<code>TencentVideoAdBlock.plugin</code> · 平台：iOS · 分类：去广告</p>
-      <p>Surge 模块 TencentVideoAdBlock v1.21 的 Loon 插件版（手机端腾讯视频专用，iPad 腾讯视频 HD 请装 iPad 版）：顶部频道栏不再被强推新剧 / 活动标签，去除开屏广告、前贴 / 中插 / 暂停广告、首页焦点与信息流广告、详情页横幅与双列推荐流广告、个人中心广告与底部「更多功能」。底栏全部保留。首次启用请先卸载重装一次腾讯视频以清除本地缓存广告。</p>
+      <p>v1.21：支持腾讯视频 9.04.90，基于 TG@ZenMoFiShi 的腾讯视频去广告修改。主要功能：去除开屏、片头和暂停广告及首页信息流广告，精简详情页和个人中心。</p>
       <div class="actions">
         <a class="button" href="loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Freova%2FSurge-Modules%2Fmain%2FTencentVideoAdBlock.plugin">一键导入 Loon</a>
         <a class="button secondary" href="https://raw.githubusercontent.com/reova/Surge-Modules/main/TencentVideoAdBlock.plugin" target="_blank" rel="noopener">查看原始插件</a>
@@ -100,11 +126,11 @@
 
     <section class="module">
       <div class="head">
-        <h3>腾讯视频 HD 去广告（iPad 版）</h3>
+        <h3>Hey腾讯视频HD！</h3>
         <span class="badge official">上游官方插件适配</span>
       </div>
       <p class="meta">文件：<code>TencentVideoHD-iPad.plugin</code> · 平台：iPadOS · 分类：去广告</p>
-      <p>Surge 模块 TencentVideoHD-iPad v1.21 的 Loon 插件版（专为 iPad 腾讯视频 HD 定制，请勿与手机版混装）：顶部频道栏不再被强推新剧/活动标签，精准净化暂停广告、开屏等待与页面/二创广告，内置 API 与流媒体直连快速通道。首次启用请先卸载重装一次腾讯视频 HD 以清除本地缓存广告。</p>
+      <p>v1.21：支持腾讯视频 HD（iPad）9.04.90，基于 TG@ZenMoFiShi 的腾讯视频去广告修改。主要功能：去除开屏、暂停和页面广告，加快冷启动。自定义：插件参数里可隐藏个人中心「更多功能」。</p>
       <div class="actions">
         <a class="button" href="loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Freova%2FSurge-Modules%2Fmain%2FTencentVideoHD-iPad.plugin">一键导入 Loon</a>
         <a class="button secondary" href="https://raw.githubusercontent.com/reova/Surge-Modules/main/TencentVideoHD-iPad.plugin" target="_blank" rel="noopener">查看原始插件</a>
@@ -113,14 +139,27 @@
 
     <section class="module">
       <div class="head">
-        <h3>微博去广告与极致精简</h3>
+        <h3>Hey微博！</h3>
         <span class="badge official">上游官方插件适配</span>
       </div>
       <p class="meta">文件：<code>WeiboPure.plugin</code> · 平台：iOS,iPadOS · 分类：去广告</p>
-      <p>Surge 模块 WeiboPure v23 的 Loon 插件版（v23：去掉点赞、评论后弹出的「完成点赞任务 领取奖励」弹窗，删除「默认进关注」参数、按官方来；v22：修复轻享版极简模式关闭首页推荐后空白的问题），单插件同时接管「微博」与「微博轻享版（原国际版）」：去开屏/信息流/评论区/视频流广告与投票水帖，阻断点赞领金币/红包弹窗，推荐频道防自动刷新并剔除官方强塞活动栏，去除左上角超话抽屉与 AI 智搜圆钮；轻享版可在「我 → 设置 → 极简模式」实时调整 15 项开关并解锁个性图标。</p>
+      <p>v28：支持微博 16.12.0、微博轻享版 7.2.9。主要功能：去除开屏广告及点赞领钱等各类弹窗广告，去信息流、评论区广告，封掉任务中心，精简首页和我的页面。自定义：插件参数（隐藏顶栏推荐、屏蔽投票微博、精简评论区等）；轻享版另在「我 → 设置 → 极简模式」。</p>
       <div class="actions">
         <a class="button" href="loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Freova%2FSurge-Modules%2Fmain%2FWeiboPure.plugin">一键导入 Loon</a>
         <a class="button secondary" href="https://raw.githubusercontent.com/reova/Surge-Modules/main/WeiboPure.plugin" target="_blank" rel="noopener">查看原始插件</a>
+      </div>
+    </section>
+
+    <section class="module">
+      <div class="head">
+        <h3>Hey小蚕霸王餐！</h3>
+        <span class="badge official">上游官方插件适配</span>
+      </div>
+      <p class="meta">文件：<code>XiaocanPure.plugin</code> · 平台：iOS,iPadOS · 分类：去广告</p>
+      <p>v3：支持小蚕霸王餐 3.23.5。主要功能：去除各类弹窗广告，修好每次打开都要重新登录，精简首页、会员页和我的页面。自定义：插件参数「去掉首页金刚区」。</p>
+      <div class="actions">
+        <a class="button" href="loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Freova%2FSurge-Modules%2Fmain%2FXiaocanPure.plugin">一键导入 Loon</a>
+        <a class="button secondary" href="https://raw.githubusercontent.com/reova/Surge-Modules/main/XiaocanPure.plugin" target="_blank" rel="noopener">查看原始插件</a>
       </div>
     </section>
 

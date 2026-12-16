@@ -9,7 +9,7 @@
 - **上游仅有 `.sgmodule`**：自动编译为 Loon 原生 `.plugin`，包括规则语法清洗、`[Header Rewrite]` / `[URL Rewrite]` 合并、非空 `[Map Local]` 转 `http-request` 本地秒回脚本，以及针对 Loon 对象型 `$argument` 与二进制 `Uint8Array` 的非侵入式脚本兼容层。
 - **自动跟踪上游更新**：GitHub Actions 每 2 小时检测上游 `main` 分支（亦支持手动 `workflow_dispatch`），同步 `upstream` 镜像分支并自动重新编译、校验、提交至本仓库 `main`。
 
-> 当前已同步上游提交：[`73f4aac`](https://github.com/Hey-sayiwanna/Surge-Modules/commit/73f4aac7853cc4b31261787314cfb1796629276c)（2026-12-10）
+> 当前已同步上游提交：[`4021717`](https://github.com/Hey-sayiwanna/Surge-Modules/commit/40217178b4bad09eb416696091c729908e360788)（2026-12-16）
 
 ## 一、快速安装
 
@@ -17,21 +17,35 @@
 - 首次启用前，请在 Loon 中安装并信任 **MitM 证书**，开启 **HTTPS 解密**。
 - 首次启用腾讯视频 / 京东 / 拼多多等插件时，建议先卸载重装对应 App 以清除本地缓存广告。
 
-### 插件总览（共 7 个）
+### 插件总览（共 10 个）
 
 | 插件名称 | 文件名 | 平台 | 适配方式 | 订阅链接 |
 | --- | --- | --- | --- | --- |
-| 苹果直连 v8（仅 App Store / Apple Music / 图书 / 云上贵州直连 + 广告秒断） | `AppleDirect.plugin` | iOS,iPadOS | Surge 模块自动编译 | `https://raw.githubusercontent.com/reova/Surge-Modules/main/AppleDirect.plugin` |
-| 京东去广告与界面极致精简 | `JDPure.plugin` | iOS,iPadOS | 上游官方插件适配 | `https://raw.githubusercontent.com/reova/Surge-Modules/main/JDPure.plugin` |
-| 拼多多去广告与界面极致精简 | `PDDPure.plugin` | iOS,iPadOS | 上游官方插件适配 | `https://raw.githubusercontent.com/reova/Surge-Modules/main/PDDPure.plugin` |
-| 淘宝闪购去广告与界面精简 | `TaobaoFlashPure.plugin` | iOS,iPadOS | 上游官方插件适配 | `https://raw.githubusercontent.com/reova/Surge-Modules/main/TaobaoFlashPure.plugin` |
-| 腾讯视频去广告（iPhone 版） | `TencentVideoAdBlock.plugin` | iOS | 上游官方插件适配 | `https://raw.githubusercontent.com/reova/Surge-Modules/main/TencentVideoAdBlock.plugin` |
-| 腾讯视频 HD 去广告（iPad 版） | `TencentVideoHD-iPad.plugin` | iPadOS | 上游官方插件适配 | `https://raw.githubusercontent.com/reova/Surge-Modules/main/TencentVideoHD-iPad.plugin` |
-| 微博去广告与极致精简 | `WeiboPure.plugin` | iOS,iPadOS | 上游官方插件适配 | `https://raw.githubusercontent.com/reova/Surge-Modules/main/WeiboPure.plugin` |
+| Hey高德地图！ | `AmapPure.plugin` | iOS,iPadOS | 上游官方插件适配 | `https://raw.githubusercontent.com/reova/Surge-Modules/main/AmapPure.plugin` |
+| Hey苹果直连！ | `AppleDirect.plugin` | iOS,iPadOS | Surge 模块自动编译 | `https://raw.githubusercontent.com/reova/Surge-Modules/main/AppleDirect.plugin` |
+| Hey公考雷达！ | `GongkaoleidaPure.plugin` | iOS,iPadOS | 上游官方插件适配 | `https://raw.githubusercontent.com/reova/Surge-Modules/main/GongkaoleidaPure.plugin` |
+| Hey京东！ | `JDPure.plugin` | iOS,iPadOS | 上游官方插件适配 | `https://raw.githubusercontent.com/reova/Surge-Modules/main/JDPure.plugin` |
+| Hey拼多多！ | `PDDPure.plugin` | iOS,iPadOS | 上游官方插件适配 | `https://raw.githubusercontent.com/reova/Surge-Modules/main/PDDPure.plugin` |
+| Hey淘宝闪购！ | `TaobaoFlashPure.plugin` | iOS,iPadOS | 上游官方插件适配 | `https://raw.githubusercontent.com/reova/Surge-Modules/main/TaobaoFlashPure.plugin` |
+| Hey腾讯视频！ | `TencentVideoAdBlock.plugin` | iOS | 上游官方插件适配 | `https://raw.githubusercontent.com/reova/Surge-Modules/main/TencentVideoAdBlock.plugin` |
+| Hey腾讯视频HD！ | `TencentVideoHD-iPad.plugin` | iPadOS | 上游官方插件适配 | `https://raw.githubusercontent.com/reova/Surge-Modules/main/TencentVideoHD-iPad.plugin` |
+| Hey微博！ | `WeiboPure.plugin` | iOS,iPadOS | 上游官方插件适配 | `https://raw.githubusercontent.com/reova/Surge-Modules/main/WeiboPure.plugin` |
+| Hey小蚕霸王餐！ | `XiaocanPure.plugin` | iOS,iPadOS | 上游官方插件适配 | `https://raw.githubusercontent.com/reova/Surge-Modules/main/XiaocanPure.plugin` |
 
 ## 二、逐项订阅链接
 
-### 苹果直连 v8（仅 App Store / Apple Music / 图书 / 云上贵州直连 + 广告秒断）
+### Hey高德地图！
+
+- 文件：[`AmapPure.plugin`](./AmapPure.plugin)
+- 适用平台：iOS,iPadOS
+- 来源：上游官方 Loon 插件（已重定向脚本与图标链接至本仓库）
+- 订阅链接：
+
+```text
+https://raw.githubusercontent.com/reova/Surge-Modules/main/AmapPure.plugin
+```
+
+### Hey苹果直连！
 
 - 文件：[`AppleDirect.plugin`](./AppleDirect.plugin)
 - 适用平台：iOS,iPadOS
@@ -42,7 +56,18 @@
 https://raw.githubusercontent.com/reova/Surge-Modules/main/AppleDirect.plugin
 ```
 
-### 京东去广告与界面极致精简
+### Hey公考雷达！
+
+- 文件：[`GongkaoleidaPure.plugin`](./GongkaoleidaPure.plugin)
+- 适用平台：iOS,iPadOS
+- 来源：上游官方 Loon 插件（已重定向脚本与图标链接至本仓库）
+- 订阅链接：
+
+```text
+https://raw.githubusercontent.com/reova/Surge-Modules/main/GongkaoleidaPure.plugin
+```
+
+### Hey京东！
 
 - 文件：[`JDPure.plugin`](./JDPure.plugin)
 - 适用平台：iOS,iPadOS
@@ -53,7 +78,7 @@ https://raw.githubusercontent.com/reova/Surge-Modules/main/AppleDirect.plugin
 https://raw.githubusercontent.com/reova/Surge-Modules/main/JDPure.plugin
 ```
 
-### 拼多多去广告与界面极致精简
+### Hey拼多多！
 
 - 文件：[`PDDPure.plugin`](./PDDPure.plugin)
 - 适用平台：iOS,iPadOS
@@ -64,7 +89,7 @@ https://raw.githubusercontent.com/reova/Surge-Modules/main/JDPure.plugin
 https://raw.githubusercontent.com/reova/Surge-Modules/main/PDDPure.plugin
 ```
 
-### 淘宝闪购去广告与界面精简
+### Hey淘宝闪购！
 
 - 文件：[`TaobaoFlashPure.plugin`](./TaobaoFlashPure.plugin)
 - 适用平台：iOS,iPadOS
@@ -75,7 +100,7 @@ https://raw.githubusercontent.com/reova/Surge-Modules/main/PDDPure.plugin
 https://raw.githubusercontent.com/reova/Surge-Modules/main/TaobaoFlashPure.plugin
 ```
 
-### 腾讯视频去广告（iPhone 版）
+### Hey腾讯视频！
 
 - 文件：[`TencentVideoAdBlock.plugin`](./TencentVideoAdBlock.plugin)
 - 适用平台：iOS
@@ -86,7 +111,7 @@ https://raw.githubusercontent.com/reova/Surge-Modules/main/TaobaoFlashPure.plugi
 https://raw.githubusercontent.com/reova/Surge-Modules/main/TencentVideoAdBlock.plugin
 ```
 
-### 腾讯视频 HD 去广告（iPad 版）
+### Hey腾讯视频HD！
 
 - 文件：[`TencentVideoHD-iPad.plugin`](./TencentVideoHD-iPad.plugin)
 - 适用平台：iPadOS
@@ -97,7 +122,7 @@ https://raw.githubusercontent.com/reova/Surge-Modules/main/TencentVideoAdBlock.p
 https://raw.githubusercontent.com/reova/Surge-Modules/main/TencentVideoHD-iPad.plugin
 ```
 
-### 微博去广告与极致精简
+### Hey微博！
 
 - 文件：[`WeiboPure.plugin`](./WeiboPure.plugin)
 - 适用平台：iOS,iPadOS
@@ -106,6 +131,17 @@ https://raw.githubusercontent.com/reova/Surge-Modules/main/TencentVideoHD-iPad.p
 
 ```text
 https://raw.githubusercontent.com/reova/Surge-Modules/main/WeiboPure.plugin
+```
+
+### Hey小蚕霸王餐！
+
+- 文件：[`XiaocanPure.plugin`](./XiaocanPure.plugin)
+- 适用平台：iOS,iPadOS
+- 来源：上游官方 Loon 插件（已重定向脚本与图标链接至本仓库）
+- 订阅链接：
+
+```text
+https://raw.githubusercontent.com/reova/Surge-Modules/main/XiaocanPure.plugin
 ```
 
 ## 三、自动同步与编译机制
