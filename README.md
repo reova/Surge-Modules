@@ -9,7 +9,7 @@
 - **上游仅有 `.sgmodule`**：自动编译为 Loon 原生 `.plugin`，包括规则语法清洗、`[Header Rewrite]` / `[URL Rewrite]` 合并、非空 `[Map Local]` 转 `http-request` 本地秒回脚本，以及针对 Loon 对象型 `$argument` 与二进制 `Uint8Array` 的非侵入式脚本兼容层。
 - **自动跟踪上游更新**：GitHub Actions 每 2 小时检测上游 `main` 分支（亦支持手动 `workflow_dispatch`），同步 `upstream` 镜像分支并自动重新编译、校验、提交至本仓库 `main`。
 
-> 当前已同步上游提交：[`17d7ce3`](https://github.com/Hey-sayiwanna/Surge-Modules/commit/17d7ce33250d0e097e8f38237e55d1b712a25a8d)（2026-12-17）
+> 当前已同步上游提交：[`a95941f`](https://github.com/Hey-sayiwanna/Surge-Modules/commit/a95941f544fd78b73ac61a6be3654d9739af2ceb)（2026-12-17）
 
 ## 一、快速安装
 

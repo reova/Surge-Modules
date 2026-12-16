@@ -1,5 +1,5 @@
 #!name = Hey淘宝Global！
-#!desc = v5：支持淘宝 10.69.16（地区选「全球」的国际版界面）。主要功能：首页顶栏加「闪购」频道，去掉首页活动横幅、秒杀直播新品栏，去掉购物车、订单列表、我的淘宝底部商品推荐和闪购频道的红包条、悬浮红包，顶栏频道和图标栏可自选。自定义：淘宝「我的淘宝 → 设置 → 通用设置 → 去广告设置」。
+#!desc = v7：支持淘宝 10.69.16，使用前必须在淘宝「我的淘宝 → 设置 → 国家与地区/语言/货币」把地区改成「全球」。主要功能：集成淘宝闪购（首页顶栏加「闪购」频道）；去掉首页活动横幅、秒杀直播新品栏，我的淘宝「双旦礼遇季」促销卡，购物车底部降价条，购物车、订单列表、我的淘宝底部商品推荐，闪购频道的红包条和悬浮红包。自定义：「我的淘宝」订单下面那排图标的第一个「去广告设置」，或「设置」最上面；首页顶栏、首页图标栏、我的淘宝图标都能自选，还能一键跳到淘宝闪购的设置，淘宝和淘宝闪购一起管。
 #!author = Hey-sayiwanna
 #!homepage = https://github.com/reova/Surge-Modules
 #!system = iOS,iPadOS
@@ -9,6 +9,8 @@
 
 [Rule]
 # 拒绝一律用 REJECT-NO-DROP：普通 REJECT 被频繁命中会被 Loon 自动升级成静默丢弃，App 只能干等超时
+# Loon 的本地规则比插件规则先匹配：配置里别有更早命中 taobao.com 的规则，否则下面逼 HTTPS 的几条轮不到，脚本看不到数据
+# Loon 没有 Surge 的 extended-matching，只按 SNI 匹配：App 直连写死 IP 拿调度表时 DOMAIN 规则对不上，所以 AMDC 另外按地址写 URL-REGEX
 AND,((DOMAIN-SUFFIX,taobao.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
 AND,((DOMAIN,guide-acs.m.taobao.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
 AND,((DOMAIN,acs.m.taobao.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
@@ -17,11 +19,14 @@ AND,((DOMAIN,trade-acs.m.taobao.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),R
 DOMAIN,amdc.m.taobao.com,REJECT-NO-DROP
 URL-REGEX,^http:\/\/\d+\.\d+\.\d+\.\d+(?::\d+)?\/amdc\/mobileDispatch,REJECT-NO-DROP
 URL-REGEX,^http:\/\/amdc\.m\.taobao\.com(?::\d+)?\/amdc\/mobileDispatch,REJECT-NO-DROP
+# 阿里另外两个调度 / HTTPDNS 入口
+DOMAIN,amdc.alibabachengdun.com,REJECT-NO-DROP
+DOMAIN,httpdns.alicdn.com,REJECT-NO-DROP
 
 [Script]
-http-request ^https?:\/\/guide-acs\.m\.taobao\.com\/heyglobal\/ script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/TaobaoGlobal.v5.js, requires-body=false, timeout=10, tag=淘宝Global去广告设置
-http-request ^https?:\/\/(?:(?:guide-|trade-)?acs\.m\.taobao\.com(?:\.[\w.-]+)?\/gw\/mtop\.(?:ovs\.compass\.cn\.page\.ultron\.get|taobao\.wireless\.home\.awesome\.recommend)|waimai-guide\.ele\.me\/gw\/mtop\.alsc\.upp\.tbet\.floatrodassetquery)\/ script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/TaobaoGlobal.v5.js, requires-body=true, timeout=10, tag=淘宝Global商品推荐与闪购红包条
-http-response ^https?:\/\/(?:guide-|trade-)?acs\.m\.taobao\.com(?:\.[\w.-]+)?\/gw\/mtop\.taobao\.(?:wireless\.home\.newface\.awesome\.(?:get|newget)|reborn\.mclaren\.general\.setting\.get)\/ script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/TaobaoGlobal.v5.js, requires-body=true, timeout=10, tag=淘宝Global首页与设置入口
+http-request ^https?:\/\/guide-acs\.m\.taobao\.com\/heyglobal\/ script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/TaobaoGlobal.v7.js, requires-body=false, timeout=10, tag=淘宝Global去广告设置
+http-request ^https?:\/\/(?:(?:guide-|trade-)?acs\.m\.taobao\.com(?:\.[\w.-]+)?\/gw\/mtop\.(?:ovs\.compass\.cn\.page\.ultron\.get|taobao\.wireless\.home\.awesome\.recommend)|waimai-guide\.ele\.me\/gw\/mtop\.alsc\.upp\.tbet\.floatrodassetquery)\/ script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/TaobaoGlobal.v7.js, requires-body=true, timeout=10, tag=淘宝Global商品推荐与闪购红包条
+http-response ^https?:\/\/(?:guide-|trade-)?acs\.m\.taobao\.com(?:\.[\w.-]+)?\/gw\/mtop\.(?:taobao\.(?:wireless\.home\.newface\.awesome\.(?:get|newget)|reborn\.mclaren(?:\.pageback)?|mclaren\.menue\.get)|trade\.(?:query|update)\.bag)\/ script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/TaobaoGlobal.v7.js, requires-body=true, timeout=10, tag=淘宝Global首页与设置入口
 
 [Mitm]
 hostname = guide-acs.m.taobao.com, acs.m.taobao.com, trade-acs.m.taobao.com, waimai-guide.ele.me
