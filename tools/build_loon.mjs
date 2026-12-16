@@ -274,7 +274,7 @@ function convertSurgeRuleLine(line) {
     .replace(/,pre-matching(?=[,)])/g, "")
     .replace(/,pre-matching$/g, "");
 
-  out = out.replace(/,(?:REJECT-NO-DROP|REJECT-DROP|REJECT-TINYGIF)(?=,|$)/g, ",REJECT");
+  out = out.replace(/,(?:REJECT-DROP|REJECT-TINYGIF)(?=,|$)/g, ",REJECT");
   return out;
 }
 
@@ -1179,7 +1179,6 @@ function verify(opts) {
   }
 
   const forbiddenSurgeTokens = [
-    { re: /\bREJECT-NO-DROP\b/, label: "REJECT-NO-DROP" },
     { re: /\bextended-matching\b/, label: "extended-matching" },
     { re: /\bpre-matching\b/, label: "pre-matching" },
     { re: /%(?:APPEND|INSERT)%/, label: "%APPEND%/%INSERT%" },
