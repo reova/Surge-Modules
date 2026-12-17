@@ -1,10 +1,10 @@
 #!name = Hey拼多多！
-#!desc = v18：支持拼多多 8.34.0。主要功能：去除开屏广告及各类弹窗广告，精简首页、商品页和个人中心。自定义：拼多多「个人中心 → 服务区最后一个 → 去广告设置」。
+#!desc = v19：支持拼多多 8.36.0。主要功能：去除开屏广告及各类弹窗广告，精简首页、商品页和个人中心。自定义：拼多多「个人中心 → 服务区最后一个 → 去广告设置」。
 #!author = Hey-sayiwanna
 #!homepage = https://github.com/reova/Surge-Modules
 #!system = iOS,iPadOS
 #!loon_version = 3.2.1(734)
-#!date = 2026-12-16
+#!date = 2026-12-17
 #!tag = 去广告
 
 [Rule]
@@ -111,13 +111,13 @@ DOMAIN-SUFFIX,pddugc.com,DIRECT
 
 [Script]
 # 一、全屏弹窗层、首页底部悬浮领券条与多多视频红点轮询：请求阶段本地 0ms 秒回（内容与 Surge 版 Map Local 完全一致）
-http-request ^https?:\/\/(?:api\.(?:pinduoduo|yangkeduo)\.com|(?:mobile\.yangkeduo\.com|m\.pinduoduo\.net)\/proxy\/api)\/api\/(?:growth\/nagato\/app\/index\/gather(?:\?|$)|light\/live_tab\/query\/live_red_dot(?:\?|$)|(?:aquarius|flow)\/hungary\/(?:window\/)?global\/) script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/PDDPure.v14.js, requires-body=false, timeout=8, tag=拼多多弹窗与红点本地秒空
+http-request ^https?:\/\/(?:api\.(?:pinduoduo|yangkeduo)\.com|(?:mobile\.yangkeduo\.com|m\.pinduoduo\.net)\/proxy\/api)\/api\/(?:growth\/nagato\/app\/index\/gather(?:\?|$)|light\/live_tab\/query\/live_red_dot(?:\?|$)|(?:aquarius|flow)\/hungary\/(?:window\/)?global\/) script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/PDDPure.v15.js, requires-body=false, timeout=8, tag=拼多多弹窗与红点本地秒空
 
 # App 内「去广告设置」页面（个人中心 → 去广告设置），本地生成，不经过拼多多服务器
-http-request ^https?:\/\/(?:m\.pinduoduo\.net|mobile\.yangkeduo\.com)\/pddpure\/ script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/PDDPure.v14.js, requires-body=false, timeout=10, tag=拼多多去广告设置
+http-request ^https?:\/\/(?:m\.pinduoduo\.net|mobile\.yangkeduo\.com)\/pddpure\/ script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/PDDPure.v15.js, requires-body=false, timeout=10, tag=拼多多去广告设置
 
 # 二、接管拼多多标准版与长辈版首页、底栏/顶栏、个人中心、商品详情与订单页净化
-http-response ^https?:\/\/(?:(?:api\.(?:pinduoduo|yangkeduo)\.com|(?:mobile\.yangkeduo\.com|m\.pinduoduo\.net)\/proxy\/api)\/(?:api\/(?:alexa\/(?:homepage\/hub(?:\/[a-z0-9_]+)?|cells\/hub\/v\d+)|philo\/personal\/hub(?:\/[a-z0-9_]+)?|oak\/integration\/render|aristotle\/order_list_v\d+|express\/post\/waybill\/red_packet\/goods_list|caterham\/v\d+\/query\/order_express_group(?:_elder)?|brand-hermes-special-api\/widget\/getall)|order\/[^?]*|search))(?:\?|$) script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/PDDPure.v14.js, requires-body=true, timeout=10, tag=拼多多核心页面净化
+http-response ^https?:\/\/(?:(?:api\.(?:pinduoduo|yangkeduo)\.com|(?:mobile\.yangkeduo\.com|m\.pinduoduo\.net)\/proxy\/api)\/(?:api\/(?:alexa\/(?:homepage\/hub(?:\/[a-z0-9_]+)?|cells\/hub\/v\d+)|philo\/personal\/hub(?:\/[a-z0-9_]+)?|oak\/integration\/render|aristotle\/order_list_v\d+|express\/post\/waybill\/red_packet\/goods_list|caterham\/v\d+\/query\/order_express_group(?:_elder)?|brand-hermes-special-api\/widget\/getall)|order\/[^?]*|search))(?:\?|$) script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/PDDPure.v15.js, requires-body=true, timeout=10, tag=拼多多核心页面净化
 
 [Mitm]
 hostname = api.pinduoduo.com, api.yangkeduo.com, mobile.yangkeduo.com, m.pinduoduo.net

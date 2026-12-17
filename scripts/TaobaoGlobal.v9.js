@@ -1,6 +1,9 @@
 /*
- * Hey淘宝Global！ v7 —— 淘宝（地区选「全球」的国际版界面）去广告与加回淘宝闪购
+ * Hey淘宝Global！ v9 —— 淘宝（地区选「全球」的国际版界面）去广告与加回淘宝闪购
  * 同一份脚本通用 Surge / Loon。
+ * v9：搜索页「猜你想搜」可关（mtop.relationrecommend.wirelessrecommend.recommend 里 searchdoor 的 nt_hotsearch 一块），默认显示。
+ * v8：修我的淘宝那排图标点错：这排图标点哪个，App 不看图标自己的 eventCode，而是按位置去找 open0_0、open1_0…；
+ *     v6 在最前面插入「去广告设置」后整排错位一格（点「去广告设置」打开飞猪），自选换顺序后也会错。现在按最终位置重新编号。
  * v7：购物车顶部「消费券 · 官方立减 · 家电数码券 · 降价」筛选条恢复原样（只剩「筛选」一行白条反而难看）；
  *     88VIP 横条不再处理、不设开关；「设置 → 通用」里不再加「去广告设置」（我的淘宝那排图标和「设置」主页最上面已经有了）；
  *     设置页顺序改成 首页 → 购物车 → 我的淘宝，和底栏一致。
@@ -35,13 +38,13 @@ function heyGlobal() {
   const OK = ["SUCCESS::调用成功"];
 
   // 设置：true = 显示
-  const DEF = { tab_mode: "all", tab_list: [], banner: false, box: false, icon_mode: "all", icon_list: [], mtb_mode: "all", mtb_list: [], cart_coupon: true };
+  const DEF = { tab_mode: "all", tab_list: [], banner: false, box: false, icon_mode: "all", icon_list: [], mtb_mode: "all", mtb_list: [], cart_coupon: true, hotsearch: true };
   function getCfg() {
     const c = JSON.parse(JSON.stringify(DEF));
     try {
       const s = JSON.parse(rStore(SET_KEY) || "null");
       if (s && typeof s === "object") {
-        for (const k of ["banner", "box", "cart_coupon"]) if (typeof s[k] === "boolean") c[k] = s[k];
+        for (const k of ["banner", "box", "cart_coupon", "hotsearch"]) if (typeof s[k] === "boolean") c[k] = s[k];
         if (s.mtb_mode === "custom" || s.mtb_mode === "none") c.mtb_mode = s.mtb_mode;
         if (Array.isArray(s.mtb_list)) c.mtb_list = s.mtb_list.map((x) => String(x || "").trim()).filter(Boolean).slice(0, 30);
         if (c.mtb_mode === "custom" && !c.mtb_list.length) c.mtb_mode = "none";
@@ -161,7 +164,10 @@ function heyGlobal() {
           if (dirty) wStore(JSON.stringify(seen.slice(-40)), MTB_POOL_KEY);
         } catch (_) {}
         const mine = { eventCode: "heyAdSet_0", spm: "a2141.7631743.999.99", bizCode: "heyAdSet", icon: ADSET_ICON, title: ADSET, url: PAGE, utParam: {} };
-        ev.heyAdSet_0 = [{ tag: "openUrl", type: "openUrl", fields: { pageType: "H5", method: "GET", url: PAGE } }];
+        const mineEv = [{ tag: "openUrl", type: "openUrl", fields: { pageType: "H5", method: "GET", url: PAGE } }];
+        // 先按图标原来的 eventCode 记下各自的点击事件，最后按位置重新编号（App 点第 i 个图标就执行 open{i}_0）
+        const evOf = new Map();
+        for (const it of items) { const c = it.eventCode; if (c && Array.isArray(ev[c])) evOf.set(it, ev[c]); }
         const base = items.filter((it) => it.bizCode !== "heyAdSet");
         let keep;
         if (cfg.mtb_mode === "custom") {
@@ -172,7 +178,13 @@ function heyGlobal() {
           }
           if (!keep.length) { drop.push(k); continue; }
         } else keep = [mine].concat(base);
-        am.fields.list = keep.map((it, i) => { it.index = String(i); return { "0": it }; });
+        for (const key of Object.keys(ev)) if (/^open\d+_0$/.test(key) || key === "heyAdSet_0") delete ev[key];
+        am.fields.list = keep.map((it, i) => {
+          const code = "open" + i + "_0", evs = it === mine ? mineEv : evOf.get(it);
+          it.eventCode = code; it.index = String(i);
+          if (evs) ev[code] = evs;
+          return { "0": it };
+        });
         ch++;
       }
     }
@@ -183,6 +195,21 @@ function heyGlobal() {
     }
     for (const k of drop) if (st && k in st) delete st[k];
     return ch || drop.length ? $done({ body: JSON.stringify(obj) }) : $done({});
+  }
+
+  // 搜索页（点搜索框进去那一页）：「猜你想搜」，开关关掉才动
+  if (/mtop\.relationrecommend\.wirelessrecommend\.recommend\//.test(url)) {
+    if (body.indexOf('"searchdoor"') < 0 || body.indexOf("nt_hotsearch") < 0 || getCfg().hotsearch) return $done({});
+    let obj;
+    try { obj = JSON.parse(body); } catch (_) { return $done({}); }
+    const rs = obj && obj.data && obj.data.result;
+    let ch = 0;
+    if (Array.isArray(rs)) for (const r of rs) {
+      if (!r || !Array.isArray(r.searchdoor)) continue;
+      const b = r.searchdoor.filter((x) => !(x && (x.traceBizType === "nt_hotsearch" || x.from === "nt_hotsearch" || x.module === "mainSearchFind")));
+      if (b.length !== r.searchdoor.length) { r.searchdoor = b; ch++; }
+    }
+    return ch ? $done({ body: JSON.stringify(obj) }) : $done({});
   }
 
   // 购物车：底部「加购商品降价啦」条、可选的「消费券待使用」提醒条
@@ -369,7 +396,7 @@ function heyGlobal() {
         tab_mode: inc.tab_mode === "custom" ? "custom" : "all", tab_list: inc.tab_mode === "custom" ? tlist : [],
         banner: inc.banner === true, box: inc.box === true,
         icon_mode: mode === "custom" && !list.length ? "none" : mode, icon_list: mode === "custom" ? list : [],
-        cart_coupon: inc.cart_coupon !== false,
+        cart_coupon: inc.cart_coupon !== false, hotsearch: inc.hotsearch !== false,
         mtb_mode: mmode === "custom" && !mlist.length ? "none" : mmode, mtb_list: mmode === "custom" ? mlist : []
       }), SET_KEY);
       return echo(200, "application/json; charset=utf-8", '{"ok":true}');
@@ -421,14 +448,15 @@ function heyGlobal() {
       '<button type="button" data-m="all">全部显示</button><button type="button" data-m="custom">自选显示</button><button type="button" data-m="none">全部去除</button>' +
       '</div><div id="modeDesc" class="desc"></div><div id="iconBox" class="box" style="display:none"><div id="orderTip" class="tip"></div><div class="chips" id="chips"></div>' +
       '<div class="tools"><button type="button" id="clearAll">清空重选</button></div></div></div>' +
+      '<div class="sec">搜索</div><div class="card"><div class="row" id="hotRow"><div><span>猜你想搜</span><small>点搜索框进去后，历史搜索下面那一块</small></div><div class="sw" id="hotSw"></div></div></div>' +
       '<div class="sec">购物车</div><div class="card"><div class="row" id="couponRow"><div><span>「N 张消费券待使用」提醒条</span><small>购物车顶部、商品列表上面那一条</small></div><div class="sw" id="couponSw"></div></div></div>' +
       '<div class="sec">我的淘宝 · 订单下面那排图标（飞猪 / 淘金币…）</div><div class="card"><div class="seg" id="mseg">' +
       '<button type="button" data-m="all">全部显示</button><button type="button" data-m="custom">自选显示</button><button type="button" data-m="none">全部去除</button>' +
       '</div><div id="mDesc" class="desc"></div><div id="mBox" class="box" style="display:none"><div id="mTip" class="tip"></div><div class="chips" id="mChips"></div>' +
       '<div class="tools"><button type="button" id="mClear">清空重选</button></div></div></div>' +
-      '<div class="note">开关打开 = 显示。一直去掉的：购物车、订单列表、我的淘宝底部的商品推荐；购物车底部「加购商品降价啦」条；我的淘宝的「双旦礼遇季」这类促销卡；闪购频道底部的外卖红包条和悬浮红包。保存后把淘宝从后台划掉重新打开生效；「恢复默认」= 顶栏全部显示（含闪购）、首页图标栏全部显示、横幅和秒杀栏去掉、消费券提醒条保留、我的淘宝图标全部显示。</div>' +
+      '<div class="note">开关打开 = 显示。一直去掉的：购物车、订单列表、我的淘宝底部的商品推荐；购物车底部「加购商品降价啦」条；我的淘宝的「双旦礼遇季」这类促销卡；闪购频道底部的外卖红包条和悬浮红包。保存后把淘宝从后台划掉重新打开生效；「恢复默认」= 顶栏全部显示（含闪购）、首页图标栏全部显示、横幅和秒杀栏去掉、猜你想搜和消费券提醒条保留、我的淘宝图标全部显示。</div>' +
       '<div class="bar"><button type="button" class="reset" id="reset">恢复默认</button><button type="button" class="save" id="save">保存</button></div><div id="toast"></div>' +
-      '<script>var D=' + D + ',S={tab_mode:D.cur.tab_mode==="custom"?"custom":"all",tab_list:(D.cur.tab_list||[]).slice(),banner:D.cur.banner===true,box:D.cur.box===true,icon_mode:D.cur.icon_mode||"all",icon_list:(D.cur.icon_list||[]).slice(),cart_coupon:D.cur.cart_coupon!==false,mtb_mode:D.cur.mtb_mode||"all",mtb_list:(D.cur.mtb_list||[]).slice()};' +
+      '<script>var D=' + D + ',S={tab_mode:D.cur.tab_mode==="custom"?"custom":"all",tab_list:(D.cur.tab_list||[]).slice(),banner:D.cur.banner===true,box:D.cur.box===true,icon_mode:D.cur.icon_mode||"all",icon_list:(D.cur.icon_list||[]).slice(),cart_coupon:D.cur.cart_coupon!==false,hotsearch:D.cur.hotsearch!==false,mtb_mode:D.cur.mtb_mode||"all",mtb_list:(D.cur.mtb_list||[]).slice()};' +
       'function $(i){return document.getElementById(i)}' +
       'function chips(el,tip,list,opts,emptyTip,prefix){el.innerHTML="";var n=list.length;tip.textContent=n?("已按顺序选 "+n+" 个："+prefix+list.join(" → ")):emptyTip;' +
       'opts.forEach(function(nm){var idx=list.indexOf(nm),c=document.createElement("div");c.className=idx>=0?"chip on":"chip";' +
@@ -447,7 +475,7 @@ function heyGlobal() {
       'for(var i=0;i<segs.length;i++)segs[i].onclick=function(){S.icon_mode=this.getAttribute("data-m");if(S.icon_mode==="custom"&&!S.icon_list.length)S.icon_list.push("淘金币","飞猪旅行","物流中心");rSeg()};' +
       '$("clearAll").onclick=function(){S.icon_list.length=0;rSeg()};' +
       'function tg(row,sw,k){var e=$(sw);function r(){e.className=S[k]?"sw on":"sw"}$(row).onclick=function(){S[k]=!S[k];r()};r()}' +
-      'tg("bannerRow","bannerSw","banner");tg("boxRow","boxSw","box");tg("couponRow","couponSw","cart_coupon");' +
+      'tg("bannerRow","bannerSw","banner");tg("boxRow","boxSw","box");tg("couponRow","couponSw","cart_coupon");tg("hotRow","hotSw","hotsearch");' +
       'var msegs=document.querySelectorAll("#mseg button");' +
       'function rM(){for(var i=0;i<msegs.length;i++)msegs[i].className=msegs[i].getAttribute("data-m")===S.mtb_mode?"on":"";' +
       'if(S.mtb_mode==="custom"){$("mDesc").style.display="none";$("mBox").style.display="block";chips($("mChips"),$("mTip"),S.mtb_list,D.mtbs,"按想要的顺序点选要留下的图标（一个都不选直接保存 = 全部去除）","")}' +
@@ -456,7 +484,7 @@ function heyGlobal() {
       '$("mClear").onclick=function(){S.mtb_list.length=0;rM()};' +
       'function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";setTimeout(function(){t.style.display="none"},1700)}' +
       'function req(u,cb){try{var x=new XMLHttpRequest();x.open("GET",u,true);x.timeout=8000;x.onload=function(){var j=null;try{j=JSON.parse(x.responseText)}catch(e){}cb(j)};x.onerror=x.ontimeout=function(){cb(null)};x.send()}catch(e){cb(null)}}' +
-      '$("save").onclick=function(){var p={tab_mode:S.tab_mode,tab_list:S.tab_mode==="custom"?S.tab_list:[],banner:S.banner,box:S.box,icon_mode:S.icon_mode==="custom"&&!S.icon_list.length?"none":S.icon_mode,icon_list:S.icon_mode==="custom"?S.icon_list:[],cart_coupon:S.cart_coupon,mtb_mode:S.mtb_mode==="custom"&&!S.mtb_list.length?"none":S.mtb_mode,mtb_list:S.mtb_mode==="custom"?S.mtb_list:[]};' +
+      '$("save").onclick=function(){var p={tab_mode:S.tab_mode,tab_list:S.tab_mode==="custom"?S.tab_list:[],banner:S.banner,box:S.box,icon_mode:S.icon_mode==="custom"&&!S.icon_list.length?"none":S.icon_mode,icon_list:S.icon_mode==="custom"?S.icon_list:[],cart_coupon:S.cart_coupon,hotsearch:S.hotsearch,mtb_mode:S.mtb_mode==="custom"&&!S.mtb_list.length?"none":S.mtb_mode,mtb_list:S.mtb_mode==="custom"?S.mtb_list:[]};' +
       'req("/heyglobal/save?d="+encodeURIComponent(JSON.stringify(p))+"&t="+Date.now(),function(j){toast(j&&j.ok?"已保存，划掉淘宝重开生效":"保存失败：代理软件没接管这个页面");if(j&&j.ok){S.icon_mode=p.icon_mode;S.mtb_mode=p.mtb_mode;rSeg();rM()}})};' +
       'var armed=0;$("reset").onclick=function(){var b=this;if(!armed){armed=1;b.textContent="再点一次确认";setTimeout(function(){armed=0;b.textContent="恢复默认"},2500);return}' +
       'req("/heyglobal/reset?t="+Date.now(),function(j){toast(j&&j.ok?"已恢复默认":"恢复失败：代理软件没接管这个页面");if(j&&j.ok)setTimeout(function(){location.reload()},800)})};' +

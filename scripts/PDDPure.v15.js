@@ -1,4 +1,6 @@
-// PDDPure.v14.js — 拼多多去广告与底栏/首页(含长辈版)/个人中心极致精简脚本 (Hey-sayiwanna)
+// PDDPure.v15.js — 拼多多去广告与底栏/首页(含长辈版)/个人中心极致精简脚本 (Hey-sayiwanna)
+// v15：拼多多 8.36 首页「百亿补贴」和「多多买菜」是并排的一张双列卡（module_order 里两项都标 double_column），
+//      只留百亿补贴、删掉多多买菜，App 就整张不画，「百亿补贴」开关打开也没反应。开关打开时，和它并排的那一项一起留着
 // v14：物流页底部「为你推荐」（caterham/v3/query/order_express_group）不再本地回 {}：回 {} 时物流页按「没有推荐」排版，
 //      卡片整体上移、下面露出整片地图。改成放行真实接口，只把商品清空（goods_list = []、has_more = false），其余字段原样；
 //      接口结构不认识时，回一份最小的合法空列表
@@ -236,6 +238,14 @@
 
         // (d) 彻底去除首页顶部「多多买菜（明天达）」「百亿补贴（大牌正品）」双横卡、双12大促横幅、新人专区与搜索框预填广告词
         if (args.hide_banners) {
+          // v15：留百亿补贴时，和它同排（double_column）的买菜卡一起留，拆开了整张卡都不显示
+          const keepPair = new Set();
+          if (args.keep_subsidy && Array.isArray(res.module_order)) {
+            const dc = res.module_order.filter((m) => m && m.module_name && (m.double_column === true || m.double_column === "true"));
+            if (dc.some((m) => String(m.module_name).includes("billion_subsidy"))) {
+              for (const m of dc) if (!String(m.module_name).includes("billion_subsidy")) keepPair.add(String(m.module_name));
+            }
+          }
           res.carousel_banner_visible = false;
           if (res.template_ext && typeof res.template_ext === "object" && res.template_ext.is_show_mc) {
             res.template_ext.is_show_mc = false;
@@ -259,7 +269,7 @@
             "ad_module",
             "timeline"
           ]) {
-            if (directKey in res) {
+            if (directKey in res && !keepPair.has(directKey)) {
               delete res[directKey];
               modified = true;
             }
@@ -275,6 +285,7 @@
           if (res.dy_module && typeof res.dy_module === "object") {
             for (const dk of Object.keys(res.dy_module)) {
               if (args.keep_subsidy && dk.includes("billion_subsidy")) continue;
+              if (keepPair.has(dk)) continue;
               delete res.dy_module[dk];
               modified = true;
             }
@@ -312,6 +323,7 @@
             res.module_order = res.module_order.filter((m) => {
               if (!m || !m.module_name) return false;
               const mn = String(m.module_name);
+              if (keepPair.has(mn)) return true;
               if (dropModules.has(mn)) return false;
               if (mn.includes("fresh_info") || mn.includes("maicai")) return false;
               if (!args.keep_subsidy && mn.includes("billion_subsidy")) return false;

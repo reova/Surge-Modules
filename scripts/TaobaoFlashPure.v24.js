@@ -1,4 +1,7 @@
-// TaobaoFlashPure.v22.js — 淘宝闪购（饿了么 12.11+）去广告与界面精简 v22 (Hey-sayiwanna)
+// TaobaoFlashPure.v24.js — 淘宝闪购（饿了么 12.11+）去广告与界面精简 v24 (Hey-sayiwanna)
+// v24：首页店铺流里带「广告」标的店（商家买的排位，都是能正常点外卖的真店）不再删，原样显示；横幅、轮播等广告卡片照旧去掉。
+//      广告店多的地区（成都实测 6～9 成）删完每页只剩一两家，内容不满一屏滑不动，App 就不加载下一页。
+// v23：首页店铺流某一页全是竞价广告店时，删空后 App 不再往下翻、一直「加载中」；这种页补回上一家刚显示过的正常店，翻页继续。
 // 同一份脚本通用 Surge / Loon / Quantumult X；Surge 的 Map Local 在 Loon / QX 由请求阶段本地应答代替。
 // v22：淘宝「闪购」频道顶部「订单 · 我的闪购」前面加「搜索」（淘宝里这个页面不画自己的搜索框；地址用淘宝国内版闪购搜索框的官方入口）。
 //      在淘宝里打开去广告设置页时，多一行跳到 Hey淘宝Global！ 的设置。淘宝闪购 App 不变。
@@ -360,7 +363,7 @@ function tbpure() {
   // ── 首页（miniapp.homepagev1 / .meishi / miniapp.collection.homepagev1）──
   if (url.includes("homepagev")) {
     const isFeed = url.includes("collection.homepagev") || url.includes("homepagev1.meishi");
-    if (isFeed && !hasAny(raw, ['"isAd":true', '"isAd":"true"', '"reason":"广告"', '"bizCode":"banner"', '"cardType":"banner"', "_ad_", "ad_carousel", "brand_1tN"])) return $done({});
+    if (isFeed && !hasAny(raw, ['"bizCode":"banner"', '"cardType":"banner"', "_ad_", '_ad"', "ad_carousel", "brand_1tN"])) return $done({});
     const cfg = getCfg(), isStatic = url.includes(".static");
     const obj = JSON.parse(raw), pd = obj && obj.data;
     if (!pd || typeof pd !== "object") return $done({});
@@ -539,17 +542,30 @@ function tbpure() {
 
     // 信息流：横幅、竞价广告店
     const AD_RE = /(?:^banner$|_ad_(?:1tn|cell|magex)|ad_carousel|puzzle_ad|brand_1tN|coupons_plus_ad|creative_erect_ad|creative_extra_ad|newretail_ad|hot_pot_lover_ad)/i;
-    const isTrue = (v) => v === true || v === "true";
     const isAd = (it) => {
       if (!it || typeof it !== "object") return false;
       const bc = String(it.bizCode || ""), f = it.fields, ct = String((f && f.cardType) || "");
-      if (bc === "banner" || ct === "banner" || AD_RE.test(bc) || AD_RE.test(ct)) return true;
-      const r = f && f.restaurant;
-      if (!r || typeof r !== "object") return false;
-      const ae = r.adShopExt, rc = r.recommend, ai = r.adInfo;
-      return !!((ae && (isTrue(ae.isAd) || ae.expo || ae.o2o)) || (rc && (isTrue(rc.isAd) || rc.reason === "广告")) || (ai && isTrue(ai.isAd)));
+      // v24：带广告标的店铺（restaurant 里 adInfo / adShopExt / recommend 标了广告）是真店，不删
+      return bc === "banner" || ct === "banner" || AD_RE.test(bc) || AD_RE.test(ct);
     };
-    if (dm) for (const k of Object.keys(dm)) if (dm[k] && dm[k].fields && filt(dm[k].fields, "items", (it) => !isAd(it))) ch = true;
+    // v23：有的地区整页 10 家全是竞价广告店（Loon 用户成都实测连续两页），删空后 App 当这页没东西、不再往下翻，首页一直「加载中」。
+    // 删空的那页补回同一列表（同一个 rankId）里上一家刚显示过的正常店，不放广告；有正常店的页一律不变
+    const FILL_KEY = "TaobaoFlashPure_feed_last";
+    if (dm) for (const k of Object.keys(dm)) {
+      const f = dm[k] && dm[k].fields;
+      if (!f) continue;
+      const n0 = Array.isArray(f.items) ? f.items.length : 0;
+      if (!filt(f, "items", (it) => !isAd(it))) continue;
+      ch = true;
+      const rid = String((dm[k].customized && dm[k].customized.rankId) || (dm[k].extendBlock && dm[k].extendBlock.rankId) || "");
+      if (!rid || !/shop_list/.test(k)) continue;
+      if (f.items.length) wStore(JSON.stringify({ rid, it: f.items[f.items.length - 1] }), FILL_KEY);
+      else if (n0) {
+        let last = null;
+        try { last = JSON.parse(rStore(FILL_KEY) || "null"); } catch (_) { last = null; }
+        if (last && last.rid === rid && last.it && typeof last.it === "object") f.items.push(last.it);
+      }
+    }
     return ch ? send(obj) : $done({});
   }
 
