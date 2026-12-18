@@ -1220,8 +1220,8 @@ function verify(opts) {
       for (const l of argSec.lines) {
         const t = l.trim();
         if (!t || t.startsWith("#")) continue;
-        const m = t.match(/^([A-Za-z0-9_]+)\s*=/);
-        if (m) declaredArgs.add(m[1]);
+        const m = t.match(/^([^=]+?)\s*=/);
+        if (m) declaredArgs.add(m[1].trim());
       }
     }
 
