@@ -1,6 +1,6 @@
 {
   "upstreamRepo": "Hey-sayiwanna/Surge-Modules",
-  "upstreamSha": "1df0ac9291a44b926fb9e90c994b86fc3007ee8a",
+  "upstreamSha": "5f58144062ec36ce15df3cecf28803bc5fd67ff6",
   "upstreamDate": "2026-12-18",
   "plugins": [
     {
@@ -18,7 +18,7 @@
     {
       "file": "AppleNewsBilingual.plugin",
       "name": "Hey News！",
-      "origin": "compiled-sgmodule",
+      "origin": "upstream-plugin",
       "mockJs": null
     },
     {
@@ -94,7 +94,7 @@
     "assets/TaobaoFlashPure.png",
     "index.html",
     "scripts/AmapPure.v6.js",
-    "scripts/AppleNewsBilingual.v2.js",
+    "scripts/AppleNewsBilingual.v3.js",
     "scripts/GongkaoleidaPure.v5.js",
     "scripts/JDPure.v23.js",
     "scripts/PDDPure.v15.js",

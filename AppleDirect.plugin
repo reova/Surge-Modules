@@ -1,5 +1,5 @@
 #!name = Hey苹果直连！
-#!desc = 由上游 Surge 模块 AppleDirect 自动编译为 Loon 插件：v8：支持 iPadOS 17.4（只给 iPad 用）。主要功能：App Store、Apple Music、图书和云上贵州 iCloud 直连提速，拦掉苹果搜索广告。
+#!desc = 由上游 Surge 模块 AppleDirect 自动编译为 Loon 插件：v9：支持 iPadOS 17.4（只给 iPad 用）。主要功能：App Store、Apple Music、图书和云上贵州 iCloud 纯白名单直连提速。
 #!author = Hey-sayiwanna
 #!homepage = https://github.com/reova/Surge-Modules
 #!system = iOS,iPadOS
@@ -7,21 +7,8 @@
 #!tag = 分流
 
 [Rule]
-# 1. 苹果无解析记录联邦学习域名、搜索广告归因与内置 iAd 广告秒断（零 DNS 查询、省掉 650ms DNS 与挂死等待）
+# 1. 苹果无解析记录联邦学习空域名秒断（零 DNS 查询、省掉 650ms 空解析等待；全部去广告与 iAd 规则已移交 Hey News！）
 DOMAIN,fides-pol.apple.com,REJECT-NO-DROP
-DOMAIN,api-adservices.apple.com,REJECT-NO-DROP
-DOMAIN-SUFFIX,qwapi.com,REJECT-NO-DROP
-DOMAIN,qwapi.apple.com,REJECT-NO-DROP
-DOMAIN-SUFFIX,iadsdk.apple.com,REJECT-NO-DROP
-DOMAIN-SUFFIX,iad.apple.com,REJECT-NO-DROP
-DOMAIN,prd-usw2-requestattribution-iad.apple.com,REJECT-NO-DROP
-DOMAIN-SUFFIX,iad-apple.com,REJECT-NO-DROP
-DOMAIN-SUFFIX,advp.apple.com,REJECT-NO-DROP
-DOMAIN,iadcontent.apple.com,REJECT-NO-DROP
-DOMAIN,iadmoo.apple.com,REJECT-NO-DROP
-DOMAIN,iadworkbench.apple.com,REJECT-NO-DROP
-DOMAIN,banners.itunes.apple.com,REJECT-NO-DROP
-DOMAIN,apple.comscoreresearch.com,REJECT-NO-DROP
 
 # 2. App Store 与商店资源下载直连（严格按精确子域名放行，不写宽泛 apple.com / itunes.apple.com 后缀）
 DOMAIN-SUFFIX,apps.apple.com,DIRECT

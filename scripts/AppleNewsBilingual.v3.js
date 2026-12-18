@@ -1,22 +1,5 @@
-// [Auto-generated Loon compatibility wrapper — upstream script preserved verbatim below]
-((__loonDone, __loonArg, __loonStore) => {
-  const $argument = (typeof __loonArg === "object" && __loonArg !== null)
-    ? Object.entries(__loonArg).map(([k, v]) => encodeURIComponent(k) + "=" + encodeURIComponent(typeof v === "boolean" ? (v ? "1" : "0") : String(v))).join("&")
-    : __loonArg;
-  const $done = (o) => {
-    if (o && o.body instanceof Uint8Array && (o.body.byteOffset !== 0 || o.body.byteLength !== o.body.buffer.byteLength)) {
-      o = Object.assign({}, o, { body: new Uint8Array(o.body) });
-    }
-    return __loonDone(o);
-  };
-  const $persistentStore = (typeof __loonStore !== "undefined" && __loonStore)
-    ? {
-        read: (k) => __loonStore.read(k),
-        write: (v, k) => __loonStore.write(v === "" || v == null ? null : String(v), k),
-      }
-    : __loonStore;
-// AppleNewsBilingual.v2.js — Hey News！原生 ANF 新闻稿与 News+ 杂志中英双语阅读脚本
-// 实测架构：解密 c.apple.news 的 RFC-1950 zlib (0x78 0x9C) ANF JSON，保留原段落超链接 additions、首字下沉与深浅色 inlineTextStyles 范围，双层翻译（谷歌 gtx -> 微软 Edge 一步免鉴权）+ $persistentStore 本地缓存。
+// AppleNewsBilingual.v3.js — Hey News！四端通用（Surge / Egern / Loon / Quantumult X）原生 ANF 新闻稿与 News+ 杂志中英双语阅读脚本
+// v3：1) 修复 iPadOS 端 c.apple.news 正文 p=166/168 参数被旧版正则排除导致不触发翻译的问题，补齐杂志目录 article_title 去重双语支持；2) 新增简体中文 / 繁体中文（PingFangTC-Regular + 独立缓存）一键切换；3) 同一份脚本原生兼容 Surge、Egern、Loon 与 Quantumult X 二进制 bodyBytes。
 (() => {
   "use strict";
 
@@ -29,29 +12,36 @@
   const pako = pakoMod.exports;
 
   const START_MS = Date.now();
-  const CACHE_KEY = "Hey_AppleNews_Bilingual_Cache_v2";
+  const IS_LOON = typeof $loon !== "undefined";
+  const IS_QX = !IS_LOON && (typeof $task !== "undefined" || (typeof $prefs !== "undefined" && typeof $persistentStore === "undefined"));
+  const CACHE_KEY = "Hey_AppleNews_Bilingual_Cache_v3";
   const CACHE_MAX_ITEMS = 18;
   const CACHE_MAX_CHARS = 240000;
   const BUDGET_MS = 11500;
 
-  if (typeof $response === "undefined" || !$response || !$response.body) {
+  if (typeof $response === "undefined" || !$response) {
     return $done({});
   }
 
-  // Normalize incoming binary body to Uint8Array
+  // Normalize incoming binary body across Surge/Egern/Loon ($response.body) and Quantumult X ($response.bodyBytes)
+  const rawSource = $response.bodyBytes !== undefined ? $response.bodyBytes : $response.body;
+  if (!rawSource) {
+    return $done({});
+  }
   let rawBytes = null;
-  if ($response.body instanceof Uint8Array) {
-    rawBytes = $response.body;
-  } else if ($response.body instanceof ArrayBuffer) {
-    rawBytes = new Uint8Array($response.body);
-  } else if (ArrayBuffer.isView($response.body)) {
-    rawBytes = new Uint8Array($response.body.buffer, $response.body.byteOffset, $response.body.byteLength);
+  const rawTag = Object.prototype.toString.call(rawSource);
+  if (rawSource instanceof Uint8Array || rawTag === "[object Uint8Array]") {
+    rawBytes = rawSource;
+  } else if (rawSource instanceof ArrayBuffer || rawTag === "[object ArrayBuffer]") {
+    rawBytes = new Uint8Array(rawSource);
+  } else if (ArrayBuffer.isView(rawSource)) {
+    rawBytes = new Uint8Array(rawSource.buffer, rawSource.byteOffset, rawSource.byteLength);
   } else {
     return $done({});
   }
 
-  // Fast 0.05ms binary pre-filter: skip anything too small, non-zlib (first byte must be 0x78 'x'), or explicit media MIME
-  if (rawBytes.byteLength < 40 || rawBytes[0] !== 0x78) {
+  // Fast 0.05ms binary pre-filter: skip non-zlib (first byte must be 0x78 'x'), oversized images (>256KB), or explicit media MIME
+  if (rawBytes.byteLength < 40 || rawBytes.byteLength > 262144 || rawBytes[0] !== 0x78) {
     return $done({});
   }
   const respHeaders = Object.assign({}, $response.headers || {});
@@ -66,7 +56,7 @@
     return $done({});
   }
 
-  // Inflate RFC-1950 zlib stream; immediately skip binary OpenType/TrueType fonts (OTTO / 0x00010000) before UTF-8 decode!
+  // Inflate RFC-1950 zlib stream; immediately skip binary OpenType/TrueType fonts before UTF-8 decode
   let inflatedBytes;
   try {
     inflatedBytes = pako.inflate(rawBytes);
@@ -84,7 +74,7 @@
       break;
     }
   }
-  if (firstNonWs !== 0x7b) { // must start with '{'
+  if (firstNonWs !== 0x7b) {
     return $done({});
   }
 
@@ -99,7 +89,7 @@
     return $done({});
   }
 
-  // Quick substring check before full JSON.parse so feedConfig / TOC JSONs exit in < 0.3ms
+  // Quick substring check before full JSON.parse so non-ANF JSONs exit in < 0.3ms
   if (!jsonStr.includes('"components"') || !jsonStr.includes('"role"')) {
     return $done({});
   }
@@ -114,48 +104,111 @@
     return $done({});
   }
 
-  // Parse module arguments
-  const args = {
-    engine: "microsoft", // microsoft (default: Edge first -> Google fallback) | google | auto
-    policy: "",          // empty = follow Surge rules
-    spacing: "refined"   // refined (双语精排: scaled PingFang + secondary ink) | single (双语原样) | double (双语空行) | replace (仅译文)
-  };
-  if (typeof $argument === "string" && $argument.length > 0) {
-    for (const part of $argument.split("&")) {
-      if (!part) continue;
-      const eq = part.indexOf("=");
-      const rawK = eq < 0 ? part : part.slice(0, eq);
-      const rawV = eq < 0 ? "" : part.slice(eq + 1);
-      let k = rawK.trim(), v = rawV.trim();
-      try { k = decodeURIComponent(k); } catch (_) {}
-      try { v = decodeURIComponent(v); } catch (_) {}
-      if (!v || v.startsWith("{{")) continue;
-      const vl = v.toLowerCase();
-      if (k === "翻译引擎" || k === "Engine" || k === "engine") {
-        if (["google", "谷歌", "gtx"].includes(vl)) args.engine = "google";
-        else args.engine = "microsoft";
-      } else if (k === "翻译出口策略" || k === "Policy" || k === "policy") {
-        if (!["跟随规则", "rule", "rules", "auto", "自动", "default", "none", "off"].includes(vl)) {
-          args.policy = v;
-        }
-      } else if (k === "译文样式" || k === "Style" || k === "style") {
-        if (["空行", "双语空行", "double"].includes(vl)) args.spacing = "double";
-        else if (["仅译文", "仅中文", "replace", "zh"].includes(vl)) args.spacing = "replace";
-        else if (["双语原样", "原样", "双语换行", "plain", "single"].includes(vl)) args.spacing = "single";
-        else args.spacing = "refined";
+  // Unified persistent store adapter (Surge/Egern/Loon $persistentStore + Quantumult X $prefs)
+  const store = (typeof $persistentStore !== "undefined" && $persistentStore && typeof $persistentStore.read === "function")
+    ? {
+        read: (k) => $persistentStore.read(k),
+        write: (v, k) => $persistentStore.write(String(v), k)
       }
+    : (typeof $prefs !== "undefined" && $prefs && typeof $prefs.valueForKey === "function")
+      ? {
+          read: (k) => $prefs.valueForKey(k),
+          write: (v, k) => $prefs.setValueForKey(String(v), k)
+        }
+      : null;
+
+  // Parse module/plugin arguments across Surge/Egern (query string), Loon (object), and QX ($prefs fallback)
+  const args = {
+    trad: false,         // false = 简体中文 (zh-Hans / zh-CN), true = 繁体中文 (zh-Hant / zh-TW)
+    engine: "microsoft", // microsoft (default: Edge first -> Google fallback) | google
+    policy: "",          // empty = follow client routing rules
+    spacing: "refined"   // refined (双语精排) | single (双语原样) | double (双语空行) | replace (仅译文)
+  };
+
+  function applyArgPair(rawK, rawV) {
+    if (rawK === undefined || rawK === null || rawV === undefined || rawV === null) return;
+    const k = String(rawK).trim();
+    if (!k) return;
+    if (typeof rawV === "boolean") {
+      if (["繁体中文", "繁體中文", "翻译为繁体中文", "trad", "traditional", "cht", "tc"].includes(k)) {
+        args.trad = rawV;
+      }
+      return;
+    }
+    const v = String(rawV).trim();
+    if (!v || v.startsWith("{{")) return;
+    const vl = v.toLowerCase();
+    if (["繁体中文", "繁體中文", "翻译为繁体中文", "译文语言", "trad", "traditional", "lang", "language"].includes(k)) {
+      if (["1", "true", "yes", "on", "开", "是", "繁体", "繁体中文", "繁體", "繁體中文", "zh-hant", "zh-tw", "zh-hk", "cht", "tc"].includes(vl)) {
+        args.trad = true;
+      } else if (["0", "false", "no", "off", "关", "否", "简体", "简体中文", "簡體", "簡體中文", "zh-hans", "zh-cn", "chs", "sc"].includes(vl)) {
+        args.trad = false;
+      }
+    } else if (["翻译引擎", "Engine", "engine"].includes(k)) {
+      if (["google", "谷歌", "gtx"].includes(vl)) args.engine = "google";
+      else args.engine = "microsoft";
+    } else if (["翻译出口策略", "Policy", "policy"].includes(k)) {
+      if (!["跟随规则", "rule", "rules", "auto", "自动", "default", "none", "off"].includes(vl)) {
+        args.policy = v;
+      }
+    } else if (["译文样式", "Style", "style"].includes(k)) {
+      if (["空行", "双语空行", "double"].includes(vl)) args.spacing = "double";
+      else if (["仅译文", "仅中文", "replace", "zh"].includes(vl)) args.spacing = "replace";
+      else if (["双语原样", "原样", "双语换行", "plain", "single"].includes(vl)) args.spacing = "single";
+      else args.spacing = "refined";
     }
   }
 
+  function parseArgString(str) {
+    const trimmed = String(str || "").trim();
+    if (!trimmed) return;
+    if (trimmed.startsWith("{") && trimmed.endsWith("}")) {
+      try {
+        const obj = JSON.parse(trimmed);
+        if (obj && typeof obj === "object") {
+          for (const k of Object.keys(obj)) applyArgPair(k, obj[k]);
+          return;
+        }
+      } catch (_) {}
+    }
+    for (const part of trimmed.split("&")) {
+      if (!part) continue;
+      const eq = part.indexOf("=");
+      let k = (eq < 0 ? part : part.slice(0, eq)).trim();
+      let v = (eq < 0 ? "" : part.slice(eq + 1)).trim();
+      try { k = decodeURIComponent(k); } catch (_) {}
+      try { v = decodeURIComponent(v); } catch (_) {}
+      applyArgPair(k, v);
+    }
+  }
+
+  if (typeof $argument === "object" && $argument !== null) {
+    for (const k of Object.keys($argument)) applyArgPair(k, $argument[k]);
+  } else if (typeof $argument === "string" && $argument.length > 0) {
+    parseArgString($argument);
+  }
+  if (IS_QX && store) {
+    try {
+      const qxArgs = store.read("HeyNews_args");
+      if (qxArgs) parseArgString(qxArgs);
+      const qxTrad = store.read("HeyNews_trad");
+      if (qxTrad !== null && qxTrad !== undefined && qxTrad !== "") applyArgPair("trad", qxTrad);
+      const qxEngine = store.read("HeyNews_engine");
+      if (qxEngine) applyArgPair("engine", qxEngine);
+      const qxStyle = store.read("HeyNews_style");
+      if (qxStyle) applyArgPair("style", qxStyle);
+    } catch (_) {}
+  }
+
   const TRANSLATABLE_ROLES = new Set([
-    "title", "subtitle", "heading", "heading1", "heading2", "heading3",
-    "heading4", "heading5", "heading6", "intro", "body", "pullquote",
-    "quote", "caption"
+    "title", "article_title", "subtitle", "heading", "heading1", "heading2",
+    "heading3", "heading4", "heading5", "heading6", "intro", "body",
+    "pullquote", "quote", "caption"
   ]);
 
   const HEADING_ROLES = new Set([
-    "title", "subtitle", "heading", "heading1", "heading2", "heading3",
-    "heading4", "heading5", "heading6"
+    "title", "article_title", "subtitle", "heading", "heading1", "heading2",
+    "heading3", "heading4", "heading5", "heading6"
   ]);
 
   function stripHtmlTags(s) {
@@ -186,26 +239,21 @@
 
     const clean = (comp.format === "html" ? stripHtmlTags(comp.text) : comp.text).trim();
     if (clean.length < 2) return false;
-    // Must contain at least 2 Latin letters
     if (!/[A-Za-z]{2,}/.test(clean)) return false;
 
-    // Skip if already predominantly Chinese
     const cjkCount = (clean.match(/[\u4e00-\u9fff]/g) || []).length;
     const latinWords = (clean.match(/[A-Za-z]+/g) || []).length;
     if (cjkCount >= 4 && cjkCount >= latinWords * 0.4) return false;
 
-    // Skip Apple News boilerplate follow / subscribe CTAs
     if (/^(?:follow\b[\s\S]{0,60}\bapple\s+news\.?|follow|read\s+more|sign\s+up|subscribe|advertisement|sponsored)$/i.test(clean)) {
       return false;
     }
 
-    // Skip pure timestamp / dateline lines like "Dec. 17, 2026, 1:50 PM EST / Updated Dec. 17, 2026, 2:48 PM EST"
     if (/^(?:updated\s+)?(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z.]*\s+\d{1,2},?\s+\d{4}(?:[\s,/:|—–-]|updated|\d|am|pm|est|edt|pst|pdt|cst|cdt|gmt|utc|et|pt)*$/i.test(clean)) {
       return false;
     }
 
     const tsName = typeof comp.textStyle === "string" ? comp.textStyle : "";
-    // Skip Apple News newsletter / follow CTA / footer link widgets
     if (/newsletter|followcta|footerlinks|footer[-_]?socials|basebutton/i.test(tsName)) {
       return false;
     }
@@ -213,18 +261,16 @@
       return false;
     }
 
-    // Skip 1-3 word category eyebrows / rubrics / kickers (e.g. "TELEVISION", "Beauty", "Culture", "FROM THE EDITOR", "TIME100")
     if (/rubric|category|kicker|eyebrow/i.test(tsName) && latinWords <= 5) {
       return false;
     }
-    if (role !== "title" && role !== "subtitle" && latinWords <= 2 && clean.length <= 22 && !/[.?!:;]/.test(clean)) {
+    if (role !== "title" && role !== "article_title" && role !== "subtitle" && latinWords <= 2 && clean.length <= 22 && !/[.?!:;]/.test(clean)) {
       return false;
     }
     if (/^[A-Z0-9][A-Z0-9\s&/•|—–-]{1,26}$/.test(clean) && latinWords <= 4) {
       return false;
     }
 
-    // Skip author/editor credit lines in body/heading/caption (e.g. "BY HAROLD ...", "EDITOR-IN-CHIEF", "PHOTOGRAPHS BY ...")
     if (/^(?:by|words\s+by|written\s+by|reported\s+by|photographs?\s+by|illustrations?\s+by)\s+[A-Z]/i.test(clean) && clean.length <= 140 && !/[.?!]\s+[A-Z]/.test(clean)) {
       return false;
     }
@@ -232,7 +278,6 @@
       return false;
     }
 
-    // For photo captions: skip short 1-3 word photographer/credit tags (e.g. "Morgan Maher", "Photo: Getty Images")
     if (role === "caption") {
       if (latinWords < 4) return false;
       if (/^(?:photo(?:graph)?(?:ed)?\s+by|courtesy\s+of|source:|credit:|getty\s+images|reuters|associated\s+press)\b/i.test(clean) && latinWords <= 10) {
@@ -284,6 +329,10 @@
     doc.components = pruneAdComponents(doc.components);
   }
 
+  function toArrayBuffer(u8) {
+    return u8.buffer.slice(u8.byteOffset, u8.byteOffset + u8.byteLength);
+  }
+
   function emitUpdatedDoc(providerLabel, appliedCount, totalCount) {
     let outCompressed;
     try {
@@ -302,7 +351,11 @@
         delete outHeaders[hk];
       }
     }
-    outHeaders["X-Hey-AppleNews-Bilingual"] = `v2; provider=${providerLabel}; blocks=${appliedCount}/${totalCount}; ads=${adCleanedCount}; ms=${Date.now() - START_MS}`;
+    const langTag = args.trad ? "zh-Hant" : "zh-Hans";
+    outHeaders["X-Hey-AppleNews-Bilingual"] = `v3; lang=${langTag}; provider=${providerLabel}; blocks=${appliedCount}/${totalCount}; ads=${adCleanedCount}; ms=${Date.now() - START_MS}`;
+    if (IS_QX) {
+      return $done({ headers: outHeaders, bodyBytes: toArrayBuffer(outCompressed) });
+    }
     return $done({ headers: outHeaders, body: outCompressed });
   }
 
@@ -327,9 +380,9 @@
     return adCleanedCount > 0 ? emitUpdatedDoc("ads-only", 0, 0) : $done({});
   }
 
-  // FNV-1a content fingerprint for persistent cache
-  function computeHash(arr) {
-    let h = 0x811c9dc5;
+  // FNV-1a content fingerprint including target language (zh-Hans vs zh-Hant) so toggling language refreshes immediately
+  function computeHash(arr, isTrad) {
+    let h = isTrad ? 0x9e3779b9 : 0x811c9dc5;
     let total = 0;
     for (const s of arr) {
       total += s.length;
@@ -340,12 +393,8 @@
       h ^= 10;
       h = Math.imul(h, 0x01000193) >>> 0;
     }
-    return h.toString(36) + "_" + arr.length + "_" + total;
+    return (isTrad ? "tc_" : "sc_") + h.toString(36) + "_" + arr.length + "_" + total;
   }
-
-  const store = typeof $persistentStore !== "undefined" && $persistentStore && typeof $persistentStore.read === "function"
-    ? $persistentStore
-    : null;
 
   function loadCacheObj() {
     if (!store) return null;
@@ -436,6 +485,7 @@
     }
     if (fontSize == null) {
       if (role === "title") fontSize = 36;
+      else if (role === "article_title") fontSize = 24;
       else if (role === "subtitle" || role === "intro" || role === "pullquote") fontSize = 21;
       else if (role === "caption") fontSize = 13;
       else if (HEADING_ROLES.has(role)) fontSize = 24;
@@ -446,13 +496,15 @@
 
   function getOrCreateRefinedZhStyle(comp, ctsMap, tsMap) {
     const { fontSize, textColor, darkAware, role } = resolveCompMetrics(comp, ctsMap);
-    const isDisplayTitle = role === "title" || fontSize >= 27;
+    const isDisplayTitle = role === "title" || (role !== "article_title" && fontSize >= 27);
     const isMediumHead = !isDisplayTitle && (HEADING_ROLES.has(role) || fontSize >= 22);
 
     let zhSize;
-    const zhFont = "PingFangSC-Regular";
+    const zhFont = args.trad ? "PingFangTC-Regular" : "PingFangSC-Regular";
     if (isDisplayTitle) {
       zhSize = Math.max(18, Math.min(23, Math.round(fontSize * 0.54)));
+    } else if (role === "article_title") {
+      zhSize = Math.max(14, Math.min(18, Math.round(fontSize * 0.65)));
     } else if (isMediumHead) {
       zhSize = Math.max(16, Math.min(20, Math.round(fontSize * 0.78)));
     } else if (role === "caption") {
@@ -576,10 +628,10 @@
   }
 
   const plainRows = targets.map((t) => t.plain);
-  const articleId = String(doc.identifier || ($request && $request.url) || "article").slice(0, 96);
-  const contentHash = computeHash(plainRows);
+  const articleId = (args.trad ? "tc:" : "sc:") + String(doc.identifier || (typeof $request !== "undefined" && $request && $request.url) || "article").slice(0, 92);
+  const contentHash = computeHash(plainRows, args.trad);
 
-  // Check persistent cache first (< 5ms instant bilingual render on re-open!)
+  // Check persistent cache first (< 5ms instant bilingual render on re-open)
   const cacheObj = loadCacheObj();
   const hit = cacheObj && cacheObj.items && cacheObj.items[articleId];
   if (hit && hit.h === contentHash && Array.isArray(hit.r) && hit.r.length === plainRows.length) {
@@ -618,18 +670,73 @@
 
   let activePolicy = args.policy;
   let policyValid = Boolean(activePolicy);
+  const googleLang = args.trad ? "zh-TW" : "zh-CN";
+  const edgeLang = args.trad ? "zh-Hant" : "zh-Hans";
   const googleBaseUrl = (typeof globalThis !== "undefined" && globalThis.__TEST_GOOGLE_URL__) || "https://translate.googleapis.com/translate_a/single";
-  const edgeBaseUrl = (typeof globalThis !== "undefined" && globalThis.__TEST_EDGE_URL__) || "https://edge.microsoft.com/translate/translatetext?from=&to=zh-Hans&isEnterpriseClient=false";
+  const edgeBaseUrl = (typeof globalThis !== "undefined" && globalThis.__TEST_EDGE_URL__) || `https://edge.microsoft.com/translate/translatetext?from=&to=${edgeLang}&isEnterpriseClient=false`;
 
   function httpCall(opts) {
     return new Promise((resolve, reject) => {
-      const method = String(opts.method || "GET").toLowerCase();
-      const req = Object.assign({ timeout: 8, "auto-redirect": false }, opts);
-      if (policyValid && activePolicy) req.policy = activePolicy;
-      $httpClient[method](req, (err, resp, body) => {
-        if (err) return reject(new Error(String(err)));
-        resolve({ status: Number((resp && (resp.status || resp.statusCode)) || 0), headers: (resp && resp.headers) || {}, body: String(body || "") });
-      });
+      let settled = false;
+      const timer = typeof setTimeout === "function"
+        ? setTimeout(() => {
+            if (!settled) {
+              settled = true;
+              reject(new Error("HTTP timeout"));
+            }
+          }, 8500)
+        : null;
+      const doneOk = (val) => {
+        if (settled) return;
+        settled = true;
+        if (timer && typeof clearTimeout === "function") clearTimeout(timer);
+        resolve(val);
+      };
+      const doneErr = (err) => {
+        if (settled) return;
+        settled = true;
+        if (timer && typeof clearTimeout === "function") clearTimeout(timer);
+        reject(err instanceof Error ? err : new Error(String(err)));
+      };
+
+      if (typeof $task !== "undefined" && $task && typeof $task.fetch === "function") {
+        const qxReq = {
+          url: opts.url,
+          method: String(opts.method || "GET").toUpperCase(),
+          headers: opts.headers || {}
+        };
+        if (opts.body !== undefined) qxReq.body = opts.body;
+        if (policyValid && activePolicy) qxReq.opts = { policy: activePolicy };
+        $task.fetch(qxReq).then(
+          (resp) => doneOk({
+            status: Number((resp && (resp.statusCode || resp.status)) || 0),
+            headers: (resp && resp.headers) || {},
+            body: String((resp && resp.body) || "")
+          }),
+          (err) => doneErr(err && (err.error || err))
+        );
+        return;
+      }
+
+      if (typeof $httpClient !== "undefined" && $httpClient) {
+        const method = String(opts.method || "GET").toLowerCase();
+        const req = Object.assign({ timeout: IS_LOON ? 8000 : 8, "auto-redirect": false }, opts);
+        if (policyValid && activePolicy) {
+          if (IS_LOON) req.node = activePolicy;
+          else req.policy = activePolicy;
+        }
+        $httpClient[method](req, (err, resp, body) => {
+          if (err) return doneErr(err);
+          doneOk({
+            status: Number((resp && (resp.status || resp.statusCode)) || 0),
+            headers: (resp && resp.headers) || {},
+            body: String(body || "")
+          });
+        });
+        return;
+      }
+
+      doneErr("No HTTP client");
     });
   }
 
@@ -648,7 +755,7 @@
     const cleanLines = lines.map((s) => s.replace(/\r/g, " ").replace(/\n/g, " "));
     const q = encodeURIComponent(cleanLines.join("\r"));
     const sep = googleBaseUrl.includes("?") ? "&" : "?";
-    const url = `${googleBaseUrl}${sep}client=gtx&dt=t&sl=auto&tl=zh-CN&q=${q}`;
+    const url = `${googleBaseUrl}${sep}client=gtx&dt=t&sl=auto&tl=${googleLang}&q=${q}`;
     const res = await safeHttpCall({
       method: "GET",
       url,
@@ -744,36 +851,52 @@
     return parts.flat();
   }
 
+  // Deduplicate identical lines (e.g. responsive iPad/iPhone magazine TOC components) before calling translation API
+  const uniqueLines = [];
+  const uniqueIndexMap = new Map();
+  const rowToUniqueIdx = new Array(plainRows.length);
+  for (let i = 0; i < plainRows.length; i++) {
+    const s = plainRows[i];
+    let uIdx = uniqueIndexMap.get(s);
+    if (uIdx === undefined) {
+      uIdx = uniqueLines.length;
+      uniqueIndexMap.set(s, uIdx);
+      uniqueLines.push(s);
+    }
+    rowToUniqueIdx[i] = uIdx;
+  }
+
   (async () => {
-    if (activePolicy) {
+    if (activePolicy && !IS_LOON && !IS_QX) {
       activePolicy = await calibratePolicy(activePolicy);
     }
 
-    let zhRows = null;
+    let uniqueZh = null;
     let provider = "";
 
     if (args.engine === "google") {
       try {
-        zhRows = await translateViaGoogle(plainRows);
+        uniqueZh = await translateViaGoogle(uniqueLines);
         provider = "google";
       } catch (_) {
-        zhRows = await translateViaEdge(plainRows);
+        uniqueZh = await translateViaEdge(uniqueLines);
         provider = "microsoft-fallback";
       }
     } else {
       try {
-        zhRows = await translateViaEdge(plainRows);
+        uniqueZh = await translateViaEdge(uniqueLines);
         provider = "microsoft";
       } catch (_) {
-        zhRows = await translateViaGoogle(plainRows);
+        uniqueZh = await translateViaGoogle(uniqueLines);
         provider = "google-fallback";
       }
     }
 
-    if (!Array.isArray(zhRows) || zhRows.length !== plainRows.length) {
+    if (!Array.isArray(uniqueZh) || uniqueZh.length !== uniqueLines.length) {
       return adCleanedCount > 0 ? emitUpdatedDoc("ads-only", 0, targets.length) : $done({});
     }
 
+    const zhRows = rowToUniqueIdx.map((uIdx) => uniqueZh[uIdx]);
     saveCacheEntry(articleId, contentHash, zhRows);
     return applyTranslationsAndFinish(zhRows, provider);
   })().catch(() => {
@@ -781,4 +904,3 @@
     else $done({});
   });
 })();
-})($done, typeof $argument !== "undefined" ? $argument : undefined, typeof $persistentStore !== "undefined" ? $persistentStore : undefined);

@@ -9,7 +9,7 @@
 - **上游仅有 `.sgmodule`**：自动编译为 Loon 原生 `.plugin`，包括规则语法清洗、`[Header Rewrite]` / `[URL Rewrite]` 合并、非空 `[Map Local]` 转 `http-request` 本地秒回脚本，以及针对 Loon 对象型 `$argument` 与二进制 `Uint8Array` 的非侵入式脚本兼容层。
 - **自动跟踪上游更新**：GitHub Actions 每 2 小时检测上游 `main` 分支（亦支持手动 `workflow_dispatch`），同步 `upstream` 镜像分支并自动重新编译、校验、提交至本仓库 `main`。
 
-> 当前已同步上游提交：[`1df0ac9`](https://github.com/Hey-sayiwanna/Surge-Modules/commit/1df0ac9291a44b926fb9e90c994b86fc3007ee8a)（2026-12-18）
+> 当前已同步上游提交：[`5f58144`](https://github.com/Hey-sayiwanna/Surge-Modules/commit/5f58144062ec36ce15df3cecf28803bc5fd67ff6)（2026-12-18）
 
 ## 一、快速安装
 
@@ -23,7 +23,7 @@
 | --- | --- | --- | --- | --- |
 | Hey高德地图！ | `AmapPure.plugin` | iOS,iPadOS | 上游官方插件适配 | `https://raw.githubusercontent.com/reova/Surge-Modules/main/AmapPure.plugin` |
 | Hey苹果直连！ | `AppleDirect.plugin` | iOS,iPadOS | Surge 模块自动编译 | `https://raw.githubusercontent.com/reova/Surge-Modules/main/AppleDirect.plugin` |
-| Hey News！ | `AppleNewsBilingual.plugin` | iOS,iPadOS | Surge 模块自动编译 | `https://raw.githubusercontent.com/reova/Surge-Modules/main/AppleNewsBilingual.plugin` |
+| Hey News！ | `AppleNewsBilingual.plugin` | iOS,iPadOS,macOS | 上游官方插件适配 | `https://raw.githubusercontent.com/reova/Surge-Modules/main/AppleNewsBilingual.plugin` |
 | Hey公考雷达！ | `GongkaoleidaPure.plugin` | iOS,iPadOS | 上游官方插件适配 | `https://raw.githubusercontent.com/reova/Surge-Modules/main/GongkaoleidaPure.plugin` |
 | Hey京东！ | `JDPure.plugin` | iOS,iPadOS | 上游官方插件适配 | `https://raw.githubusercontent.com/reova/Surge-Modules/main/JDPure.plugin` |
 | Hey拼多多！ | `PDDPure.plugin` | iOS,iPadOS | 上游官方插件适配 | `https://raw.githubusercontent.com/reova/Surge-Modules/main/PDDPure.plugin` |
@@ -61,8 +61,8 @@ https://raw.githubusercontent.com/reova/Surge-Modules/main/AppleDirect.plugin
 ### Hey News！
 
 - 文件：[`AppleNewsBilingual.plugin`](./AppleNewsBilingual.plugin)
-- 适用平台：iOS,iPadOS
-- 来源：由上游 `.sgmodule` 自动编译为 Loon 插件
+- 适用平台：iOS,iPadOS,macOS
+- 来源：上游官方 Loon 插件（已重定向脚本与图标链接至本仓库）
 - 订阅链接：
 
 ```text
