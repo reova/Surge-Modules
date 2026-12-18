@@ -1,7 +1,7 @@
 {
   "upstreamRepo": "Hey-sayiwanna/Surge-Modules",
-  "upstreamSha": "0be4f0cb01176df4c367cdbfcbe03da950c06591",
-  "upstreamDate": "2026-12-17",
+  "upstreamSha": "1df0ac9291a44b926fb9e90c994b86fc3007ee8a",
+  "upstreamDate": "2026-12-18",
   "plugins": [
     {
       "file": "AmapPure.plugin",
@@ -12,6 +12,12 @@
     {
       "file": "AppleDirect.plugin",
       "name": "Hey苹果直连！",
+      "origin": "compiled-sgmodule",
+      "mockJs": null
+    },
+    {
+      "file": "AppleNewsBilingual.plugin",
+      "name": "Hey News！",
       "origin": "compiled-sgmodule",
       "mockJs": null
     },
@@ -74,6 +80,7 @@
     ".nojekyll",
     "AmapPure.plugin",
     "AppleDirect.plugin",
+    "AppleNewsBilingual.plugin",
     "GongkaoleidaPure.plugin",
     "JDPure.plugin",
     "PDDPure.plugin",
@@ -87,6 +94,7 @@
     "assets/TaobaoFlashPure.png",
     "index.html",
     "scripts/AmapPure.v6.js",
+    "scripts/AppleNewsBilingual.v2.js",
     "scripts/GongkaoleidaPure.v5.js",
     "scripts/JDPure.v23.js",
     "scripts/PDDPure.v15.js",
