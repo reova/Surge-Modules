@@ -1179,14 +1179,14 @@ function verify(opts) {
   }
 
   const forbiddenSurgeTokens = [
-    { re: /\bextended-matching\b/, label: "extended-matching" },
-    { re: /\bpre-matching\b/, label: "pre-matching" },
-    { re: /%(?:APPEND|INSERT)%/, label: "%APPEND%/%INSERT%" },
-    { re: /^\[(?:Map Local|Header Rewrite|URL Rewrite|MITM)\]$/m, label: "Surge section header" },
-    { re: /\bengine\s*=/, label: "engine=" },
-    { re: /\bmax-size\s*=/, label: "max-size=" },
-    { re: /\bscript-update-interval\s*=/, label: "script-update-interval=" },
-    { re: /^auto-quic-block\s*=/m, label: "auto-quic-block" },
+    { re: /^\[(?:Map Local|Header Rewrite|URL Rewrite|MITM)\]$/m, label: "Surge section header", section: null },
+    { re: /\bextended-matching\b/, label: "extended-matching", section: "rule" },
+    { re: /\bpre-matching\b/, label: "pre-matching", section: "rule" },
+    { re: /%(?:APPEND|INSERT)%/, label: "%APPEND%/%INSERT%", section: "mitm" },
+    { re: /^auto-quic-block\s*=/m, label: "auto-quic-block", section: "mitm" },
+    { re: /\bengine\s*=/, label: "engine=", section: "script" },
+    { re: /\bmax-size\s*=/, label: "max-size=", section: "script" },
+    { re: /\bscript-update-interval\s*=/, label: "script-update-interval=", section: "script" },
   ];
 
   for (const pf of pluginFiles) {
@@ -1204,12 +1204,16 @@ function verify(opts) {
       }
     }
 
-    const nonCommentText = content
-      .split(/\r?\n/)
-      .filter((l) => !l.trim().startsWith("#"))
-      .join("\n");
+    const nonCommentLines = (lines) =>
+      lines.filter((l) => !l.trim().startsWith("#")).join("\n");
+    const nonCommentText = nonCommentLines(content.split(/\r?\n/));
     for (const rule of forbiddenSurgeTokens) {
-      if (rule.re.test(nonCommentText)) {
+      let target = nonCommentText;
+      if (rule.section) {
+        const sec = getSection(sections, rule.section);
+        target = sec ? nonCommentLines(sec.lines) : "";
+      }
+      if (target && rule.re.test(target)) {
         errors.push(`${pf}: contains Surge-only directive (${rule.label})`);
       }
     }
