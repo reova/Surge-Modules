@@ -9,7 +9,7 @@
 - **上游仅有 `.sgmodule`**：自动编译为 Loon 原生 `.plugin`，包括规则语法清洗、`[Header Rewrite]` / `[URL Rewrite]` 合并、非空 `[Map Local]` 转 `http-request` 本地秒回脚本，以及针对 Loon 对象型 `$argument` 与二进制 `Uint8Array` 的非侵入式脚本兼容层。
 - **自动跟踪上游更新**：GitHub Actions 每 2 小时检测上游 `main` 分支（亦支持手动 `workflow_dispatch`），同步 `upstream` 镜像分支并自动重新编译、校验、提交至本仓库 `main`。
 
-> 当前已同步上游提交：[`5f58144`](https://github.com/Hey-sayiwanna/Surge-Modules/commit/5f58144062ec36ce15df3cecf28803bc5fd67ff6)（2026-12-18）
+> 当前已同步上游提交：[`2aa8068`](https://github.com/Hey-sayiwanna/Surge-Modules/commit/2aa8068c02156a356173429c3546f53a323cad98)（2026-12-19）
 
 ## 一、快速安装
 
@@ -17,7 +17,7 @@
 - 首次启用前，请在 Loon 中安装并信任 **MitM 证书**，开启 **HTTPS 解密**。
 - 首次启用腾讯视频 / 京东 / 拼多多等插件时，建议先卸载重装对应 App 以清除本地缓存广告。
 
-### 插件总览（共 12 个）
+### 插件总览（共 13 个）
 
 | 插件名称 | 文件名 | 平台 | 适配方式 | 订阅链接 |
 | --- | --- | --- | --- | --- |
@@ -32,6 +32,7 @@
 | Hey腾讯视频！ | `TencentVideoAdBlock.plugin` | iOS | 上游官方插件适配 | `https://raw.githubusercontent.com/reova/Surge-Modules/main/TencentVideoAdBlock.plugin` |
 | Hey腾讯视频HD！ | `TencentVideoHD-iPad.plugin` | iPadOS | 上游官方插件适配 | `https://raw.githubusercontent.com/reova/Surge-Modules/main/TencentVideoHD-iPad.plugin` |
 | Hey微博！ | `WeiboPure.plugin` | iOS,iPadOS | 上游官方插件适配 | `https://raw.githubusercontent.com/reova/Surge-Modules/main/WeiboPure.plugin` |
+| Hey闲鱼！ | `XianyuPure.plugin` | iOS,iPadOS | 上游官方插件适配 | `https://raw.githubusercontent.com/reova/Surge-Modules/main/XianyuPure.plugin` |
 | Hey小蚕霸王餐！ | `XiaocanPure.plugin` | iOS,iPadOS | 上游官方插件适配 | `https://raw.githubusercontent.com/reova/Surge-Modules/main/XiaocanPure.plugin` |
 
 ## 二、逐项订阅链接
@@ -155,6 +156,17 @@ https://raw.githubusercontent.com/reova/Surge-Modules/main/TencentVideoHD-iPad.p
 
 ```text
 https://raw.githubusercontent.com/reova/Surge-Modules/main/WeiboPure.plugin
+```
+
+### Hey闲鱼！
+
+- 文件：[`XianyuPure.plugin`](./XianyuPure.plugin)
+- 适用平台：iOS,iPadOS
+- 来源：上游官方 Loon 插件（已重定向脚本与图标链接至本仓库）
+- 订阅链接：
+
+```text
+https://raw.githubusercontent.com/reova/Surge-Modules/main/XianyuPure.plugin
 ```
 
 ### Hey小蚕霸王餐！

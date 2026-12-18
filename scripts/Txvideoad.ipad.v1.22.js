@@ -1,4 +1,5 @@
-/* Txvideoad.ipad.v1.21.js（v1.21：删除顶部频道栏里被强推的新剧 / 活动专题标签；原位兼容 Loon 插件对象参数与二进制 Uint8Array 响应，Surge 下行为完全不变） */
+/* Txvideoad.ipad.v1.22.js（v1.22：新增拦截 iacc.qq.com 内嵌 0x09 0x30 tRPC 新版实时开屏与预下载排期，彻底关闭 splashAdClose 并清零冷启动等待）
+ * 原 v1.21（v1.21：删除顶部频道栏里被强推的新剧 / 活动专题标签；原位兼容 Loon 插件对象参数与二进制 Uint8Array 响应，Surge 下行为完全不变） */
 (() => {
 const _normU8 = u => (u && u.byteOffset === 0 && u.byteLength === u.buffer.byteLength) ? u : new Uint8Array(u);
 let _done = o => $done((o && o.body instanceof Uint8Array) ? { body: _normU8(o.body) } : o);
@@ -54,7 +55,7 @@ const _host = (_url.split("/")[2] || "").split(":")[0];
 if (_host === "i.video.qq.com") {
 if (_b0[0] === 0x09 && _b0[1] === 0x30) {
 const _hsP = 16 + ((_b0[8] << 8) | _b0[9]);
-if (_b0.length > 300 && _hasAscii(_b0, _hsP, Math.min(_b0.length, _hsP + 6000), "ad_report_params") && _hasAscii(_b0, _hsP, _b0.length, "#aid:")) {
+if (_b0.length > 300 && _hasAscii(_b0, _hsP, Math.min(_b0.length, _hsP + 6000), "ad_report_params") && (_hasAscii(_b0, _hsP, _b0.length, "#aid:") || _hasAscii(_b0, _hsP, _b0.length, "0-1440"))) {
 let _rp = null;
 try { _rp = onSplashPreload(_b0); } catch (err) { _rp = null; }
 if (!_rp) { try { _rp = ownSplashEmpty(_b0, _hsP); } catch (err) { _rp = null; } ownSplashMark(false); }
@@ -95,10 +96,6 @@ _done({}); return;
 }
 } else if (_host === "iacc.qq.com") {
 if (_b0[0] !== 0x13 || _b0[_b0.length - 1] !== 0x03) { _done({}); return; }
-const _cmd = (_b0[8] << 16) | (_b0[9] << 8) | _b0[10];
-if (_cmd !== 129196 && _cmd !== 129513 && _cmd !== 129279) {
-_done({}); return;
-}
 } else if (_host === "bypass.video.qq.com") {
 if (_b0[0] !== 0x1f && _b0[0] !== 0x0a) { _done({}); return; }
 } else if (_host === "config.ab.qq.com") {
@@ -907,10 +904,15 @@ let o; try { o = JSON.parse(js); } catch (err) { return null; }
 if (!o || typeof o !== "object" || !o.splashConfig) return null;
 const sp = o.splashConfig;
 const _own = ownSplashReady();
-sp.splashAdClose = false;
-sp.coldLaunchAdTotalTimeoutIntervalMS = _own ? 1900 : 1000;
+sp.splashAdClose = !_own;
+sp.coldLaunchAdTotalTimeoutIntervalMS = _own ? 1900 : 0;
 sp.hotLaunchAdTotalTimeoutIntervalMS = 0;
 sp.splashRealtimePollTimeout = _own ? 300 : 0;
+sp.enableColdLaunchContinueSelectSpa = false;
+sp.enableHotLaunchContinueSelectSpa = false;
+sp.enableParallelSelectLocalCPM = false;
+sp.isRealTimeLocalOptimizing = false;
+sp.isRealtimeBestOrderEnable = false;
 sp.hotSplashRealtimePollTimeout = 0;
 sp.splashPreloadTimeout = 0;
 sp.splashCpmMaxRetrytimes = 0;
@@ -966,19 +968,47 @@ out = concat([u8, lenField(3, concat([lenField(1, kb), lenField(2, concat([lenFi
 if (!out) return null;
 return gz ? gzip(out) : out;
 }
+function cleanIaccSplashTrpc(u8) {
+if (!u8 || u8.length < 60 || u8[0] !== 0x09 || u8[1] !== 0x30) return null;
+const total = u32(u8, 4), he = 16 + ((u8[8] << 8) | u8[9]);
+if (total !== u8.length || he >= total) return null;
+if (_hasAscii(u8, 16, he, "GetSplashPreload") || (_hasAscii(u8, he, Math.min(total, he + 6000), "ad_report_params") && (_hasAscii(u8, he, total, "0-1440") || _hasAscii(u8, he, total, "#aid:")))) {
+  const r = onSplashPreload(u8);
+  return r || ownSplashEmpty(u8, he);
+}
+if (_hasAscii(u8, 16, he, "GetSplashRealtimePoll") || (_hasAscii(u8, he, Math.min(total, he + 1200), "lv_material_group=") && (_hasAscii(u8, he, total, "AdOpenAppAction") || _hasAscii(u8, he, total, "pgdt.gtimg.cn") || _hasAscii(u8, he, total, "adsmind.")))) {
+  const top = pbFields(u8, he, total);
+  if (!top || !top.length || top[0].f !== 2 || top[0].w !== 2) return ownSplashEmpty(u8, he);
+  const l2 = pbFields(u8, top[0].vs, top[0].ve);
+  if (!l2 || !l2.some(x => (x.f === 5 || x.f === 6 || x.f === 7) && x.ve > x.vs)) return null;
+  const nl2 = concat(l2.filter(x => x.f !== 5 && x.f !== 6 && x.f !== 7).map(x => u8.subarray(x.s, x.e)));
+  const out = concat([u8.subarray(0, he), pbLen(2, nl2)]);
+  put32(out, 4, out.length);
+  return out;
+}
+return null;
+}
 function onJce(b) {
 const n = b.length;
 if (n < 100 || b[0] !== 0x13 || u32(b, 1) !== n || b[n - 1] !== 0x03) return null;
+const gz = find(b, [0x1f, 0x8b, 0x08], 60, Math.min(n, 140));
+if (gz < 4) return null;
 const cmd = (b[8] << 16) | (b[9] << 8) | b[10];
 const fix =
 cmd === 129196 ? fixPauseAd :
 cmd === 129513 ? fixAdSdkConfig :
 cmd === 129279 ? fixSplash : null;
-if (!fix) return null;
-const gz = find(b, [0x1f, 0x8b, 0x08], 60, Math.min(n, 140));
-if (gz < 4) return null;
 const inner = gunzip(b.subarray(gz, n - 1)), m = inner.length;
-if (u32(b, gz - 4) !== m || m < 18 || inner[0] !== 0x26 || u32(inner, 1) !== m || inner[m - 1] !== 0x28) return null;
+if (u32(b, gz - 4) !== m || m < 18) return null;
+if (inner[0] === 0x09 && inner[1] === 0x30) {
+  const ni = cleanIaccSplashTrpc(inner);
+  if (!ni) return null;
+  const head = b.slice(0, gz); put32(head, gz - 4, ni.length);
+  const out = concat([head, gzip(ni), new Uint8Array([0x03])]);
+  put32(out, 1, out.length);
+  return out;
+}
+if (!fix || inner[0] !== 0x26 || u32(inner, 1) !== m || inner[m - 1] !== 0x28) return null;
 const top = jFields(inner, 16, m - 1), body = top.find(x => x.tag === 1 && x.t === 13);
 if (!body) return null;
 jHead(inner, body.vs); const bl = jInt(inner, VP), bs = VP;

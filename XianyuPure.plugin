@@ -1,0 +1,24 @@
+#!name = Hey闲鱼！
+#!desc = v5：支持闲鱼 7.29.60。主要功能：去除开屏、全局弹窗、首页金刚区、搜索/详情/消息页 AI 及信息流广告，并在「我的」页闲鱼小法庭旁内嵌可视化去广告设置（支持顶栏四栏目与 25 个额外首页标签自由点选、详情页同类推荐无报错彻底隐藏）。自定义：我的 → 去广告设置。
+#!author = Hey-sayiwanna
+#!homepage = https://github.com/reova/Surge-Modules
+#!tag = 去广告
+#!date = 2026-12-18
+
+[Rule]
+DOMAIN, adashx.m.taobao.com, REJECT
+DOMAIN, adashxgc.ut.taobao.com, REJECT
+DOMAIN, h-adashx.ut.taobao.com, REJECT
+DOMAIN, fourier.taobao.com, REJECT
+DOMAIN, s-gm.mmstat.com, REJECT
+DOMAIN, gm.mmstat.com, REJECT
+
+[Rewrite]
+^https?:\/\/(?:g-)?acs\.m\.goofish\.com\/gw\/mtop\.(?:idle\.idleadv\.scene\.restore|idle\.mini\.game\.recommend\.user\.profile)\/ mock-response-body data-type=text data="{\"api\":\"\",\"data\":{},\"ret\":[\"SUCCESS::调用成功\"],\"v\":\"1.0\"}" status-code=200
+
+[Script]
+http-request ^https?:\/\/h5\.m\.goofish\.com\/hey-xianyu-settings script-path = https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/XianyuPure.v5.js, requires-body = true, timeout = 10, tag = Hey闲鱼设置页
+http-response ^https?:\/\/(?:g-)?acs\.m\.goofish\.com\/gw\/mtop\.(?:taobao\.idlecommerce\.splash\.(?:async\.)?ads|taobao\.idlehome\.home\.(?:nextfresh|circle\.list)|taobao\.idle\.local\.home|taobao\.idle\.user\.strategy\.(?:list|get)|idle\.user\.page\.my\.adapter|taobao\.idle\.item\.buy\.feeds|taobao\.idle\.awesome\.detail\.unit|taobao\.idlemtopsearch\.(?:search|search\.shade|item\.search\.activate|search\.activate\.(?:tablist|trendlist)|search\.discover)|taobao\.idle\.ai\.apps\.(?:buyer\.agent\.gray|abtest\.buyer\.assistant\.hit\.check)|taobao\.idlemessage\.(?:super\.top\.session\.query|session\.sync|profile\.notice\.list)|taobao\.idle\.publish\.button\.list)\/ script-path = https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/XianyuPure.v5.js, requires-body = true, timeout = 10, tag = Hey闲鱼！
+
+[MitM]
+hostname = acs.m.goofish.com, g-acs.m.goofish.com, h5.m.goofish.com
