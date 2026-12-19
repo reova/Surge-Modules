@@ -30,7 +30,7 @@
   <main>
     <h1>Loon 插件合集（自动同步编译）</h1>
     <p>本仓库 fork 自 <a href="https://github.com/Hey-sayiwanna/Surge-Modules">Hey-sayiwanna/Surge-Modules</a>，通过 GitHub Actions 自动拉取上游更新并全量适配为 Loon 插件。启用前请在 Loon 中开启 MitM（HTTPS 解密）并信任证书。</p>
-    <p class="repo">当前仓库：<a href="https://github.com/reova/Surge-Modules">reova/Surge-Modules</a> · 已同步上游提交：<code>1f06854</code></p>
+    <p class="repo">当前仓库：<a href="https://github.com/reova/Surge-Modules">reova/Surge-Modules</a> · 已同步上游提交：<code>df93821</code></p>
 
     <h2>全部 Loon 插件（共 13 个）</h2>
     <section class="module">
@@ -130,7 +130,7 @@
         <span class="badge official">上游官方插件适配</span>
       </div>
       <p class="meta">文件：<code>TaobaoGlobal.plugin</code> · 平台：iOS,iPadOS · 分类：去广告</p>
-      <p>v12：只拦淘宝海外接口网关两段地址上的私有协议，范围更小、不误伤别的 App；v11：修复淘宝直连阿里海外服务器、绕开脚本导致去广告全部失效；支持淘宝 10.69.16，使用前必须在淘宝「我的淘宝 → 设置 → 国家与地区/语言/货币」把地区改成「全球」。主要功能：集成淘宝闪购（首页顶栏加「闪购」频道）；去掉首页活动横幅、秒杀直播新品栏，我的淘宝「双旦礼遇季」促销卡，购物车底部降价条，购物车、订单列表、我的淘宝底部商品推荐，闪购频道的红包条和悬浮红包。自定义：「我的淘宝」订单下面那排图标的第一个「去广告设置」，或「设置」最上面；首页顶栏、首页图标栏、我的淘宝图标都能自选，搜索页「猜你想搜」可关，还能一键跳到淘宝闪购的设置，淘宝和淘宝闪购一起管。</p>
+      <p>v14：支持淘宝 10.69.16，使用前必须在淘宝「我的淘宝 → 设置 → 国家与地区/语言/货币」把地区改成「全球」。优化：撤除国内大网段拦截，并将全球版图片裸 IP CDN（155.102/163.181）与 tao.co 直连防绕行代理慢节点，仅保留关键单点裸 IP 与 AMDC 调度拦截。自定义：「我的淘宝」订单下方「去广告设置」或「设置」最上方。</p>
       <div class="actions">
         <a class="button" href="loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Freova%2FSurge-Modules%2Fmain%2FTaobaoGlobal.plugin">一键导入 Loon</a>
         <a class="button secondary" href="https://raw.githubusercontent.com/reova/Surge-Modules/main/TaobaoGlobal.plugin" target="_blank" rel="noopener">查看原始插件</a>
@@ -143,7 +143,7 @@
         <span class="badge official">上游官方插件适配</span>
       </div>
       <p class="meta">文件：<code>TencentVideoAdBlock.plugin</code> · 平台：iOS · 分类：去广告</p>
-      <p>v1.32：支持腾讯视频 9.04.90，基于 TG@ZenMoFiShi 的腾讯视频去广告修改。主要功能：去除开屏、片头和暂停广告及首页信息流广告，精简详情页和个人中心（去掉「更多功能」），按版本自动改底栏。自定义：插件参数。</p>
+      <p>v1.33：支持腾讯视频 9.05.06，基于 TG@ZenMoFiShi 的腾讯视频去广告修改。修复：开屏预下载超时为 0 导致本地旧开屏缓存未自动覆盖清空、新版随心看激励广告挂件漏拦及 Loon 底栏参数漏传。自定义：插件参数。</p>
       <div class="actions">
         <a class="button" href="loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Freova%2FSurge-Modules%2Fmain%2FTencentVideoAdBlock.plugin">一键导入 Loon</a>
         <a class="button secondary" href="https://raw.githubusercontent.com/reova/Surge-Modules/main/TencentVideoAdBlock.plugin" target="_blank" rel="noopener">查看原始插件</a>
@@ -156,7 +156,7 @@
         <span class="badge official">上游官方插件适配</span>
       </div>
       <p class="meta">文件：<code>TencentVideoHD-iPad.plugin</code> · 平台：iPadOS · 分类：去广告</p>
-      <p>v1.22：支持腾讯视频 HD（iPad）9.04.90，基于 TG@ZenMoFiShi 的腾讯视频去广告修改。主要功能：去除开屏、暂停和页面广告，加快冷启动。自定义：插件参数里可隐藏个人中心「更多功能」。</p>
+      <p>v1.23：支持腾讯视频 HD（iPad）9.04.90，基于 TG@ZenMoFiShi 的腾讯视频去广告修改。修复：开屏预下载超时为 0 导致本地旧开屏缓存未自动覆盖清空、随心看激励广告挂件漏拦。自定义：插件参数里可隐藏个人中心「更多功能」。</p>
       <div class="actions">
         <a class="button" href="loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Freova%2FSurge-Modules%2Fmain%2FTencentVideoHD-iPad.plugin">一键导入 Loon</a>
         <a class="button secondary" href="https://raw.githubusercontent.com/reova/Surge-Modules/main/TencentVideoHD-iPad.plugin" target="_blank" rel="noopener">查看原始插件</a>
@@ -182,7 +182,7 @@
         <span class="badge official">上游官方插件适配</span>
       </div>
       <p class="meta">文件：<code>XianyuPure.plugin</code> · 平台：iOS,iPadOS · 分类：去广告</p>
-      <p>v5：支持闲鱼 7.29.60。主要功能：去除开屏、全局弹窗、首页金刚区、搜索/详情/消息页 AI 及信息流广告，并在「我的」页闲鱼小法庭旁内嵌可视化去广告设置（支持顶栏四栏目与 25 个额外首页标签自由点选、详情页同类推荐无报错彻底隐藏）。自定义：我的 → 去广告设置。</p>
+      <p>v7：支持闲鱼 7.29.60。优化：撤除全部大网段拦截以恢复图片刷新与启动速度，仅保留关键单点裸 IP 与 AMDC 调度拦截。自定义：我的 → 去广告设置。</p>
       <div class="actions">
         <a class="button" href="loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Freova%2FSurge-Modules%2Fmain%2FXianyuPure.plugin">一键导入 Loon</a>
         <a class="button secondary" href="https://raw.githubusercontent.com/reova/Surge-Modules/main/XianyuPure.plugin" target="_blank" rel="noopener">查看原始插件</a>
@@ -195,7 +195,7 @@
         <span class="badge official">上游官方插件适配</span>
       </div>
       <p class="meta">文件：<code>XiaocanPure.plugin</code> · 平台：iOS,iPadOS · 分类：去广告</p>
-      <p>v4：支持小蚕霸王餐 3.23.8。主要功能：去除开屏广告（含跳转支付宝）及各类弹窗广告，修好每次打开都要重新登录，精简首页、会员页和我的页面。自定义：插件参数「去掉首页金刚区」。</p>
+      <p>v7：支持小蚕霸王餐 3.23.8。修复：开屏SDK被拒后自动重试3秒并回退展示本地缓存广告。优化：核心开屏竞价接口改为本地空响应，加快开屏进入。自定义：插件参数「去掉首页金刚区」「金刚区保留」。</p>
       <div class="actions">
         <a class="button" href="loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Freova%2FSurge-Modules%2Fmain%2FXiaocanPure.plugin">一键导入 Loon</a>
         <a class="button secondary" href="https://raw.githubusercontent.com/reova/Surge-Modules/main/XiaocanPure.plugin" target="_blank" rel="noopener">查看原始插件</a>

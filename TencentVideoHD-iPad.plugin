@@ -1,10 +1,10 @@
 #!name = Hey腾讯视频HD！
-#!desc = v1.22：支持腾讯视频 HD（iPad）9.04.90，基于 TG@ZenMoFiShi 的腾讯视频去广告修改。主要功能：去除开屏、暂停和页面广告，加快冷启动。自定义：插件参数里可隐藏个人中心「更多功能」。
+#!desc = v1.23：支持腾讯视频 HD（iPad）9.04.90，基于 TG@ZenMoFiShi 的腾讯视频去广告修改。修复：开屏预下载超时为 0 导致本地旧开屏缓存未自动覆盖清空、随心看激励广告挂件漏拦。自定义：插件参数里可隐藏个人中心「更多功能」。
 #!author = Hey-sayiwanna
 #!homepage = https://github.com/reova/Surge-Modules
 #!system = iPadOS
 #!loon_version = 3.2.1(734)
-#!date = 2026-12-18
+#!date = 2026-12-19
 #!tag = 去广告
 
 [Argument]
@@ -33,6 +33,8 @@ DOMAIN,pgdt.ugdtimg.com,REJECT-NO-DROP
 DOMAIN,adsmind.gdtimg.com,REJECT-NO-DROP
 DOMAIN,adsmind.ugdtimg.com,REJECT-NO-DROP
 DOMAIN,qzs.gdtimg.com,REJECT-NO-DROP
+DOMAIN-SUFFIX,reachmax.cn,REJECT-NO-DROP
+DOMAIN-SUFFIX,miaozhen.com,REJECT-NO-DROP
 
 # 腾讯视频核心接口、鉴权起播与流媒体 CDN 直连快速通道
 DOMAIN,i.video.qq.com,DIRECT
@@ -69,7 +71,7 @@ DOMAIN,galileotelemetry.tencent.com,DIRECT
 ^https?:\/\/(?!fairplay\.)[^\/]+\.l\.qq\.com\/ reject-dict
 
 [Script]
-http-response ^https?:\/\/(?:i\.video\.qq\.com\/|iacc\.qq\.com\/|bypass\.video\.qq\.com\/[^?]*)(?:\?.*)?$ script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/Txvideoad.ipad.v1.22.js, requires-body=true, binary-body-mode=true, timeout=10, argument=[{drop_more}], tag=腾讯视频HD二进制去广告
+http-response ^https?:\/\/(?:i\.video\.qq\.com\/|iacc\.qq\.com\/|bypass\.video\.qq\.com\/[^?]*)(?:\?.*)?$ script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/Txvideoad.ipad.v1.23.js, requires-body=true, binary-body-mode=true, timeout=10, argument=[{drop_more}], tag=腾讯视频HD二进制去广告
 
 [Mitm]
 hostname = i.video.qq.com, iacc.qq.com, bypass.video.qq.com, *.l.qq.com, -fairplay.l.qq.com

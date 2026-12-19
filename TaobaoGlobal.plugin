@@ -1,38 +1,47 @@
 #!name = Hey淘宝Global！
-#!desc = v12：只拦淘宝海外接口网关两段地址上的私有协议，范围更小、不误伤别的 App；v11：修复淘宝直连阿里海外服务器、绕开脚本导致去广告全部失效；支持淘宝 10.69.16，使用前必须在淘宝「我的淘宝 → 设置 → 国家与地区/语言/货币」把地区改成「全球」。主要功能：集成淘宝闪购（首页顶栏加「闪购」频道）；去掉首页活动横幅、秒杀直播新品栏，我的淘宝「双旦礼遇季」促销卡，购物车底部降价条，购物车、订单列表、我的淘宝底部商品推荐，闪购频道的红包条和悬浮红包。自定义：「我的淘宝」订单下面那排图标的第一个「去广告设置」，或「设置」最上面；首页顶栏、首页图标栏、我的淘宝图标都能自选，搜索页「猜你想搜」可关，还能一键跳到淘宝闪购的设置，淘宝和淘宝闪购一起管。
+#!desc = v14：支持淘宝 10.69.16，使用前必须在淘宝「我的淘宝 → 设置 → 国家与地区/语言/货币」把地区改成「全球」。优化：撤除国内大网段拦截，并将全球版图片裸 IP CDN（155.102/163.181）与 tao.co 直连防绕行代理慢节点，仅保留关键单点裸 IP 与 AMDC 调度拦截。自定义：「我的淘宝」订单下方「去广告设置」或「设置」最上方。
 #!author = Hey-sayiwanna
 #!homepage = https://github.com/reova/Surge-Modules
 #!system = iOS,iPadOS
 #!loon_version = 3.2.1(734)
-#!date = 2026-12-17
+#!date = 2026-12-19
 #!tag = 去广告
 
 [Rule]
-# 拒绝一律用 REJECT-NO-DROP：普通 REJECT 被频繁命中会被 Loon 自动升级成静默丢弃，App 只能干等超时
-# Loon 的本地规则比插件规则先匹配：配置里别有更早命中 taobao.com 的规则，否则下面逼 HTTPS 的几条轮不到，脚本看不到数据
-# Loon 没有 Surge 的 extended-matching，只按 SNI 匹配：App 直连写死 IP 拿调度表时 DOMAIN 规则对不上，所以 AMDC 另外按地址写 URL-REGEX
+# 1. 核心 MTOP 域名置顶阻断 QUIC 与 443 非 HTTPS 私有协议（不碰图片 CDN）
 AND,((DOMAIN-SUFFIX,taobao.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
 AND,((DOMAIN,guide-acs.m.taobao.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
 AND,((DOMAIN,acs.m.taobao.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
 AND,((DOMAIN,trade-acs.m.taobao.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
-# 有的用户淘宝直连写死的阿里服务器 IP 走私有协议，域名规则对不上（用户实测：106.11.232.233 是首页、59.82.9.210 是我的淘宝，拦后脚本恢复）；只拦这两个 IP 443 端口上非 HTTP / HTTPS 的连接，正常 HTTPS 不受影响
-AND,((IP-CIDR,106.11.232.233/32,no-resolve),(DEST-PORT,443),(PROTOCOL,TCP),(NOT,((PROTOCOL,HTTPS))),(NOT,((PROTOCOL,HTTP)))),REJECT-NO-DROP
-AND,((IP-CIDR,59.82.9.210/32,no-resolve),(DEST-PORT,443),(PROTOCOL,TCP),(NOT,((PROTOCOL,HTTPS))),(NOT,((PROTOCOL,HTTP)))),REJECT-NO-DROP
-# v12：淘宝（全球地区）会直连阿里海外接口网关的 IP（47.246.x、47.251.x，用户 12-17 抓包实测），
-# 用阿里私有协议（TCP 443，首字节 d5/d1，没有 SNI）和 XQUIC（UDP 443）传首页、我的淘宝等数据，脚本碰不到。
-# 只拦这两段网关地址上「不是 HTTP / HTTPS、也不带 .com/.net/.cn/.co 域名」的 TCP 443，和 UDP 443，App 会退回 HTTPS；
-# 正常 HTTPS 不受影响。v11 还拦了 155.102.x、163.181.x 两段 CDN（只下图片视频、还托管别人的网站），v12 去掉，范围更小。
-AND,((IP-CIDR,47.246.0.0/16,no-resolve),(DEST-PORT,443),(PROTOCOL,TCP),(NOT,((PROTOCOL,HTTPS))),(NOT,((PROTOCOL,HTTP))),(NOT,((DOMAIN-SUFFIX,com))),(NOT,((DOMAIN-SUFFIX,net))),(NOT,((DOMAIN-SUFFIX,cn))),(NOT,((DOMAIN-SUFFIX,co)))),REJECT-NO-DROP
-AND,((IP-CIDR,47.251.0.0/16,no-resolve),(DEST-PORT,443),(PROTOCOL,TCP),(NOT,((PROTOCOL,HTTPS))),(NOT,((PROTOCOL,HTTP))),(NOT,((DOMAIN-SUFFIX,com))),(NOT,((DOMAIN-SUFFIX,net))),(NOT,((DOMAIN-SUFFIX,cn))),(NOT,((DOMAIN-SUFFIX,co)))),REJECT-NO-DROP
-AND,((IP-CIDR,47.246.0.0/16,no-resolve),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT-NO-DROP
-AND,((IP-CIDR,47.251.0.0/16,no-resolve),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT-NO-DROP
-# 阿里调度表（AMDC）：淘宝国际版直接连写死的 IP（59.82.113.x、47.246.103.x）
+
+# 2. 阿里调度中心（AMDC）、HTTPDNS 与广告打点拦截
 DOMAIN,amdc.m.taobao.com,REJECT-NO-DROP
-URL-REGEX,^http:\/\/\d+\.\d+\.\d+\.\d+(?::\d+)?\/amdc\/mobileDispatch,REJECT-NO-DROP
-URL-REGEX,^http:\/\/amdc\.m\.taobao\.com(?::\d+)?\/amdc\/mobileDispatch,REJECT-NO-DROP
-# 阿里另外两个调度 / HTTPDNS 入口
 DOMAIN,amdc.alibabachengdun.com,REJECT-NO-DROP
 DOMAIN,httpdns.alicdn.com,REJECT-NO-DROP
+DOMAIN,ifs.tanx.com,REJECT-NO-DROP
+IP-CIDR,47.246.103.9/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,47.246.103.10/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,59.82.113.10/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,59.82.113.219/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,59.82.14.161/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,59.82.34.147/32,REJECT-NO-DROP,no-resolve
+URL-REGEX,"^https?:\/\/(?:[0-9]+\.){3}[0-9]+(?::[0-9]+)?\/amdc\/mobileDispatch",REJECT-NO-DROP
+URL-REGEX,"^https?:\/\/\[[0-9a-fA-F:]+\](?::[0-9]+)?\/amdc\/mobileDispatch",REJECT-NO-DROP
+URL-REGEX,"^https?:\/\/amdc\.m\.taobao\.com(?::[0-9]+)?\/amdc\/mobileDispatch",REJECT-NO-DROP
+
+# 3. 仅拦实测通用网关 4 个单点 /32 裸 IP 与海外网关段（不碰国内大网段，不加个人省网 IP）
+IP-CIDR,106.11.232.233/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,59.82.9.210/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,203.119.204.182/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,59.82.121.181/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,47.246.0.0/16,REJECT-NO-DROP,no-resolve
+IP-CIDR,47.251.0.0/16,REJECT-NO-DROP,no-resolve
+
+# 4. 淘宝全球版商品图裸 IP CDN（Loon no-resolve 仅匹配无域名的纯裸 IP 图片连接）与 tao.co 直连加速
+DOMAIN-SUFFIX,tao.co,DIRECT
+DOMAIN-SUFFIX,unifycarbon.com,DIRECT
+IP-CIDR,155.102.0.0/16,DIRECT,no-resolve
+IP-CIDR,163.181.0.0/16,DIRECT,no-resolve
 
 [Script]
 http-request ^https?:\/\/guide-acs\.m\.taobao\.com\/heyglobal\/ script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/TaobaoGlobal.v9.js, requires-body=false, timeout=10, tag=淘宝Global去广告设置

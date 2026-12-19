@@ -1,3 +1,4 @@
+/* Txvideoad.ipad.v1.23.js（v1.23：修复 splashPreloadTimeout=0 阻断本地旧开屏缓存自动清空的问题，并新增拦截随心看激励广告挂件） */
 /* Txvideoad.ipad.v1.22.js（v1.22：新增拦截 iacc.qq.com 内嵌 0x09 0x30 tRPC 新版实时开屏与预下载排期，彻底关闭 splashAdClose 并清零冷启动等待）
  * 原 v1.21（v1.21：删除顶部频道栏里被强推的新剧 / 活动专题标签；原位兼容 Loon 插件对象参数与二进制 Uint8Array 响应，Surge 下行为完全不变） */
 (() => {
@@ -55,6 +56,12 @@ const _host = (_url.split("/")[2] || "").split(":")[0];
 if (_host === "i.video.qq.com") {
 if (_b0[0] === 0x09 && _b0[1] === 0x30) {
 const _hsP = 16 + ((_b0[8] << 8) | _b0[9]);
+if (_b0.length > 200 && (_hasAscii(_b0, _hsP, _b0.length, "follow-heart/center.html") || _hasAscii(_b0, _hsP, _b0.length, "pendant_animation_frequency_exposure"))) {
+let _rfh = null;
+try { _rfh = ownSplashEmpty(_b0, _hsP); } catch (err) { _rfh = null; }
+if (!_rfh) { _done({}); return; }
+_done(typeof $task !== "undefined" ? { bodyBytes: toBuf(_rfh) } : { body: _rfh }); return;
+}
 if (_b0.length > 300 && _hasAscii(_b0, _hsP, Math.min(_b0.length, _hsP + 6000), "ad_report_params") && (_hasAscii(_b0, _hsP, _b0.length, "#aid:") || _hasAscii(_b0, _hsP, _b0.length, "0-1440"))) {
 let _rp = null;
 try { _rp = onSplashPreload(_b0); } catch (err) { _rp = null; }
@@ -914,10 +921,13 @@ sp.enableParallelSelectLocalCPM = false;
 sp.isRealTimeLocalOptimizing = false;
 sp.isRealtimeBestOrderEnable = false;
 sp.hotSplashRealtimePollTimeout = 0;
-sp.splashPreloadTimeout = 0;
+sp.splashPreloadTimeout = 15;
+sp.splashPreloadDelay = 0;
+sp.splashPreloadInterval = 0;
 sp.splashCpmMaxRetrytimes = 0;
 sp.splashRealtimePollMaxRetryTimes = 0;
 sp.splashPreloadRetryTimes = 0;
+if (!_own) { sp.enableLocalSelectionOptimize = false; sp.isLocalOptimizing = false; sp.videoDownloadStrategy = 0; }
 sp.enableHotLaunchSplashAd = false;
 sp.isLandscapeHotStartSplashOpen = false;
 sp.enableNoCacheOnlineSelect = false;

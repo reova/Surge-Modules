@@ -1,3 +1,4 @@
+/* Txvideoad.surge.v1.33.js — 修复 splashPreloadTimeout=0 阻断本地旧开屏缓存自动清空的问题，并新增拦截 9.05.06 随心看激励广告挂件 */
 /* Txvideoad.surge.v1.32.js — 修复新版 iacc.qq.com 嵌套 tRPC 开屏广告与预下载排期 (0x01626c) 及 0x01f9e9 开屏总控关闭，Loon 与 Surge 同脚本 */
 /*
  * Txvideoad.surge.v1.31.js（Hey腾讯视频！v1.30 的第二版脚本：设置入口只叫「界面功能设置」；模块里响应脚本改用 jsc 引擎、拦截规则改 REJECT-NO-DROP 提速，脚本逻辑不变）
@@ -110,6 +111,8 @@
     "/trpc.video_pay_ffgn.vipcenter.VCUpgradeDialogService/getUpgradeDialogData",
     "/trpc.activity.memberExperience.ActivityTcp/getHomeGrowPopupUrl",
     "/trpc.reward_ad_ssp.reward_judgment.pendant/GetRewardPendant",
+    "/trpc.reward_ad_ssp.reward_ad_ssp_service.adService/GetFollowHeartRewardAdInfo",
+    "/trpc.reward_ad_ssp.reward_judgment.reward_free_mode/GetRewardEntranceInfo",
     "/trpc.business_feeds.video_ad_ssp_feeds.ServerAdFeedsVideo/GetPersonalCenterAdData"
   ];
   const JCE_TEEN_CONFIG = 89738;
@@ -996,10 +999,15 @@
     sp.hotLaunchAdTotalTimeoutIntervalMS = 0;
     sp.splashRealtimePollTimeout = 0;
     sp.hotSplashRealtimePollTimeout = 0;
-    sp.splashPreloadTimeout = 0;
+    sp.splashPreloadTimeout = 15;
+    sp.splashPreloadDelay = 0;
+    sp.splashPreloadInterval = 0;
     sp.splashCpmMaxRetrytimes = 0;
     sp.splashRealtimePollMaxRetryTimes = 0;
     sp.splashPreloadRetryTimes = 0;
+    sp.enableLocalSelectionOptimize = false;
+    sp.isLocalOptimizing = false;
+    sp.videoDownloadStrategy = 0;
     sp.enableColdLaunchContinueSelectSpa = false;
     sp.enableHotLaunchContinueSelectSpa = false;
     sp.enableHotLaunchSplashAd = false;
@@ -1048,14 +1056,19 @@
       (hasAscii(u8, he, Math.min(total, he + 1200), "lv_material_group=") && (hasAscii(u8, he, total, "AdOpenAppAction") || hasAscii(u8, he, total, "pgdt.gtimg.cn") || hasAscii(u8, he, total, "adsmind.")))
     );
 
-    if (!isPreload && !isRealtime) return null;
+    const isFollowHeart = !isPreload && !isRealtime && (
+      hasAscii(u8, he, total, "follow-heart/center.html") ||
+      hasAscii(u8, he, total, "pendant_animation_frequency_exposure")
+    );
+
+    if (!isPreload && !isRealtime && !isFollowHeart) return null;
 
     const top = parse(u8, he, total);
     if (!top) return null;
     const f2 = top.find(x => x.f === 2 && x.w === 2);
     if (!f2) return null;
     const l2 = parse(u8, f2.vs, f2.e);
-    if (!l2) {
+    if (!l2 || isFollowHeart) {
       const edits = new Map();
       edits.set(f2, lenField(2, new Uint8Array(0)));
       const body = rebuild(u8, he, total, top, edits);
