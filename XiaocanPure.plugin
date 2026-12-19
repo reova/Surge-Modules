@@ -1,5 +1,5 @@
 #!name = Hey小蚕霸王餐！
-#!desc = v7：支持小蚕霸王餐 3.23.8。修复：开屏SDK被拒后自动重试3秒并回退展示本地缓存广告。优化：核心开屏竞价接口改为本地空响应，加快开屏进入。自定义：插件参数「去掉首页金刚区」「金刚区保留」。
+#!desc = v10：支持小蚕霸王餐 3.23.8。修复：Lynx 首页二次登录态查询与首屏骨架未落盘导致仍闪游客「登录领取」横幅。优化：补齐 Lynx 前置配置缓存并本地秒回纯弹窗接口。自定义：插件参数「去掉首页金刚区」「金刚区保留」。
 #!author = Hey-sayiwanna
 #!homepage = https://github.com/reova/Surge-Modules
 #!system = iOS,iPadOS
@@ -12,7 +12,7 @@ kk = switch,true,tag=去掉首页金刚区,desc=开启时整块隐藏首页顶�
 jg = input,"美团红包/淘宝红包/京东红包",tag=金刚区保留,desc=关闭「去掉首页金刚区」时生效：用 / 或 、 分隔想留下的顶部图标（按填写顺序排），可填美团红包/淘宝红包/京东红包/抖音隐藏券/蚕豆挑战赛/天天红包雨/免费开红包/购物返现/大牌补贴/自家/全部
 
 [Rule]
-# 拒绝一律用 REJECT-NO-DROP；核心开屏竞价域名先走 DIRECT 进下方 Rewrite mock-response-body 回 HTTP 200 空填充，消除 1s+2s 重试等待
+# 拒绝一律用 REJECT-NO-DROP；核心开屏竞价、广告 SDK 日志与埋点域名先走 DIRECT 进下方 Rewrite 本地回 HTTP 200 空填充
 AND,((DOMAIN,gw.xiaocantech.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
 DOMAIN,c.tobidad.cn,DIRECT
 DOMAIN,c.etoolads.cn,DIRECT
@@ -20,14 +20,22 @@ DOMAIN,gromore.pangolin-sdk-toutiao.com,DIRECT
 DOMAIN,api-access.pangolin-sdk-toutiao.com,DIRECT
 DOMAIN,api-access.pangolin-sdk-toutiao1.com,DIRECT
 DOMAIN,api-access.pangolin-sdk-toutiao-b.com,DIRECT
+DOMAIN,log-api.pangolin-sdk-toutiao.com,DIRECT
 DOMAIN,mi.gdt.qq.com,DIRECT
+DOMAIN,v2.gdt.qq.com,DIRECT
 DOMAIN,tm.sigmob.cn,DIRECT
 DOMAIN,adservice.sigmob.cn,DIRECT
+DOMAIN,dc.sigmob.cn,DIRECT
 DOMAIN,sdk-api.beizi.biz,DIRECT
+DOMAIN,sdk-report.beizi.biz,DIRECT
 DOMAIN,sdkconf.adbiding.com,DIRECT
 DOMAIN,bid.adbiding.com,DIRECT
 DOMAIN,sdkconf.buluken.com,DIRECT
 DOMAIN,bid.buluken.com,DIRECT
+DOMAIN,mssdk.volces.com,DIRECT
+DOMAIN,tnc3-alisc1.zijieapi.com,DIRECT
+DOMAIN,buryingapi.xiaocantech.com,DIRECT
+DOMAIN,sensorsdata.xiaocanapp.com,DIRECT
 # 首页 / 搜索框右侧 / 免费开红包悬浮 / 我的页中部非标广告位
 DOMAIN-SUFFIX,baihemob.com,REJECT-NO-DROP
 DOMAIN-SUFFIX,shunchangzhixing.com,REJECT-NO-DROP
@@ -80,8 +88,6 @@ DOMAIN,webcast-open.douyin.com,REJECT-NO-DROP
 DOMAIN,lf-cdn-tos.bytescm.com,REJECT-NO-DROP
 DOMAIN-SUFFIX,volccdn.com,REJECT-NO-DROP
 DOMAIN,apmplus.volces.com,REJECT-NO-DROP
-DOMAIN,mssdk.volces.com,REJECT-NO-DROP
-DOMAIN,tnc3-alisc1.zijieapi.com,REJECT-NO-DROP
 DOMAIN,dig.bdurl.net,REJECT-NO-DROP
 DOMAIN,zxid-m.mobileservice.cn,REJECT-NO-DROP
 DOMAIN,tdid.m.qq.com,REJECT-NO-DROP
@@ -90,10 +96,8 @@ DOMAIN,ca.iadsdk.apple.com,REJECT-NO-DROP
 DOMAIN,adashxgc.ut.taobao.com,REJECT-NO-DROP
 DOMAIN,adashbc.ut.taobao.com,REJECT-NO-DROP
 DOMAIN,ios.bugly.qq.com,REJECT-NO-DROP
-DOMAIN,buryingapi.xiaocantech.com,REJECT-NO-DROP
-DOMAIN,sensorsdata.xiaocanapp.com,REJECT-NO-DROP
 DOMAIN,analytics.oceanengine.com,REJECT-NO-DROP
-# 小蚕自家接口、美团/饿了么商家图、风控与定位直连
+# 小蚕自家接口、美团/饿了么商家图、阿里百川返利授权、互联SDK、风控与定位直连
 DOMAIN-SUFFIX,xiaocantech.com,DIRECT
 DOMAIN-SUFFIX,xinyifm.cn,DIRECT
 DOMAIN-SUFFIX,realtech-inc.com,DIRECT
@@ -101,15 +105,20 @@ DOMAIN-SUFFIX,meituan.net,DIRECT
 DOMAIN-SUFFIX,elemecdn.com,DIRECT
 DOMAIN,fp-it.fengkongcloud.com,DIRECT
 DOMAIN,lbs.map.qq.com,DIRECT
+DOMAIN,cgi.connect.qq.com,DIRECT
+DOMAIN,ido.gepush.com,DIRECT
+DOMAIN,baichuan-sdk.alicdn.com,DIRECT
+DOMAIN,acs4baichuan.m.taobao.com,DIRECT
 
 [Rewrite]
-# 核心开屏聚合与竞价接口本地返回 HTTP 200 空 JSON，消除 TCP RST 引发的 1s+2s 重试等待
-^https?:\/\/(?:c\.tobidad\.cn|c\.etoolads\.cn|gromore\.pangolin-sdk-toutiao\.com|api-access\.pangolin-sdk-toutiao(?:-b|1)?\.com|mi\.gdt\.qq\.com|tm\.sigmob\.cn|adservice\.sigmob\.cn|sdk-api\.beizi\.biz|(?:sdkconf|bid)\.adbiding\.com|(?:sdkconf|bid)\.buluken\.com)\/ reject-dict
+# 核心开屏聚合竞价、广告 SDK 日志、字节 SDK 初始化与神策埋点本地返回 HTTP 200 空 JSON
+^https?:\/\/(?:c\.tobidad\.cn|c\.etoolads\.cn|gromore\.pangolin-sdk-toutiao\.com|api-access\.pangolin-sdk-toutiao(?:-b|1)?\.com|log-api\.pangolin-sdk-toutiao\.com|(?:mi|v2)\.gdt\.qq\.com|tm\.sigmob\.cn|adservice\.sigmob\.cn|dc\.sigmob\.cn|sdk-api\.beizi\.biz|sdk-report\.beizi\.biz|(?:sdkconf|bid)\.adbiding\.com|(?:sdkconf|bid)\.buluken\.com|mssdk\.volces\.com|tnc3-alisc1\.zijieapi\.com|buryingapi\.xiaocantech\.com|sensorsdata\.xiaocanapp\.com)\/ reject-dict
 # 底栏「大额补贴」大动画图标（580 KB，每次打开都重下好几遍）
 ^https?:\/\/web\.xinyifm\.cn\/oss\/xc-app-assets\/images\/lynx\/shopping-rebate\/tab_shopping_rebate_guide\.svga reject
 
 [Script]
-http-response ^https?:\/\/gw\.xiaocantech\.com\/rpc(?:\?|$) script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/XiaocanPure.v7.js, requires-body=true, timeout=10, argument=[{kk},{jg}], tag=小蚕霸王餐净化
+http-request ^https?:\/\/(?:gw\.xiaocantech\.com\/(?:g\/pa|rpc)|web2\.realtech-inc\.com\/oss\/xc-app-assets\/configs\/(?:mt_vip\/mt_vip_config|kmp\/native_order_config|vip\/vip_configs|version|app_config)\.json|web\.xinyifm\.cn\/oss\/xc-app-assets\/(?:note\/configs\/config_release|configs\/(?:common\/links|server_downtime))\.json)(?:\?|$) script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/XiaocanPure.v10.js, requires-body=true, timeout=5, argument=[{kk},{jg}], tag=小蚕冷启动预热
+http-response ^https?:\/\/(?:gw\.xiaocantech\.com\/(?:g\/pa|rpc)|web2\.realtech-inc\.com\/oss\/xc-app-assets\/configs\/(?:mt_vip\/mt_vip_config|kmp\/native_order_config|vip\/vip_configs|version|app_config)\.json|web\.xinyifm\.cn\/oss\/xc-app-assets\/(?:note\/configs\/config_release|configs\/(?:common\/links|server_downtime))\.json)(?:\?|$) script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/XiaocanPure.v10.js, requires-body=true, timeout=10, argument=[{kk},{jg}], tag=小蚕霸王餐净化
 
 [Mitm]
-hostname = gw.xiaocantech.com, web.xinyifm.cn, c.tobidad.cn, c.etoolads.cn, gromore.pangolin-sdk-toutiao.com, api-access.pangolin-sdk-toutiao.com, api-access.pangolin-sdk-toutiao1.com, api-access.pangolin-sdk-toutiao-b.com, mi.gdt.qq.com, tm.sigmob.cn, adservice.sigmob.cn, sdk-api.beizi.biz, sdkconf.adbiding.com, bid.adbiding.com, sdkconf.buluken.com, bid.buluken.com
+hostname = gw.xiaocantech.com, web.xinyifm.cn, web2.realtech-inc.com, c.tobidad.cn, c.etoolads.cn, gromore.pangolin-sdk-toutiao.com, api-access.pangolin-sdk-toutiao.com, api-access.pangolin-sdk-toutiao1.com, api-access.pangolin-sdk-toutiao-b.com, log-api.pangolin-sdk-toutiao.com, mi.gdt.qq.com, v2.gdt.qq.com, tm.sigmob.cn, adservice.sigmob.cn, dc.sigmob.cn, sdk-api.beizi.biz, sdk-report.beizi.biz, sdkconf.adbiding.com, bid.adbiding.com, sdkconf.buluken.com, bid.buluken.com, mssdk.volces.com, tnc3-alisc1.zijieapi.com, buryingapi.xiaocantech.com, sensorsdata.xiaocanapp.com

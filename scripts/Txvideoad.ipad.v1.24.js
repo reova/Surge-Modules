@@ -1,4 +1,4 @@
-/* Txvideoad.ipad.v1.23.js（v1.23：修复 splashPreloadTimeout=0 阻断本地旧开屏缓存自动清空的问题，并新增拦截随心看激励广告挂件） */
+/* Txvideoad.ipad.v1.24.js（v1.24：修复 splashPreloadTimeout=0 阻断本地旧开屏缓存自动清空的问题，并新增拦截随心看激励广告挂件） */
 /* Txvideoad.ipad.v1.22.js（v1.22：新增拦截 iacc.qq.com 内嵌 0x09 0x30 tRPC 新版实时开屏与预下载排期，彻底关闭 splashAdClose 并清零冷启动等待）
  * 原 v1.21（v1.21：删除顶部频道栏里被强推的新剧 / 活动专题标签；原位兼容 Loon 插件对象参数与二进制 Uint8Array 响应，Surge 下行为完全不变） */
 (() => {
@@ -882,20 +882,41 @@ parts.push(pbLen(3, ownSplashOrder(b, tpl)));
 for (const x of l6) if (x.f !== 1 && x.f !== 2 && x.f !== 3) parts.push(b.subarray(x.s, x.e));
 return concat(parts);
 }
+function emptySplashL6(b, s, e) {
+const dayParts = [], seen = new Set();
+if (e > s) {
+  const l6 = pbFields(b, s, e);
+  for (const d of l6) {
+    if (d.f !== 1 || d.w !== 2) continue;
+    const df = pbFields(b, d.vs, d.ve), dt = df.find(z => z.f === 1 && z.w === 2);
+    if (dt && dt.ve > dt.vs) {
+      const ds = text(b, dt.vs, dt.ve);
+      if (ds && !seen.has(ds)) { seen.add(ds); dayParts.push(pbLen(1, b.subarray(dt.s, dt.e))); }
+    }
+  }
+}
+const baseMs = Date.now() + 8 * 3600 * 1000;
+for (let off = -1; off <= 5; off++) {
+  const iso = new Date(baseMs + off * 86400000).toISOString().slice(0, 10);
+  if (!seen.has(iso)) { seen.add(iso); dayParts.push(pbLen(1, pbLen(1, utf8(iso)))); }
+}
+return concat(dayParts);
+}
 function onSplashPreload(u8) {
-if (u8.length < 200 || u8[0] !== 0x09 || u8[1] !== 0x30) return null;
+if (u8.length < 100 || u8[0] !== 0x09 || u8[1] !== 0x30) return null;
 const total = u32(u8, 4), he = 16 + ((u8[8] << 8) | u8[9]);
 if (total !== u8.length || he >= total) return null;
 const top = pbFields(u8, he, total);
-if (top.length !== 1 || top[0].f !== 2 || top[0].w !== 2) return null;
+if (!top.length || top[0].f !== 2 || top[0].w !== 2) return null;
 const l2 = pbFields(u8, top[0].vs, top[0].ve), f6 = l2.filter(x => x.f === 6 && x.w === 2);
-if (f6.length !== 1) return null;
-let n6 = null;
-if (ownSplashArg()) { try { n6 = ownSplashL6(u8, f6[0].vs, f6[0].ve); } catch (err) { n6 = null; } }
-const nl2 = concat(l2.filter(x => x.f !== 6 || n6).map(x => x.f === 6 ? pbLen(6, n6) : u8.subarray(x.s, x.e)));
-const out = concat([u8.subarray(0, he), pbLen(2, nl2)]);
+let own6 = null;
+if (f6.length === 1 && ownSplashArg()) { try { own6 = ownSplashL6(u8, f6[0].vs, f6[0].ve); } catch (err) { own6 = null; } }
+const n6 = own6 || emptySplashL6(u8, f6.length ? f6[0].vs : 0, f6.length ? f6[0].ve : 0);
+const kept = l2.filter(x => x.f !== 6 && (own6 || x.f !== 4)).map(x => u8.subarray(x.s, x.e));
+kept.push(pbLen(6, n6));
+const out = concat([u8.subarray(0, he), pbLen(2, concat(kept))]);
 put32(out, 4, out.length);
-ownSplashMark(!!n6);
+ownSplashMark(!!own6);
 return out;
 }
 function ownSplashEmpty(u8, he) {
@@ -923,7 +944,10 @@ sp.isRealtimeBestOrderEnable = false;
 sp.hotSplashRealtimePollTimeout = 0;
 sp.splashPreloadTimeout = 15;
 sp.splashPreloadDelay = 0;
-sp.splashPreloadInterval = 0;
+sp.splashPreloadInterval = 15;
+sp.splashShakeFactorX = "999";
+sp.splashShakeFactorY = "999";
+sp.splashShakeFactorZ = "999";
 sp.splashCpmMaxRetrytimes = 0;
 sp.splashRealtimePollMaxRetryTimes = 0;
 sp.splashPreloadRetryTimes = 0;
@@ -941,6 +965,7 @@ if (o.pendantAdConfig && typeof o.pendantAdConfig === "object") { o.pendantAdCon
 if (o.feedAdConfig && typeof o.feedAdConfig === "object") o.feedAdConfig.enableFilterCachedFeedsAd = true;
 if (o.insideVideoAdConfig && typeof o.insideVideoAdConfig === "object") { o.insideVideoAdConfig.enableVideoCache = false; o.insideVideoAdConfig.maxVideoCacheCount = 0; o.insideVideoAdConfig.maxRewardAdCacheCount = 0; }
 if (o.wvpConfig && typeof o.wvpConfig === "object") o.wvpConfig.enableLandingPagePreload = false;
+if (o.templateConfig && typeof o.templateConfig === "object") o.templateConfig.enableSplashTemplate = false;
 const edits = new Map(); edits.set(jf, jStrEnc(1, utf8(JSON.stringify(o))));
 return jRebuild(b, s, e, fs, edits);
 }

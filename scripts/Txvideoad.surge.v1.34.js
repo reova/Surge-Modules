@@ -1,4 +1,4 @@
-/* Txvideoad.surge.v1.33.js — 修复 splashPreloadTimeout=0 阻断本地旧开屏缓存自动清空的问题，并新增拦截 9.05.06 随心看激励广告挂件 */
+/* Txvideoad.surge.v1.34.js — 修复 splashPreloadTimeout=0 阻断本地旧开屏缓存自动清空的问题，并新增拦截 9.05.06 随心看激励广告挂件 */
 /* Txvideoad.surge.v1.32.js — 修复新版 iacc.qq.com 嵌套 tRPC 开屏广告与预下载排期 (0x01626c) 及 0x01f9e9 开屏总控关闭，Loon 与 Surge 同脚本 */
 /*
  * Txvideoad.surge.v1.31.js（Hey腾讯视频！v1.30 的第二版脚本：设置入口只叫「界面功能设置」；模块里响应脚本改用 jsc 引擎、拦截规则改 REJECT-NO-DROP 提速，脚本逻辑不变）
@@ -1001,7 +1001,10 @@
     sp.hotSplashRealtimePollTimeout = 0;
     sp.splashPreloadTimeout = 15;
     sp.splashPreloadDelay = 0;
-    sp.splashPreloadInterval = 0;
+    sp.splashPreloadInterval = 15;
+    sp.splashShakeFactorX = "999";
+    sp.splashShakeFactorY = "999";
+    sp.splashShakeFactorZ = "999";
     sp.splashCpmMaxRetrytimes = 0;
     sp.splashRealtimePollMaxRetryTimes = 0;
     sp.splashPreloadRetryTimes = 0;
@@ -1035,6 +1038,7 @@
       o.insideVideoAdConfig.maxRewardAdCacheCount = 0;
     }
     if (o.wvpConfig && typeof o.wvpConfig === "object") o.wvpConfig.enableLandingPagePreload = false;
+    if (o.templateConfig && typeof o.templateConfig === "object") o.templateConfig.enableSplashTemplate = false;
     const edits = new Map();
     edits.set(jf, jStrEnc(1, utf8(JSON.stringify(o))));
     return jRebuild(b, s, e, fs, edits);
@@ -1079,9 +1083,38 @@
     }
 
     if (isPreload) {
-      // Strip sub-field 6 (all daily preload schedules & orders) so App overwrites local splash cache with empty list
-      if (!l2.some(x => x.f === 6 && x.e > x.vs)) return null;
-      const kept = l2.filter(x => x.f !== 6).map(x => u8.subarray(x.s, x.e));
+      // Keep every daily schedule date string (l3.f=1 -> l4.f=1 YYYY-MM-DD) with 0 slots & 0 orders, and strip cached order IDs (l2.f=4), forcing QAdSDK to overwrite local disk cache
+      const f6 = l2.find(x => x.f === 6 && x.w === 2);
+      const dayParts = [];
+      const seenDates = new Set();
+      if (f6 && f6.e > f6.vs) {
+        const l3 = parse(u8, f6.vs, f6.e);
+        if (l3) {
+          for (const d of l3) {
+            if (d.f !== 1 || d.w !== 2) continue;
+            const l4 = parse(u8, d.vs, d.e);
+            const dt = l4 && l4.find(z => z.f === 1 && z.w === 2);
+            if (dt && dt.e > dt.vs) {
+              const ds = ascii(u8, dt.vs, dt.e);
+              if (ds && !seenDates.has(ds)) {
+                seenDates.add(ds);
+                dayParts.push(lenField(1, u8.subarray(dt.s, dt.e)));
+              }
+            }
+          }
+        }
+      }
+      const baseMs = Date.now() + 8 * 3600 * 1000;
+      for (let off = -1; off <= 5; off++) {
+        const iso = new Date(baseMs + off * 86400000).toISOString().slice(0, 10);
+        if (!seenDates.has(iso)) {
+          seenDates.add(iso);
+          dayParts.push(lenField(1, lenField(1, utf8(iso))));
+        }
+      }
+      const emptySchedule = lenField(6, concat(dayParts));
+      const kept = l2.filter(x => x.f !== 4 && x.f !== 6).map(x => u8.subarray(x.s, x.e));
+      kept.push(emptySchedule);
       const edits = new Map();
       edits.set(f2, lenField(2, concat(kept)));
       const body = rebuild(u8, he, total, top, edits);

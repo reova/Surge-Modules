@@ -1,5 +1,5 @@
 #!name = Hey腾讯视频！
-#!desc = v1.33：支持腾讯视频 9.05.06，基于 TG@ZenMoFiShi 的腾讯视频去广告修改。修复：开屏预下载超时为 0 导致本地旧开屏缓存未自动覆盖清空、新版随心看激励广告挂件漏拦及 Loon 底栏参数漏传。自定义：插件参数。
+#!desc = v1.34：支持腾讯视频 9.05.06，基于 TG@ZenMoFiShi 的腾讯视频去广告修改。修复：开屏排期置空后未写入空日期表覆盖本地旧缓存、第三次启动冒出阿里 Tanx 互动开屏广告。自定义：插件参数。
 #!author = Hey-sayiwanna
 #!homepage = https://github.com/reova/Surge-Modules
 #!system = iOS
@@ -18,7 +18,7 @@ AND,((DOMAIN,config.ab.qq.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
 AND,((DOMAIN,rdelivery.qq.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
 AND,((DOMAIN-SUFFIX,l.qq.com),(NOT,((DOMAIN,fairplay.l.qq.com))),(PROTOCOL,QUIC)),REJECT-NO-DROP
 
-# 2. 腾讯 HTTPDNS、私有旁路调度、广点通开屏素材与第三方曝光监测秒断
+# 2. 腾讯 HTTPDNS、私有旁路调度、广点通 / 阿里 Tanx 开屏素材、互动手势浮层与第三方曝光监测秒断
 IP-CIDR,119.29.29.98/32,REJECT-NO-DROP,no-resolve
 DOMAIN,iacc.stgw.qq.com,REJECT-NO-DROP
 DOMAIN,tacc.video.qq.com,REJECT-NO-DROP
@@ -30,17 +30,21 @@ DOMAIN,pgdt.ugdtimg.com,REJECT-NO-DROP
 DOMAIN,adsmind.gdtimg.com,REJECT-NO-DROP
 DOMAIN,adsmind.ugdtimg.com,REJECT-NO-DROP
 DOMAIN,qzs.gdtimg.com,REJECT-NO-DROP
+DOMAIN,wa.gtimg.com,REJECT-NO-DROP
+DOMAIN-SUFFIX,tanx.com,REJECT-NO-DROP
 DOMAIN-SUFFIX,reachmax.cn,REJECT-NO-DROP
 DOMAIN-SUFFIX,miaozhen.com,REJECT-NO-DROP
 
 [Rewrite]
 ^http:\/\/119\.29\.29\.98(?::[0-9]+)?\/ reject
 ^https?:\/\/(?!fairplay\.)[^\/]+\.l\.qq\.com\/ reject-dict
+^https?:\/\/ossgw\.alicdn\.com\/creatives-assets\/ reject
+^https?:\/\/video-mobile-tech-1258344701\.shiply-cdn\.qq\.com\/reshub\/qqvideo\/app_cold_launch_home_splash_ reject
 
 [Script]
-http-request ^https?:\/\/i\.video\.qq\.com\/(?:\?.*)?$ script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/Txvideoad.surge.v1.33.js, requires-body=true, binary-body-mode=true, timeout=10, argument=[{tabbar}], tag=腾讯视频请求去广告
-http-response ^https?:\/\/(?:i\.video\.qq\.com\/|iacc\.qq\.com\/|config\.ab\.qq\.com\/tab\/GetTabRemoteConfig)(?:\?.*)?$ script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/Txvideoad.surge.v1.33.js, requires-body=true, binary-body-mode=true, timeout=10, argument=[{tabbar}], tag=腾讯视频二进制去广告
-http-response ^https:\/\/rdelivery\.qq\.com\/v1\/sdkconfig\/get(?:\?.*)?$ script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/Txvideoad.surge.v1.33.js, requires-body=true, timeout=10, argument=[{tabbar}], tag=腾讯视频配置去广告
+http-request ^https?:\/\/i\.video\.qq\.com\/(?:\?.*)?$ script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/Txvideoad.surge.v1.34.js, requires-body=true, binary-body-mode=true, timeout=10, argument=[{tabbar}], tag=腾讯视频请求去广告
+http-response ^https?:\/\/(?:i\.video\.qq\.com\/|iacc\.qq\.com\/|config\.ab\.qq\.com\/tab\/GetTabRemoteConfig)(?:\?.*)?$ script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/Txvideoad.surge.v1.34.js, requires-body=true, binary-body-mode=true, timeout=10, argument=[{tabbar}], tag=腾讯视频二进制去广告
+http-response ^https:\/\/rdelivery\.qq\.com\/v1\/sdkconfig\/get(?:\?.*)?$ script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/Txvideoad.surge.v1.34.js, requires-body=true, timeout=10, argument=[{tabbar}], tag=腾讯视频配置去广告
 
 [Mitm]
-hostname = i.video.qq.com, iacc.qq.com, config.ab.qq.com, rdelivery.qq.com, *.l.qq.com, -fairplay.l.qq.com
+hostname = i.video.qq.com, iacc.qq.com, config.ab.qq.com, rdelivery.qq.com, *.l.qq.com, -fairplay.l.qq.com, ossgw.alicdn.com, video-mobile-tech-1258344701.shiply-cdn.qq.com

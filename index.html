@@ -30,7 +30,7 @@
   <main>
     <h1>Loon 插件合集（自动同步编译）</h1>
     <p>本仓库 fork 自 <a href="https://github.com/Hey-sayiwanna/Surge-Modules">Hey-sayiwanna/Surge-Modules</a>，通过 GitHub Actions 自动拉取上游更新并全量适配为 Loon 插件。启用前请在 Loon 中开启 MitM（HTTPS 解密）并信任证书。</p>
-    <p class="repo">当前仓库：<a href="https://github.com/reova/Surge-Modules">reova/Surge-Modules</a> · 已同步上游提交：<code>df93821</code></p>
+    <p class="repo">当前仓库：<a href="https://github.com/reova/Surge-Modules">reova/Surge-Modules</a> · 已同步上游提交：<code>71a3656</code></p>
 
     <h2>全部 Loon 插件（共 13 个）</h2>
     <section class="module">
@@ -143,7 +143,7 @@
         <span class="badge official">上游官方插件适配</span>
       </div>
       <p class="meta">文件：<code>TencentVideoAdBlock.plugin</code> · 平台：iOS · 分类：去广告</p>
-      <p>v1.33：支持腾讯视频 9.05.06，基于 TG@ZenMoFiShi 的腾讯视频去广告修改。修复：开屏预下载超时为 0 导致本地旧开屏缓存未自动覆盖清空、新版随心看激励广告挂件漏拦及 Loon 底栏参数漏传。自定义：插件参数。</p>
+      <p>v1.34：支持腾讯视频 9.05.06，基于 TG@ZenMoFiShi 的腾讯视频去广告修改。修复：开屏排期置空后未写入空日期表覆盖本地旧缓存、第三次启动冒出阿里 Tanx 互动开屏广告。自定义：插件参数。</p>
       <div class="actions">
         <a class="button" href="loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Freova%2FSurge-Modules%2Fmain%2FTencentVideoAdBlock.plugin">一键导入 Loon</a>
         <a class="button secondary" href="https://raw.githubusercontent.com/reova/Surge-Modules/main/TencentVideoAdBlock.plugin" target="_blank" rel="noopener">查看原始插件</a>
@@ -156,7 +156,7 @@
         <span class="badge official">上游官方插件适配</span>
       </div>
       <p class="meta">文件：<code>TencentVideoHD-iPad.plugin</code> · 平台：iPadOS · 分类：去广告</p>
-      <p>v1.23：支持腾讯视频 HD（iPad）9.04.90，基于 TG@ZenMoFiShi 的腾讯视频去广告修改。修复：开屏预下载超时为 0 导致本地旧开屏缓存未自动覆盖清空、随心看激励广告挂件漏拦。自定义：插件参数里可隐藏个人中心「更多功能」。</p>
+      <p>v1.24：支持腾讯视频 HD（iPad）9.04.90，基于 TG@ZenMoFiShi 的腾讯视频去广告修改。修复：开屏排期置空后未写入空日期表覆盖本地旧缓存、阿里 Tanx 第三方 DSP 互动开屏广告漏拦。自定义：插件参数里可隐藏个人中心「更多功能」。</p>
       <div class="actions">
         <a class="button" href="loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Freova%2FSurge-Modules%2Fmain%2FTencentVideoHD-iPad.plugin">一键导入 Loon</a>
         <a class="button secondary" href="https://raw.githubusercontent.com/reova/Surge-Modules/main/TencentVideoHD-iPad.plugin" target="_blank" rel="noopener">查看原始插件</a>
@@ -195,7 +195,7 @@
         <span class="badge official">上游官方插件适配</span>
       </div>
       <p class="meta">文件：<code>XiaocanPure.plugin</code> · 平台：iOS,iPadOS · 分类：去广告</p>
-      <p>v7：支持小蚕霸王餐 3.23.8。修复：开屏SDK被拒后自动重试3秒并回退展示本地缓存广告。优化：核心开屏竞价接口改为本地空响应，加快开屏进入。自定义：插件参数「去掉首页金刚区」「金刚区保留」。</p>
+      <p>v10：支持小蚕霸王餐 3.23.8。修复：Lynx 首页二次登录态查询与首屏骨架未落盘导致仍闪游客「登录领取」横幅。优化：补齐 Lynx 前置配置缓存并本地秒回纯弹窗接口。自定义：插件参数「去掉首页金刚区」「金刚区保留」。</p>
       <div class="actions">
         <a class="button" href="loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Freova%2FSurge-Modules%2Fmain%2FXiaocanPure.plugin">一键导入 Loon</a>
         <a class="button secondary" href="https://raw.githubusercontent.com/reova/Surge-Modules/main/XiaocanPure.plugin" target="_blank" rel="noopener">查看原始插件</a>
