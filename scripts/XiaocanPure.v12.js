@@ -1,22 +1,23 @@
 /*
- * 小蚕霸王餐去广告与界面精简 v10（适配小蚕霸王餐 3.23.8）
+ * 小蚕霸王餐去广告与界面精简 v12（适配小蚕霸王餐 3.23.8）
  * Surge / Egern / Loon / Quantumult X 通用
  *
  * 小蚕业务接口统一走 https://gw.xiaocantech.com/rpc，按请求头 methodname 区分。
  *
- * v10：
- *   1. 修复 v9 在真机上的两处冷启动缓存漏网导致 Lynx 首页仍闪 0.4s「新人专属免单资格 · 登录领取」
- *      与 0.1s「外卖红包限时福利」横幅的问题：
- *      - 小蚕冷启动有两套独立运行时先后拉取 GetClientUserInfo（原生底栏 ESTabBarController 第 1 次、
- *        80ms 后 Lynx 首页引擎第 2 次），v9 的单次锁把 Lynx 首页第 2 次请求拦回线上（耗时 177ms），
- *        导致底栏已变 V2 会员而上方 Lynx 首页仍停在「登录领取」；v10 放开冷启动窗口内纯 user_id
- *        查询的双端 1ms 本地直出（进会员/赚钱/我的页带 silk_id 请求照常走线上实时同步蚕豆余额并刷新缓存）；
- *      - Surge iOS 的 http-response 阶段不暴露 $request.body（恒为 undefined），导致 v9 依赖请求体判定的
- *        xc_v9_bmp0 首屏骨架从未落盘（#88 仍走线上耗时 227ms）；v10 改为直接从响应体 INTEGRATEHOME_THEMESKIN
- *        与请求头 x-citycode / x-version 识别并落盘（兼容已定位响应后台自动续期，永不过期断档）。
- *   2. 补齐 Lynx 首页挂载前置等待的 4 份静态配置（vip_configs / config_release / common/links / server_downtime）
- *      及 SECOND_TAB 资源位缓存，在请求阶段直接本地秒回 11 类纯弹窗/空挂件 RPC（单次启动减少 17 次无效网关往返
- *      与响应脚本排队），并将快路径路由前置实现透传请求零对象分配秒放行，无缝兼容继承 v9 已落盘缓存。
+ * v12：
+ *   1. 修复 v11 的两处实现缺陷，同时完整保留根治「广告拦截器导致掉登录 / 闪 0.2s 游客页」的核心机制：
+ *      - 根因（234422.har 实锤）：广告平台拦截器第 24 行 DOMAIN-KEYWORD,pangolin,REJECT 拦掉了穿山甲 GroMore
+ *        在 t+0.5s 拉取的两份 AES 加密初始化配置（/mediation/config/ 与 /sdk/settings/）。GroMore 未初始化就会在
+ *        t+2.85s～2.95s 提前撤掉「大额红包在小蚕」红底开屏幕布，比小蚕业务线程完成 x-vayne=UserId 赋值（t+3.03s）
+ *        和 Lynx 首页第 2 次 GetClientUserInfo（t+3.07s）早了 100～200ms：没开小蚕模块时首页抢跑发出 x-vayne=0 +
+ *        有效 x-sivir 的 IsNewUserAndShowPopup 触发服务端 HTTP 401 当场删空本地 Token 真掉登录；开了 v10 虽拦住 401
+ *        保住登录，但早撤幕布的 200ms 仍会露出 4 帧游客「登录领取」。
+ *      - 修复闪退（010913.har 实锤）：v11 把穿山甲统计与广告日志合并进同一条 Map Local 时多写了空字符串 "data":""，
+ *        导致倍孜 sdk-report.beizi.biz/v2/api/sdk/log（原版 data 为字典 {"isUpdate":0}）对 NSString 调用字典取值方法
+ *        抛出 Objective-C 未捕获异常在 50ms 后闪退；v12 将穿山甲 sdk/stats 独立拆分，日志接口严格恢复无 data 键的
+ *        {"code":0,"message":"success"}。
+ *      - 消除 WebView 阻塞：将 XiaocanPure-Splash 开屏竞价闭环门控从 engine=webview（3 并发池冷启动卡 920ms）改为
+ *        engine=jsc（0.5ms 启动），并将 11 份纯 GET 静态配置与 Lynx 包清单拆至独立 requires-body=0 快车道 1ms 直出。
  *
  * 开关（Surge 模块参数 / Loon 插件参数）：
  *   kk（去掉首页金刚区）：1=整块去掉（默认），0=按 jg 参数显示顶部图标
@@ -26,15 +27,24 @@ const IS_QX = typeof $task !== "undefined";
 const IS_LOON = typeof $loon !== "undefined";
 const IS_SURGE = !IS_QX && !IS_LOON && typeof $environment !== "undefined" && !!($environment["surge-version"] || $environment["surge-build"]);
 
-const TTL_CFG_MS = 6 * 3600 * 1000;        // 静态启动配置 6 小时自动刷新
+const TTL_CFG_MS = 6 * 3600 * 1000;        // 静态启动配置与 Lynx 包清单 6 小时自动刷新
 const TTL_DOWNTIME_MS = 2 * 3600 * 1000;   // 停机公告配置 2 小时自动刷新（仅 open===false 时缓存）
 const TTL_GPA_MS = 12 * 3600 * 1000;       // /g/pa 网关初始化 12 小时自动刷新
 const TTL_BMP0_MS = 12 * 3600 * 1000;      // 首页骨架缓存（每次定位后 #34 自动后台无感续期）
 const TTL_UINFO_MS = 4 * 3600 * 1000;      // 登录态缓存（每次进会员/赚钱/我的页实时覆盖更新）
 const BOOT_WINDOW_MS = 4500;               // /g/pa 触发后的 4.5 秒冷启动加速窗口
+const LAUNCH_WINDOW_MS = 6000;             // t=0s 首包触发后的 6.0 秒整轮冷启动会话窗口
+const SPLASH_RENDER_MARGIN_MS = 80;        // 双端登录态与骨架齐备后留给 Lynx 首帧渲染的余量
+const SPLASH_HOLD_MAX_MS = 380;            // 单次开屏竞价最长闭环等待上限（绝不卡死）
+const SPLASH_AFTER_GPA_MAX_MS = 750;       // 距 /g/pa 最晚放行开屏幕布上限
+const SPLASH_POLL_MS = 20;                 // 闭环轮询步长
 
-const CFG_URL_RE = /^https?:\/\/(?:web2\.realtech-inc\.com\/oss\/xc-app-assets\/configs\/(mt_vip\/mt_vip_config|kmp\/native_order_config|vip\/vip_configs|version|app_config)|web\.xinyifm\.cn\/oss\/xc-app-assets\/(note\/configs\/config_release|configs\/common\/links|configs\/server_downtime))\.json(?:\?(.*))?$/i;
+const CFG_URL_RE = /^https?:\/\/(?:web2\.realtech-inc\.com\/oss\/xc-app-assets\/configs\/(mt_vip\/mt_vip_config|kmp\/native_order_config|vip\/vip_configs|version|app_config)|web\.xinyifm\.cn\/oss\/xc-app-assets\/(note\/configs\/config_release|configs\/common\/links|configs\/server_downtime|lynx\/(?:(?:vip|shopping-rebate)\/)?version))\.json(?:\?(.*))?$/i;
 const GPA_URL_RE = /^https?:\/\/gw\.xiaocantech\.com\/g\/pa(?:\?|$)/i;
+const SPLASH_AD_RE = /^https?:\/\/api-access\.pangolin-sdk-toutiao(?:-b|1)?\.com\/api\/ad\/union\/(?:mediation\/exchange|sdk\/get_ads)\//i;
+
+// 穿山甲 GroMore 7.9.0.5 官方服务端无填充原生明文 JSON（抓包 #0693 / #0273 实锤）
+const GROMORE_NO_AD_BODY = '{"request_id":"00000000-0000-0000-0000-000000000000","status_code":20001,"reason":233,"desc":"no ad"}';
 
 // 纯弹窗与空挂件接口：任何时刻均无有效业务数据，请求阶段直接 1ms 本地返回安全空结构，省去网络往返与响应脚本排队
 const PURE_POPUP_BODIES = {
@@ -83,9 +93,17 @@ function readStore(key) {
   return null;
 }
 
-function readStoreCompat(v10Key, v9Key) {
-  const cur = readStore(v10Key);
+function readStoreCompat(v12Key, v11Key, v10Key, v9Key) {
+  const cur = readStore(v12Key);
   if (cur) return cur;
+  if (v11Key) {
+    const v11 = readStore(v11Key);
+    if (v11) return v11;
+  }
+  if (v10Key) {
+    const v10 = readStore(v10Key);
+    if (v10) return v10;
+  }
   return v9Key ? readStore(v9Key) : null;
 }
 
@@ -158,6 +176,87 @@ function echo200(body, contentType) {
     : $done({ response: { status: 200, headers, body } });
 }
 
+// ---------- 冷启动会话与开屏幕布闭环状态机（jsc 引擎 0.5ms 极速执行） ----------
+function startLaunchSessionIfNeeded(now) {
+  const prev = Number(readStore("xc_v12_launch_ts") || 0);
+  if (!prev || now - prev > LAUNCH_WINDOW_MS || now < prev) {
+    writeStore("xc_v12_launch_ts", String(now));
+    writeStore("xc_v12_boot_ts", "0");
+    writeStore("xc_v12_uinfo_cnt", "0");
+    writeStore("xc_v12_bmp_done", "0");
+    writeStore("xc_v12_ready_ts", "0");
+  }
+}
+
+function syncJwtFlag(hd) {
+  const alive = tokenAlive(hd) ? "1" : "0";
+  if (readStore("xc_v12_has_jwt") !== alive) {
+    writeStore("xc_v12_has_jwt", alive);
+  }
+}
+
+function markBootProgress(kind, now) {
+  const ts = now || Date.now();
+  const launchTs = Number(readStore("xc_v12_launch_ts") || 0);
+  const bootTs = Number(readStoreCompat("xc_v12_boot_ts", "xc_v11_boot_ts", "xc_v10_boot_ts", "xc_v9_boot_ts") || 0);
+  const inWin = (launchTs > 0 && ts - launchTs <= LAUNCH_WINDOW_MS) || (bootTs > 0 && ts - bootTs <= BOOT_WINDOW_MS);
+  if (!inWin) return;
+
+  let ucnt = Number(readStore("xc_v12_uinfo_cnt") || 0);
+  let bmp = readStore("xc_v12_bmp_done") === "1";
+  if (kind === "uinfo") {
+    ucnt += 1;
+    writeStore("xc_v12_uinfo_cnt", String(ucnt));
+  } else if (kind === "bmp" && !bmp) {
+    bmp = true;
+    writeStore("xc_v12_bmp_done", "1");
+  }
+  if (ucnt >= 2 && bmp && Number(readStore("xc_v12_ready_ts") || 0) === 0) {
+    writeStore("xc_v12_ready_ts", String(ts));
+  }
+}
+
+function isSplashHomeReady(now) {
+  const ucnt = Number(readStore("xc_v12_uinfo_cnt") || 0);
+  if (ucnt < 2 || readStore("xc_v12_bmp_done") !== "1") return false;
+  const rts = Number(readStore("xc_v12_ready_ts") || 0);
+  return rts > 0 && (now - rts >= SPLASH_RENDER_MARGIN_MS);
+}
+
+function handleSplashAuctionGate() {
+  const now = Date.now();
+  const launchTs = Number(readStore("xc_v12_launch_ts") || 0);
+  const bootTs = Number(readStoreCompat("xc_v12_boot_ts", "xc_v11_boot_ts", "xc_v10_boot_ts", "xc_v9_boot_ts") || 0);
+  const inLaunch = (launchTs > 0 && now - launchTs <= LAUNCH_WINDOW_MS) || (bootTs > 0 && now - bootTs <= BOOT_WINDOW_MS);
+  if (!inLaunch) {
+    return echo200(GROMORE_NO_AD_BODY, "application/json");
+  }
+
+  let hasJwt = readStore("xc_v12_has_jwt");
+  if (hasJwt === null || hasJwt === undefined || hasJwt === "") {
+    const cachedUinfo = pj(readStoreCompat("xc_v12_uinfo", "xc_v11_uinfo", "xc_v10_uinfo", "xc_v9_uinfo"));
+    hasJwt = (cachedUinfo && cachedUinfo.uid) ? "1" : "0";
+  }
+  if (hasJwt !== "1" || isSplashHomeReady(now) || typeof setTimeout !== "function") {
+    return echo200(GROMORE_NO_AD_BODY, "application/json");
+  }
+
+  const gpaCap = (bootTs > 0 && bootTs >= launchTs && now - bootTs <= BOOT_WINDOW_MS) ? bootTs + SPLASH_AFTER_GPA_MAX_MS : now + SPLASH_HOLD_MAX_MS;
+  const deadline = Math.min(now + SPLASH_HOLD_MAX_MS, gpaCap);
+  if (now >= deadline) {
+    return echo200(GROMORE_NO_AD_BODY, "application/json");
+  }
+
+  const poll = () => {
+    const cur = Date.now();
+    if (isSplashHomeReady(cur) || cur >= deadline) {
+      return echo200(GROMORE_NO_AD_BODY, "application/json");
+    }
+    setTimeout(poll, SPLASH_POLL_MS);
+  };
+  return setTimeout(poll, SPLASH_POLL_MS);
+}
+
 // ---------- 懒加载业务净化表（透传请求零分配直通） ----------
 const HEAD = IS_SURGE
   ? "https://web.xinyifm.cn/oss/xc-app-assets/xc_pure_head.gif"
@@ -198,11 +297,11 @@ function opts() {
     if (key === "kk") {
       if (typeof v === "boolean") { o.kk = v ? 1 : 0; return; }
       const s = String(v).trim().replace(/^["']+|["']+$/g, "");
-      if (!s || s.startsWith("{{{")) return;
+      if (!s || s.startsWith("{{")) return;
       o.kk = (s === "true" || (s !== "false" && Number(s))) ? 1 : 0;
     } else if (key === "jg") {
       const s = String(v).trim().replace(/^["']+|["']+$/g, "").trim();
-      if (s.startsWith("{{{")) return;
+      if (s.startsWith("{{")) return;
       o.jg = s;
     }
   };
@@ -486,6 +585,12 @@ function cfgSlugFromMatch(cm) {
 
 function handleBootRequest(pass) {
   const url = ($request && $request.url) || "";
+
+  // 0. 穿山甲 GroMore 开屏竞价闭环门控（XiaocanPure-Splash 触发，engine=jsc 0.5ms 启动）
+  if (SPLASH_AD_RE.test(url)) {
+    return handleSplashAuctionGate();
+  }
+
   const hd = ($request && $request.headers) || {};
 
   // 1. gw.xiaocantech.com/rpc 最热路径优先：非目标方法 0.1ms 直接放行
@@ -493,14 +598,23 @@ function handleBootRequest(pass) {
     const method = header(hd, "methodname");
     if (!method) return pass();
 
-    // 1a. 10 类纯弹窗/空挂件 RPC：任何时刻直接在请求阶段 1ms 返回安全空结果，省去网络往返与响应脚本排队
+    if (method === "ExperimentService.CheckUserInGroup") {
+      startLaunchSessionIfNeeded(Date.now());
+      syncJwtFlag(hd);
+      return pass();
+    }
+
+    // 1a. 10 类纯弹窗/空挂件 RPC：任何时刻直接在请求阶段 1ms 返回安全空结果
     const popupBody = PURE_POPUP_BODIES[method];
     if (popupBody) {
+      syncJwtFlag(hd);
       return echo200(popupBody, "application/json");
     }
 
     // 1b. 冷启动 x-vayne=0 抢跑保护（如 WaitClaimedPoints）
     if (method === "ActivityTaskMobileService.WaitClaimedPoints") {
+      startLaunchSessionIfNeeded(Date.now());
+      syncJwtFlag(hd);
       if (isGuestVayne(hd) && tokenAlive(hd)) {
         return echo200(mockGuestSafeBody(method), "application/json");
       }
@@ -512,6 +626,7 @@ function handleBootRequest(pass) {
     }
 
     const now = Date.now();
+    syncJwtFlag(hd);
     const reqJ = pj($request && $request.body);
     if (!reqJ || typeof reqJ !== "object") return pass();
 
@@ -521,9 +636,9 @@ function handleBootRequest(pass) {
       if (slugs.length === 1 && slugs[0] === "NEW_AGREEMENT_SING_POPUP") {
         return echo200('{"status":{"code":0},"resources":[{"resource_id":334,"value":[],"status":{"code":0},"resource_slug":"NEW_AGREEMENT_SING_POPUP"}]}', "application/json");
       }
-      // SECOND_TAB（#114，常在 x-vayne=0 时抢先发起）：命中 6h 缓存直接 1ms 秒回
+      // SECOND_TAB（常在 x-vayne=0 时抢先发起）：命中 6h 缓存直接 1ms 秒回
       if (slugs.length <= 3 && slugs.indexOf("SECOND_TAB") >= 0 && slugs.indexOf("INTEGRATEHOME_THEMESKIN") < 0) {
-        const recT2 = pj(readStore("xc_v10_bmp_tab2"));
+        const recT2 = pj(readStoreCompat("xc_v12_bmp_tab2", "xc_v11_bmp_tab2", "xc_v10_bmp_tab2"));
         const vNum = normVer(reqJ.version_number || header(hd, "x-version"));
         if (recT2 && typeof recT2.b === "string" && recT2.b && now - Number(recT2.t || 0) < TTL_CFG_MS && (!vNum || !recT2.v || normVer(recT2.v) === vNum)) {
           return echo200(recT2.b, "application/json");
@@ -532,36 +647,37 @@ function handleBootRequest(pass) {
       }
     }
 
-    // 以下首页首帧预热仅在冷启动 4.5s 窗口且 JWT 有效时触发
-    const bootTs = Number(readStoreCompat("xc_v10_boot_ts", "xc_v9_boot_ts") || 0);
-    if (!bootTs || now - bootTs > BOOT_WINDOW_MS || !tokenAlive(hd)) return pass();
+    // 以下首页首帧预热仅在冷启动窗口且 JWT 有效时触发
+    const bootTs = Number(readStoreCompat("xc_v12_boot_ts", "xc_v11_boot_ts", "xc_v10_boot_ts", "xc_v9_boot_ts") || 0);
+    const launchTs = Number(readStore("xc_v12_launch_ts") || 0);
+    const inBoot = (bootTs > 0 && now - bootTs <= BOOT_WINDOW_MS) || (launchTs > 0 && now - launchTs <= LAUNCH_WINDOW_MS);
+    if (!inBoot || !tokenAlive(hd)) return pass();
 
-    // 1d. 冷启动双端 GetClientUserInfo({"user_id":...})（原生底栏第 1 次 + Lynx 首页第 2 次）：
-    //     冷启动窗口内纯 user_id 请求全部 1ms 本地秒回，确保底栏与 Lynx 首页同步以已登录 VIP 态挂载；
-    //     进会员/赚钱/我的页（带 silk_id 或 app_id）及窗口外请求照常走线上实时同步蚕豆余额并刷新缓存
+    // 1d. 冷启动双端 GetClientUserInfo({"user_id":...})（原生底栏第 1 次 + Lynx 首页第 2 次）
     if (method === "SilkwormService.GetClientUserInfo") {
       const reqUid = reqJ.user_id ? String(reqJ.user_id) : "";
       if (!reqUid || reqJ.silk_id || reqJ.app_id) return pass();
       const jwtUid = jwtUserId(hd);
-      const rec = pj(readStoreCompat("xc_v10_uinfo", "xc_v9_uinfo"));
+      const rec = pj(readStoreCompat("xc_v12_uinfo", "xc_v11_uinfo", "xc_v10_uinfo", "xc_v9_uinfo"));
       if (rec && rec.uid === reqUid && rec.uid === jwtUid && typeof rec.b === "string" && rec.b && now - Number(rec.t || 0) < TTL_UINFO_MS) {
+        markBootProgress("uinfo", now);
         return echo200(rec.b, "application/json");
       }
       return pass();
     }
 
-    // 1e. 冷启动未定位首屏骨架 BatchMatchPlacement（city_code===0 且含 INTEGRATEHOME_THEMESKIN）：
-    //     动态套用当前金刚区开关参数与纯红顶栏净化后 1ms 本地直出；800ms 后定位完成的 #34 照常走线上并无感续期缓存
+    // 1e. 冷启动未定位首屏骨架 BatchMatchPlacement（city_code===0 且含 INTEGRATEHOME_THEMESKIN）
     if (method === "PlacementMatchService.BatchMatchPlacement") {
       const cityHdr = header(hd, "x-citycode").trim();
       const slugs = Array.isArray(reqJ.resource_slug) ? reqJ.resource_slug : [];
       if (!cityHdr && Number(reqJ.city_code || 0) === 0 && slugs.indexOf("INTEGRATEHOME_THEMESKIN") >= 0) {
         const vNum = normVer(reqJ.version_number || header(hd, "x-version"));
-        const rec = pj(readStoreCompat("xc_v10_bmp0", "xc_v9_bmp0"));
+        const rec = pj(readStoreCompat("xc_v12_bmp0", "xc_v11_bmp0", "xc_v10_bmp0", "xc_v9_bmp0"));
         if (rec && typeof rec.b === "string" && rec.b && now - Number(rec.t || 0) < TTL_BMP0_MS && (!vNum || !rec.v || normVer(rec.v) === vNum)) {
           const j = pj(rec.b);
           if (j && Array.isArray(j.resources)) {
             try { purifyBatchMatch(j, opts()); } catch (_) {}
+            markBootProgress("bmp", now);
             return echo200(JSON.stringify(j), "application/json");
           }
         }
@@ -574,9 +690,10 @@ function handleBootRequest(pass) {
 
   // 2. /g/pa 网关初始化：标记冷启动窗口起点，并用实时 server_time 1ms 秒回
   if (GPA_URL_RE.test(url)) {
-    writeStore("xc_v10_boot_ts", String(now));
+    startLaunchSessionIfNeeded(now);
+    writeStore("xc_v12_boot_ts", String(now));
     const xVer = normVer(header(hd, "x-version"));
-    const rec = pj(readStoreCompat("xc_v10_gpa", "xc_v9_gpa"));
+    const rec = pj(readStoreCompat("xc_v12_gpa", "xc_v11_gpa", "xc_v10_gpa", "xc_v9_gpa"));
     if (rec && typeof rec.b === "string" && now - Number(rec.t || 0) < TTL_GPA_MS && (!xVer || !rec.v || normVer(rec.v) === xVer)) {
       const j = pj(rec.b);
       if (j && j.status && j.status.code === 0 && j.rpc_url) {
@@ -587,17 +704,19 @@ function handleBootRequest(pass) {
     return pass();
   }
 
-  // 3. 8 份远程静态启动配置（web2.realtech-inc.com 5 份 + web.xinyifm.cn 3 份）：本地 1ms 直出消除 Lynx 前置等待
+  // 3. 11 份纯 GET 远程静态启动配置与 Lynx 包清单（requires-body=0 快车道）：本地 1ms 直出
   const cm = url.match(CFG_URL_RE);
   if (cm) {
     const slug = cfgSlugFromMatch(cm);
+    if (slug.indexOf("lynx_") === 0 || slug === "mt_vip_mt_vip_config") {
+      startLaunchSessionIfNeeded(now);
+    }
     const qVer = extractVerQuery(cm[3], slug);
     const ttl = slug === "configs_server_downtime" ? TTL_DOWNTIME_MS : TTL_CFG_MS;
-    const rec = pj(readStoreCompat("xc_v10_cfg_" + slug, "xc_v9_cfg_" + slug));
+    const rec = pj(readStoreCompat("xc_v12_cfg_" + slug, "xc_v11_cfg_" + slug, "xc_v10_cfg_" + slug, "xc_v9_cfg_" + slug));
     if (rec && typeof rec.b === "string" && rec.b && now - Number(rec.t || 0) < ttl && (!qVer || !rec.v || normVer(rec.v) === qVer)) {
       return echo200(rec.b, "application/json");
     }
-    // 首次未命中缓存时剥离条件请求头，避免服务端回 304 空体导致 links.json 每次启动仍走 160ms TLS 握手
     let stripped = false;
     const nhd = {};
     for (const k in hd) {
@@ -621,7 +740,7 @@ function handleBootRequest(pass) {
   const status = typeof rawSt === "number" ? rawSt : (Number(rawSt) || Number(String(rawSt).replace(/^\S+\s+(\d+).*$/, "$1")) || 0);
   const rawBody = $response.body;
 
-  // 1. 网关 /rpc 最热路径前置：无须处理的透传接口第 1 时间直通返回
+  // 1. 网关 /rpc 最热路径前置
   if (url.indexOf("/rpc") > 0) {
     const method = header(hd, "methodname");
     const guestWithValidJwt = isGuestVayne(hd) && tokenAlive(hd);
@@ -648,15 +767,16 @@ function handleBootRequest(pass) {
       return $done({ body: mockGuestSafeBody(method) });
     }
 
-    // 实时刷新登录态缓存（涵盖首次启动及每次进入会员/赚钱/我的页）
     if (isUinfo) {
       if (status === 200 && j.status && j.status.code === 0 && j.user_info && Number(j.user_info.user_id) > 0) {
-        writeStore("xc_v10_uinfo", { t: Date.now(), uid: String(j.user_info.user_id), b: rawBody });
+        const now = Date.now();
+        writeStore("xc_v12_uinfo", { t: now, uid: String(j.user_info.user_id), b: rawBody });
+        writeStore("xc_v12_has_jwt", "1");
+        markBootProgress("uinfo", now);
       }
       return pass();
     }
 
-    // 缓存首屏与次栏骨架：绝不依赖 http-response 下恒为 undefined 的 $request.body，直接从响应体 resources 与请求头提取！
     if (method === "PlacementMatchService.BatchMatchPlacement" && status === 200 && j.status && j.status.code === 0 && Array.isArray(j.resources)) {
       const xVer = normVer(header(hd, "x-version"));
       let hasHomeSkin = false, hasSecondTab = false;
@@ -666,20 +786,21 @@ function handleBootRequest(pass) {
         else if (r.resource_slug === "SECOND_TAB") hasSecondTab = true;
       }
       if (hasHomeSkin) {
-        // 未定位 #88 与定位完成 #34 的首页核心骨架完全一致（且 #34 含完整 XC_JG 供金刚区开关实时筛选），两者均无感刷新落盘，永不断档
+        const now = Date.now();
+        markBootProgress("bmp", now);
         try {
           const drop = getSlugDrop();
           const snap = JSON.parse(rawBody);
           for (const r of snap.resources) {
             if (r && Array.isArray(r.value) && r.value.length && drop.has(r.resource_slug)) r.value = [];
           }
-          writeStore("xc_v10_bmp0", { t: Date.now(), v: xVer, b: JSON.stringify(snap) });
+          writeStore("xc_v12_bmp0", { t: now, v: xVer, b: JSON.stringify(snap) });
         } catch (_) {}
       } else if (hasSecondTab && j.resources.length <= 3) {
         try {
           const snap = JSON.parse(rawBody);
           purifyBatchMatch(snap, opts());
-          writeStore("xc_v10_bmp_tab2", { t: Date.now(), v: xVer, b: JSON.stringify(snap) });
+          writeStore("xc_v12_bmp_tab2", { t: Date.now(), v: xVer, b: JSON.stringify(snap) });
         } catch (_) {}
       }
     }
@@ -692,17 +813,19 @@ function handleBootRequest(pass) {
 
   // 2. 缓存 /g/pa 网关初始化配置
   if (GPA_URL_RE.test(url)) {
-    writeStore("xc_v10_boot_ts", String(Date.now()));
+    const now = Date.now();
+    startLaunchSessionIfNeeded(now);
+    writeStore("xc_v12_boot_ts", String(now));
     if (status === 200 && typeof rawBody === "string" && rawBody.length > 20) {
       const j = pj(rawBody);
       if (j && j.status && j.status.code === 0 && j.rpc_url) {
-        writeStore("xc_v10_gpa", { t: Date.now(), v: normVer(header(hd, "x-version")), b: rawBody });
+        writeStore("xc_v12_gpa", { t: now, v: normVer(header(hd, "x-version")), b: rawBody });
       }
     }
     return pass();
   }
 
-  // 3. 缓存 8 份远程静态启动配置（仅 HTTP 200 非空合法 JSON 落盘，自动跳过 304 空体与停机公告开启态）
+  // 3. 缓存 11 份远程静态启动配置与 Lynx 包清单
   const cm = url.match(CFG_URL_RE);
   if (cm) {
     if (status === 200 && typeof rawBody === "string" && rawBody.length > 2) {
@@ -710,7 +833,7 @@ function handleBootRequest(pass) {
       if (j && typeof j === "object") {
         const slug = cfgSlugFromMatch(cm);
         if (slug !== "configs_server_downtime" || j.open === false) {
-          writeStore("xc_v10_cfg_" + slug, { t: Date.now(), v: extractVerQuery(cm[3], slug), b: rawBody });
+          writeStore("xc_v12_cfg_" + slug, { t: Date.now(), v: extractVerQuery(cm[3], slug), b: rawBody });
         }
       }
     }
