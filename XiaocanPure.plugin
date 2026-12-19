@@ -1,10 +1,10 @@
 #!name = Hey小蚕霸王餐！
-#!desc = v3：支持小蚕霸王餐 3.23.5。主要功能：去除各类弹窗广告，修好每次打开都要重新登录，精简首页、会员页和我的页面。自定义：插件参数「去掉首页金刚区」。
+#!desc = v4：支持小蚕霸王餐 3.23.8。主要功能：去除开屏广告（含跳转支付宝）及各类弹窗广告，修好每次打开都要重新登录，精简首页、会员页和我的页面。自定义：插件参数「去掉首页金刚区」。
 #!author = Hey-sayiwanna
 #!homepage = https://github.com/reova/Surge-Modules
 #!system = iOS,iPadOS
 #!loon_version = 3.2.1(734)
-#!date = 2026-12-12
+#!date = 2026-12-19
 #!tag = 去广告
 
 [Argument]
@@ -13,11 +13,43 @@ kk = switch,true,tag=去掉首页金刚区,desc=开启时首页金刚区整块�
 [Rule]
 # 拒绝一律用 REJECT-NO-DROP：普通 REJECT 被频繁命中会自动升级成 REJECT-DROP，App 只能干等超时
 AND,((DOMAIN,gw.xiaocantech.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
-# 首页 / 搜索框右侧 / 免费开红包悬浮 / 我的页中部这 4 个广告位的广告联盟
+# 首页 / 搜索框右侧 / 免费开红包悬浮 / 我的页中部非标广告位
 DOMAIN-SUFFIX,baihemob.com,REJECT-NO-DROP
 DOMAIN-SUFFIX,shunchangzhixing.com,REJECT-NO-DROP
 DOMAIN-SUFFIX,bwton.com,REJECT-NO-DROP
 IP-CIDR,119.3.254.92/32,REJECT-NO-DROP,no-resolve
+# 开屏广告、跳支付宝与插屏弹窗第三方广告联盟 SDK（实测抓包全量收口）
+DOMAIN-SUFFIX,pangolin-sdk-toutiao.com,REJECT-NO-DROP
+DOMAIN-SUFFIX,pangolin-sdk-toutiao1.com,REJECT-NO-DROP
+DOMAIN-SUFFIX,pglstatp-toutiao.com,REJECT-NO-DROP
+DOMAIN,toblog.ctobsnssdk.com,REJECT-NO-DROP
+DOMAIN,mi.gdt.qq.com,REJECT-NO-DROP
+DOMAIN,win.gdt.qq.com,REJECT-NO-DROP
+DOMAIN,ipv4.gdt.qq.com,REJECT-NO-DROP
+DOMAIN,sdk.e.qq.com,REJECT-NO-DROP
+DOMAIN,sdkquic.e.qq.com,REJECT-NO-DROP
+DOMAIN-SUFFIX,beizi.biz,REJECT-NO-DROP
+DOMAIN,open.e.kuaishou.com,REJECT-NO-DROP
+DOMAIN-SUFFIX,sigmob.cn,REJECT-NO-DROP
+DOMAIN,mobads.baidu.com,REJECT-NO-DROP
+DOMAIN,mobads-logs.baidu.com,REJECT-NO-DROP
+DOMAIN,mobads-pre-config.cdn.bcebos.com,REJECT-NO-DROP
+DOMAIN,wn.pos.baidu.com,REJECT-NO-DROP
+DOMAIN,bgg.baidu.com,REJECT-NO-DROP
+DOMAIN-SUFFIX,ubixioe.com,REJECT-NO-DROP
+DOMAIN-SUFFIX,adbiding.com,REJECT-NO-DROP
+DOMAIN-SUFFIX,buluken.com,REJECT-NO-DROP
+DOMAIN-SUFFIX,fancyapi.com,REJECT-NO-DROP
+DOMAIN-SUFFIX,fancydsp.com,REJECT-NO-DROP
+DOMAIN,fancydsp.oss-cn-beijing.aliyuncs.com,REJECT-NO-DROP
+DOMAIN-SUFFIX,richmob.cn,REJECT-NO-DROP
+DOMAIN-SUFFIX,ad.gameley.com,REJECT-NO-DROP
+DOMAIN-SUFFIX,1rtb.net,REJECT-NO-DROP
+DOMAIN-SUFFIX,adn-plus.com.cn,REJECT-NO-DROP
+DOMAIN-SUFFIX,hubcloud.com.cn,REJECT-NO-DROP
+DOMAIN-SUFFIX,zhangyuyidong.cn,REJECT-NO-DROP
+DOMAIN,sd.zhltech.net,REJECT-NO-DROP
+DOMAIN,nexorax.datads.cn,REJECT-NO-DROP
 # 行为统计
 DOMAIN,sensorsdata.xiaocanapp.com,REJECT-NO-DROP
 DOMAIN,analytics.oceanengine.com,REJECT-NO-DROP
@@ -31,7 +63,7 @@ DOMAIN-SUFFIX,realtech-inc.com,DIRECT
 ^https?:\/\/web\.xinyifm\.cn\/oss\/xc-app-assets\/images\/lynx\/shopping-rebate\/tab_shopping_rebate_guide\.svga reject
 
 [Script]
-http-response ^https?:\/\/gw\.xiaocantech\.com\/rpc(?:\?|$) script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/XiaocanPure.v3.js, requires-body=true, timeout=10, argument=[{kk}], tag=小蚕霸王餐净化
+http-response ^https?:\/\/gw\.xiaocantech\.com\/rpc(?:\?|$) script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/XiaocanPure.v4.js, requires-body=true, timeout=10, argument=[{kk}], tag=小蚕霸王餐净化
 
 [Mitm]
 hostname = gw.xiaocantech.com, web.xinyifm.cn

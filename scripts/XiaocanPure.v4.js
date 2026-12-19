@@ -1,26 +1,22 @@
 /*
- * 小蚕霸王餐去广告与界面精简 v3（适配小蚕霸王餐 3.23.5）
+ * 小蚕霸王餐去广告与界面精简 v4（适配小蚕霸王餐 3.23.8）
  * Surge / Egern / Loon / Quantumult X 通用
  *
  * 小蚕所有接口都走 https://gw.xiaocantech.com/rpc，靠请求头 methodname 区分。
  * 只处理下面列出的方法，其余请求原样放行（第一行就返回，不解析 JSON）。
  *
+ * v4：
+ *   1. 内置拦截小蚕接入的 16 家第三方广告 SDK（穿山甲、优量汇、倍孜、快手、Sigmob、百青藤、Ubix、
+ *      Adbiding、Buluken、FancyAPI、Richmob、Gameley、1RTB、Adn-plus、HubCloud、章鱼移动等），
+ *      根除不依赖外部「广告平台拦截器」时的开屏广告、摇一摇跳支付宝与各类插屏弹窗广告。
+ *   2. 服务端程序化广告位开关（AdMobileService.MatchPlacement）直接置关闭（ad_open=0）。
+ *   3. 新增去除：订单/首页促单 CPS 弹窗横幅（NudgeMarketingApiService.GetActivities / GetIndexTabActivity）、
+ *      任务中心受邀弹窗（TaskCenterMobile.IsInvited）、待领元宝/签到浮层弹窗（ActivityTaskMobileService.WaitClaimedPoints）、
+ *      诚信分提醒弹窗（SilkwormRiskMobile.HonestyPopup），以及 BatchMatchPlacement 新增的 DOUYIN_BANNER、NEW_AGREEMENT_SING_POPUP。
+ *
  * v3：
- *   1. 首页「你有一单可免单 · 邀请 1 人即得抽免单资格」弹窗：App 自己发的 UserBeenInvited 一律回「没受邀」（以前只改我的页那条）；
- *      免单活动网页本身不碰。
- *   2. 首页最底部「立即签到免费抽 1000 元京东 E 卡」横条：首页 / 我的页的 UserSignInDays 回「今天已签」；
- *      会员页签到（请求头带 env）原样放行。
- *
- * v2（第二次推送：首页顶部改成纯红底、整块金刚区和右侧「抽免单」悬浮窗去掉）：
- *   1. 修掉登录：冷启动时 App 先用「用户 ID = 0」发出 IsNewUserAndShowPopup，服务器回 401，
- *      App 一见 401 就清掉登录状态，只能重新微信登录。只在「请求头 x-vayne 为 0、令牌本身没过期」
- *      时把这个 401 换成正常的空结果；令牌真失效（x-vayne 正常还 401）照样放行，App 该退登录就退。
- *   2. 首页顶部红包横幅：顶部皮肤换成一张纯红底图（和状态栏同色），高度只留定位和搜索框那一截，也不能点。
- *      第一次推送用的透明图会透出灰底，定位那行白字看不清，已换掉。
- *   3. 我的页「邀好友可免单」横条（试）。
- *   4. 底栏「抖音补贴」恢复原样：清掉后 App 换成自带的「大额补贴 / 购物返利」，页面还打不开。
- *
- *   5. 首页右侧「可提现 · 抽免单 · 领取」悬浮窗（FusionService.GetHomeWidgets）。
+ *   1. 首页「你有一单可免单 · 邀请 1 人即得抽免单资格」弹窗（SilkwormFreeOrderClient.UserBeenInvited）。
+ *   2. 首页最底部「立即签到免费抽 1000 元京东 E 卡」横条（VipRightsService.UserSignInDays，会员页签到放行）。
  *
  * 开关（Surge 模块参数 / Loon 插件参数）：
  *   kk：去掉首页整块金刚区（默认开）；关掉则只留小蚕自家入口（挑战赛、红包雨、开红包、购物返现、爆品好价）
@@ -62,23 +58,23 @@ function opts() {
 }
 
 // 运营位：整组清空（value 置空数组，等于后台没配）
-// 首页：底部横条、搜索框广告词 / 右侧图标、安心保障横条、资讯轮播、各种跳小程序横幅、贴纸角标
+// 首页：底部横条、搜索框广告词 / 右侧图标、安心保障横条、资讯轮播、各种跳小程序横幅、贴纸角标、抖音横幅
 // 新人：新人视频、新人三单、新人教程
 // 我的：入驻横幅、悬浮窗、小游戏、电商返利、福利专区三块、快捷入口广告、左侧悬浮、SDK 广告位
 // 会员：悬浮窗、进页弹窗、商业权益（外卖红包 / 抖音券 / 打车券）、各类横幅
-// 弹窗：升级 / 运营 / 新弹窗
+// 弹窗：升级 / 运营 / 新弹窗 / 协议签署弹窗
 const SLUG_DROP = new Set([
   "HOME_BOTTOM", "AGG_HOME_BOTTOM", "SEARCH_BG_WORD", "SEARCH_RIGHT",
   "SAFETY_GUARANTEE_NEW", "BESTSELLERS_TAG", "EVENT_TAG", "TD_THEME_STICKER", "KJ_THEME_STICKER",
   "MESSAGE_PLACE", "MESSAGE_PLACE_NEW", "BARGAIN_HOME_SEEDS", "MAIN_TO_DAODIAN_MINI", "MAIN_TO_TANDIAN_MINI",
-  "HOME_KJBANNER_TO_MINI", "UP_FRIST_PAGE_GIF",
+  "HOME_KJBANNER_TO_MINI", "UP_FRIST_PAGE_GIF", "DOUYIN_BANNER",
   "NEW_USER_VIDEO", "NEW_USER_THREE_ORDER", "NEWUSER_GUIDE_ABTEST",
   "USERCENTER_BWC", "USERCENTER_TD", "USERCENTER_NOTICE", "USERCENTER_FLOATING_WINDOW", "USERCENTER_AD",
   "MY_BOTTOM", "GAME_ENTRANCE", "USER_BAIDU_CPS", "MEITUAN_PERSONALTIPS", "FULI_MODEL", "FULI_MODEL_TWO",
   "FULI_MODEL_THREE", "MYPAGE_SHORTCUTS", "MYPAGE_LEFT_FLOATING",
   "MEMBER_FLOATING_WINDOW", "MEMBER_CENTER_POPUP", "MEMBER_COMMERCIAL_BENEFIT", "BQT_BANNER_AD",
   "VIP_BANNER", "MEMBER_CUBEBANNER", "VIP_LIMIT_TIME",
-  "UPGRADE_POPUP", "OPS_POPUP", "POPUP_NEW"
+  "UPGRADE_POPUP", "OPS_POPUP", "POPUP_NEW", "NEW_AGREEMENT_SING_POPUP"
 ]);
 // 金刚区保留：跳小蚕自家活动页的（挑战赛、红包雨、开红包、购物返现、爆品好价）；美团 / 淘宝 / 京东 / 抖音等外链、拉群一律去掉
 const OWN = /^https?:\/\/(?:[\w-]+\.)*(?:hzaiguojiang\.com|djtaoke\.cn|xiaocantech\.com|xinyifm\.cn)\//i;
@@ -93,7 +89,6 @@ function plainSkin(c) {
     operational_theme: 1, hotspots: "1",
     redirection: 1, redirection1: 1, try_meituan_union: false, try_meituan_union1: false
   }, c || {});
-  // 颜色固定成和头图一样的红，状态栏、定位行、搜索按钮连成一片（服务器皮肤是粉色，会和红底接不上）
   s.titlebar_color = HEAD_COLOR; s.mini_head_color = HEAD_COLOR; s.search_button_color = HEAD_COLOR;
   for (const k of ["app_head_image_d", "h5_head_image", "mini_head_image"]) {
     s[k] = HEAD; s[k + "_list"] = [img]; s[k + "_size"] = size;
@@ -126,11 +121,9 @@ const H = {
       if (!r.value.length) continue;
       if (SLUG_DROP.has(s)) { r.value = []; ch = true; continue; }
       if (s === "HOME_TAB") {
-        // 首页列表上方的分类标签：只留小蚕原生的（tab_type 1，如「爆品好价」），去掉跳外部 H5 的（如「水果果切」）
         const v = r.value.filter((it) => { const c = pj(it && it.content); return !c || String(c.tab_type) === "1"; });
         if (v.length && v.length !== r.value.length) { r.value = v; ch = true; }
       } else if (s === "XC_JG") {
-        // 金刚区：默认整块去掉；开关关掉时只留跳小蚕自家活动页的入口
         if (o.kk) { r.value = []; ch = true; continue; }
         const v = r.value.filter((it) => {
           const c = pj(it && it.content);
@@ -140,7 +133,6 @@ const H = {
         });
         if (v.length !== r.value.length) { r.value = v; ch = true; }
       } else if (s === "SIGNUP_AD_A") {
-        // 报名页原生广告：保持关闭（2）
         for (const it of r.value) {
           const c = pj(it && it.content);
           if (c && c.native_ad_open !== 2) { c.native_ad_open = 2; it.content = JSON.stringify(c); ch = true; }
@@ -150,8 +142,57 @@ const H = {
     return ch;
   },
 
-  // 首页「你有一单可免单 · 邀请 1 人抽免单」弹窗、我的页「邀好友可免单」横条：App 自己发的请求一律标成没受邀；
-  // 免单活动网页本身（UA 是 Mozilla 开头）不碰，主动点进去照常能用
+  // 服务端程序化广告位开关（开屏 / 信息流 / 插屏广告位直接关闭）
+  "AdMobileService.MatchPlacement": (j) => {
+    const d = j.data;
+    if (!d || typeof d !== "object") return false;
+    let ch = false;
+    if (d.ad_open !== 0) { d.ad_open = 0; ch = true; }
+    if (Array.isArray(d.ad_type) && d.ad_type.length) { d.ad_type = []; ch = true; }
+    if (Array.isArray(d.ad_source) && d.ad_source.length) { d.ad_source = []; ch = true; }
+    return ch;
+  },
+
+  // 订单页 / 首页促单 CPS 营销弹窗与横幅（美团水果等）
+  "NudgeMarketingApiService.GetActivities": (j) => emptyList(j, "items"),
+  "NudgeMarketingApiService.GetIndexTabActivity": (j) => {
+    let ch = emptyList(j, "items");
+    for (const k of ["item", "activity", "data"]) {
+      if (j[k] != null) { j[k] = null; ch = true; }
+    }
+    return ch;
+  },
+
+  // 任务中心受邀弹窗
+  "TaskCenterMobile.IsInvited": (j) => {
+    let ch = false;
+    for (const k of ["is_invited", "has_stock", "has_ongoing"]) {
+      if (j[k] === true) { j[k] = false; ch = true; }
+    }
+    return ch;
+  },
+
+  // 待领元宝 / 每日签到浮层弹窗
+  "ActivityTaskMobileService.WaitClaimedPoints": (j) => {
+    const d = j.data;
+    if (!d || typeof d !== "object") return false;
+    let ch = false;
+    if (d.unreceived_point) { d.unreceived_point = 0; ch = true; }
+    if (d.task_detail != null) { d.task_detail = null; ch = true; }
+    return ch;
+  },
+
+  // 诚信分提醒弹窗
+  "SilkwormRiskMobile.HonestyPopup": (j) => {
+    const d = j.data;
+    if (!d || typeof d !== "object") return false;
+    let ch = false;
+    if (d.is_showed !== true) { d.is_showed = true; ch = true; }
+    if (Array.isArray(d.warnings) && d.warnings.length) { d.warnings = []; ch = true; }
+    return ch;
+  },
+
+  // 首页「你有一单可免单 · 邀请 1 人抽免单」弹窗、我的页「邀好友可免单」横条
   "SilkwormFreeOrderClient.UserBeenInvited": (j, o, hd) => {
     if (!/^XC;/i.test(header(hd, "user-agent"))) return false;
     let ch = false;
@@ -160,8 +201,7 @@ const H = {
     return ch;
   },
 
-  // 首页最底部「立即签到免费抽 1000 元京东 E 卡 · 去签到」横条：首页 / 我的页问「今天签了没」时回答已签；
-  // 会员页签到（请求头带 env）原样放行，签到、抽奖照常
+  // 首页最底部「立即签到免费抽 1000 元京东 E 卡 · 去签到」横条；会员页签到（带 env 头）放行
   "VipRightsService.UserSignInDays": (j, o, hd) => {
     if (header(hd, "env") !== "" || j.is_today_signed !== false) return false;
     j.is_today_signed = true; return true;
