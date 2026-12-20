@@ -1,3 +1,4 @@
+/* Txvideoad.surge.v1.35.js — 接管 config.ab.qq.com/tab/GetTabToggle 开启 iqad_splash_forbid_splash 并关闭开屏 PB 裸 IP QUIC 旁路与 Mosaic 互动引擎，补齐 pbaccess.video.qq.com 开屏/弹窗拦截 */
 /* Txvideoad.surge.v1.34.js — 修复 splashPreloadTimeout=0 阻断本地旧开屏缓存自动清空的问题，并新增拦截 9.05.06 随心看激励广告挂件 */
 /* Txvideoad.surge.v1.32.js — 修复新版 iacc.qq.com 嵌套 tRPC 开屏广告与预下载排期 (0x01626c) 及 0x01f9e9 开屏总控关闭，Loon 与 Surge 同脚本 */
 /*
@@ -113,7 +114,11 @@
     "/trpc.reward_ad_ssp.reward_judgment.pendant/GetRewardPendant",
     "/trpc.reward_ad_ssp.reward_ad_ssp_service.adService/GetFollowHeartRewardAdInfo",
     "/trpc.reward_ad_ssp.reward_judgment.reward_free_mode/GetRewardEntranceInfo",
-    "/trpc.business_feeds.video_ad_ssp_feeds.ServerAdFeedsVideo/GetPersonalCenterAdData"
+    "/trpc.business_feeds.video_ad_ssp_feeds.ServerAdFeedsVideo/GetPersonalCenterAdData",
+    "/trpc.promotion.adapter.adapter/GetFloatActivity",
+    "/trpc.growth_raptor.generic_task.GenericTask/BatchQueryBizAdInfos",
+    "/trpc.growth_raptor.generic_task.GenericTask/BatchPullDynamicVideoAdInfos",
+    "/trpc.growth_raptor.generic_task.GenericTask/BatchPullBizAdInfosForWeb"
   ];
   const JCE_TEEN_CONFIG = 89738;
   const JCE_PLAY_TIPS = 126577;
@@ -1031,11 +1036,22 @@
       o.pendantAdConfig.showTimesPerDay = 0;
       o.pendantAdConfig.openPage = [];
     }
-    if (o.feedAdConfig && typeof o.feedAdConfig === "object") o.feedAdConfig.enableFilterCachedFeedsAd = true;
+    if (o.feedAdConfig && typeof o.feedAdConfig === "object") {
+      o.feedAdConfig.enableFilterCachedFeedsAd = true;
+      o.feedAdConfig.enableImmersiveAdFloatButton = false;
+    }
+    if (o.focusAdConfig && typeof o.focusAdConfig === "object") {
+      o.focusAdConfig.focusShakeFactorX = 999;
+      o.focusAdConfig.focusShakeFactorY = 999;
+      o.focusAdConfig.focusShakeFactorZ = 999;
+    }
     if (o.insideVideoAdConfig && typeof o.insideVideoAdConfig === "object") {
       o.insideVideoAdConfig.enableVideoCache = false;
       o.insideVideoAdConfig.maxVideoCacheCount = 0;
       o.insideVideoAdConfig.maxRewardAdCacheCount = 0;
+      o.insideVideoAdConfig.insideShakeFactorX = "999";
+      o.insideVideoAdConfig.insideShakeFactorY = "999";
+      o.insideVideoAdConfig.insideShakeFactorZ = "999";
     }
     if (o.wvpConfig && typeof o.wvpConfig === "object") o.wvpConfig.enableLandingPagePreload = false;
     if (o.templateConfig && typeof o.templateConfig === "object") o.templateConfig.enableSplashTemplate = false;
@@ -1205,7 +1221,51 @@
     return JSON.stringify(o);
   }
   const AB_PATCH = { ios_nx_netframework_compatible: patchNoQuic, ios_nx_netframework_compatible_bbtf: patchNoQuic, network_resolve_config: patchNoPreResolve };
-  const AB_NEEDLES = [utf8("ios_nx_netframework_compatible"), utf8("network_resolve_config")];
+  // QAdSDK 在 GetTabRemoteConfig 中的开屏超时、Mosaic 互动开屏引擎、QUIC 裸 IP 与摇一摇阈值覆写表
+  const AB_RAW_OVERRIDES = {
+    iqad_splash_cold_launch_total_timeout_interval_ms: "0",
+    iqad_splash_hot_launch_total_timeout_interval_ms: "0",
+    iqad_splash_real_time_pull_cold_hold_time: "0",
+    iqad_splash_real_time_pull_hot_hold_time: "0",
+    iqad_splash_local_logic_cold_reserve_time: "0",
+    iqad_splash_local_logic_hot_reserve_time: "0",
+    iqad_splash_enable_mosaic_engine: "0",
+    iqad_splash_dynamic_native_render_template_id_list: '{"cold":[],"hot":[]}',
+    iqad_splash_out_launch_from_match_rules: "[]",
+    iqad_splash_pip_hot_splash_config: '{"forbid_pip_hot_splash":1,"min_background_time":99999999}',
+    iqad_splash_best_order_download: "0",
+    iqad_splash_longterm_order_max_size_normal: "0",
+    iqad_splash_longterm_order_max_size_lower: "0",
+    iqad_common_try_to_use_quic: "0",
+    iqad_splash_enable_save_quic_cert: "0",
+    iqad_splash_quic_default_ip: "",
+    iqad_splash_quic_connect_timeout: "0",
+    iqad_splash_quic_total_timeout: "0",
+    iqad_splash_quic_idle_timeout: "0",
+    iqad_common_can_use_quic_with_302_redirect_domains: "[]",
+    iqad_common_can_use_quic_without_302_redirect_domains: "[]",
+    qad_feed_focus_shake_factor_config: '{"shakeFactorX":999,"shakeFactorY":999,"shakeFactorZ":999}',
+    iqad_feed_immersive_pendant_show_times_per_day: "0",
+    iqad_feed_immersive_pendant_open_page: "[]"
+  };
+  // QAdSDK 在 GetTabToggle 中的布尔枚举开关覆写表（1 = "0"/false 关闭，2 = "1"/true 开启）
+  const AB_TOGGLE_OVERRIDES = {
+    iqad_splash_forbid_splash: 2,
+    iqad_common_enable_clean_ad_cache: 2,
+    iqad_splash_use_pb_request: 1,
+    iqad_splash_pb_request_force_quic: 1,
+    iqad_splash_pb_quic_use_cached_ip: 1,
+    iqad_splash_use_pb_quic_default_ip: 1,
+    iqad_splash_enable_quic_preconnect: 1,
+    iqad_common_delay_cgi_quic_register_after_splash: 1,
+    iqad_splash_enable_use_mosaic_custom_player: 1,
+    iqad_splash_enable_preload_splash_container_view: 1,
+    iqad_splash_enable_pre_set_splash_window_level: 1,
+    iqad_splash_hot_splash_show_when_enter_foreground: 1,
+    iqad_reward_enable_show_pendant_in_immersive_list: 1,
+    iqad_feed_detail_page_enable_kmm_ad: 1,
+    iqad_feed_detail_page_enable_kmm_pad_ad: 1
+  };
   // App 远程开关里的「简洁模式」带一个底栏裁剪功能：开关列表里没有就补一条，有就改成我们的白名单。
   const TAB_CUT_KEY = "simple_mode_config";
   function tabCutJson(js) {
@@ -1253,26 +1313,124 @@
     if (!top) return null;
     const edits = new Map();
     for (const x of top) {
-      if (x.f !== 3 || x.w !== 2 || !AB_NEEDLES.some(kb => find(u8, kb, x.vs, x.e) >= 0)) continue;
+      if (x.f !== 3 || x.w !== 2) continue;
       const ef = parse(u8, x.vs, x.e);
       const k = ef && ef.find(z => z.f === 1 && z.w === 2), v = ef && ef.find(z => z.f === 2 && z.w === 2);
       const key = k && v ? ascii(u8, k.vs, k.e) : null;
-      if (!key || !Object.prototype.hasOwnProperty.call(AB_PATCH, key)) continue;
+      if (!key) continue;
+      const isPatch = Object.prototype.hasOwnProperty.call(AB_PATCH, key);
+      const isRaw = !isPatch && Object.prototype.hasOwnProperty.call(AB_RAW_OVERRIDES, key);
+      if (!isPatch && !isRaw) continue;
       const vf = parse(u8, v.vs, v.e), j = vf && vf.find(z => z.f === 1 && z.w === 2);
-      if (!j) continue;
-      const js = text(u8, j.vs, j.e), nj = js ? AB_PATCH[key](js) : null;
-      if (!nj) continue;
-      const vm = new Map();
-      vm.set(j, lenField(1, utf8(nj)));
-      const nv = rebuild(u8, v.vs, v.e, vf, vm);
-      const em = new Map();
-      em.set(v, lenField(2, nv));
-      edits.set(x, lenField(3, rebuild(u8, x.vs, x.e, ef, em)));
+      if (isPatch) {
+        if (!j) continue;
+        const js = text(u8, j.vs, j.e), nj = js ? AB_PATCH[key](js) : null;
+        if (!nj) continue;
+        const vm = new Map();
+        vm.set(j, lenField(1, utf8(nj)));
+        const em = new Map();
+        em.set(v, lenField(2, rebuild(u8, v.vs, v.e, vf, vm)));
+        edits.set(x, lenField(3, rebuild(u8, x.vs, x.e, ef, em)));
+      } else {
+        const wantStr = AB_RAW_OVERRIDES[key];
+        const curStr = j ? text(u8, j.vs, j.e) : null;
+        if (curStr === wantStr) continue;
+        const wb = utf8(wantStr);
+        let nv;
+        if (j && vf) {
+          const vm = new Map();
+          vm.set(j, lenField(1, wb));
+          nv = rebuild(u8, v.vs, v.e, vf, vm);
+        } else {
+          nv = concat([lenField(1, wb), u8.subarray(v.vs, v.e)]);
+        }
+        const em = new Map();
+        em.set(v, lenField(2, nv));
+        edits.set(x, lenField(3, rebuild(u8, x.vs, x.e, ef, em)));
+      }
     }
     let out = rebuild(u8, 0, u8.length, top, edits);
-    if (ENABLE_CUT_TABS && top.some(x => x.f === 1 && x.w === 0)) out = addTabCut(out || u8);
+    if (ENABLE_CUT_TABS && top.some(x => x.f === 1 && x.w === 0)) out = addTabCut(out || u8) || out;
     if (!out) return null;
     return gz ? gzip(out) : out;
+  }
+  function encodeToggleEntry(keyB, boolVal) {
+    return lenField(3, concat([
+      lenField(1, keyB),
+      lenField(2, concat([lenField(1, keyB), ev(16), ev(boolVal), ev(32), ev(48)]))
+    ]));
+  }
+  function onAbToggle(raw) {
+    let u8 = raw, gz = false;
+    if (u8[0] === 0x1f && u8[1] === 0x8b) { u8 = gunzip(u8); gz = true; }
+    if (!hasAscii(u8, 0, u8.length, "iqad_")) return null;
+    const top = parse(u8, 0, u8.length);
+    if (!top || !top.some(x => x.f === 1 && x.w === 0 && x.v === 100)) return null;
+    const edits = new Map();
+    let sawForbidSplash = false;
+    for (const x of top) {
+      if (x.f !== 3 || x.w !== 2) continue;
+      const ef = parse(u8, x.vs, x.e);
+      const k = ef && ef.find(z => z.f === 1 && z.w === 2), v = ef && ef.find(z => z.f === 2 && z.w === 2);
+      const key = k && v ? ascii(u8, k.vs, k.e) : null;
+      if (!key || !Object.prototype.hasOwnProperty.call(AB_TOGGLE_OVERRIDES, key)) continue;
+      if (key === "iqad_splash_forbid_splash") sawForbidSplash = true;
+      const want = AB_TOGGLE_OVERRIDES[key];
+      const vf = parse(u8, v.vs, v.e);
+      const f2 = vf && vf.find(z => z.f === 2 && z.w === 0);
+      const f3 = vf && vf.find(z => z.f === 3 && z.w === 2);
+      if (f2 && f2.v === want && !f3) continue;
+      edits.set(x, encodeToggleEntry(u8.subarray(k.vs, k.e), want));
+    }
+    let out = rebuild(u8, 0, u8.length, top, edits);
+    if (!sawForbidSplash) {
+      out = concat([out || u8, encodeToggleEntry(utf8("iqad_splash_forbid_splash"), 2)]);
+    }
+    if (!out) return null;
+    return gz ? gzip(out) : out;
+  }
+  function cleanRawSplashPb(u8, path) {
+    const isPreload = /\/GetSplashPreload$/i.test(path) ||
+      (u8.length > 200 && hasAscii(u8, 0, Math.min(u8.length, 6000), "ad_report_params") && (hasAscii(u8, 0, u8.length, "0-1440") || hasAscii(u8, 0, u8.length, "#aid:")));
+    const isRealtime = !isPreload && (/\/GetSplashRealtimePoll$/i.test(path) ||
+      (hasAscii(u8, 0, Math.min(u8.length, 1200), "lv_material_group=") && (hasAscii(u8, 0, u8.length, "AdOpenAppAction") || hasAscii(u8, 0, u8.length, "pgdt.gtimg.cn") || hasAscii(u8, 0, u8.length, "adsmind."))));
+    if (!isPreload && !isRealtime) return null;
+    // Wrap in temporary 16-byte 0x09 0x30 frame if raw PB is GetSplashRsp body, or direct l2 message
+    const top = parse(u8, 0, u8.length);
+    if (!top) return isRealtime ? new Uint8Array(0) : null;
+    const hasTopF2 = top.length <= 4 && top.some(x => x.f === 2 && x.w === 2) && !top.some(x => x.f === 6 && x.w === 2);
+    const wrapped = hasTopF2 ? u8 : lenField(2, u8);
+    const hdr = new Uint8Array(16);
+    hdr[0] = 0x09; hdr[1] = 0x30;
+    const fakeName = lenField(7, utf8(isPreload ? "/trpc.business_splash.ad_ssp_splash.splashService/GetSplashPreload" : "/trpc.business_splash.ad_ssp_splash.splashService/GetSplashRealtimePoll"));
+    const frame = concat([hdr, fakeName, wrapped]);
+    put32(frame, 4, frame.length);
+    frame[8] = (fakeName.length >> 8) & 255; frame[9] = fakeName.length & 255;
+    const cleaned = cleanSplashTrpc(frame);
+    if (!cleaned) return isRealtime ? new Uint8Array(0) : null;
+    const che = 16 + ((cleaned[8] << 8) | cleaned[9]);
+    const cbody = cleaned.subarray(che);
+    if (hasTopF2) return cbody;
+    const ctop = parse(cbody, 0, cbody.length);
+    const cf2 = ctop && ctop.find(x => x.f === 2 && x.w === 2);
+    return cf2 ? cbody.subarray(cf2.vs, cf2.e) : new Uint8Array(0);
+  }
+  function onPbAccessResponse(raw, path) {
+    let u8 = raw, gz = false;
+    if (u8[0] === 0x1f && u8[1] === 0x8b) { u8 = gunzip(u8); gz = true; }
+    if (u8.length >= 16 && u8[0] === 0x09 && u8[1] === 0x30) return onTrpcResponse(raw);
+    const sp = cleanRawSplashPb(u8, path);
+    if (sp) return gz ? gzip(sp) : sp;
+    if (path && BLOCK_FUNCS.indexOf(path) >= 0) {
+      const empty = new Uint8Array(0);
+      return gz ? gzip(empty) : empty;
+    }
+    if (u8.length >= 64) {
+      indexMarkers(u8, 0, u8.length);
+      const body = transform(u8, 0, u8.length);
+      if (body) return gz ? gzip(body) : body;
+    }
+    return null;
   }
 
   function getHeaderCaseInsensitive(headers, target) {
@@ -1290,11 +1448,13 @@
   }
   function main() {
     const url = ($request && $request.url) || "", host = (url.split("/")[2] || "").split(":")[0];
+    const cleanPath = url.replace(/^https?:\/\/[^\/]+/, "").split("?")[0] || "/";
+    const isPbHost = host === "pbaccess.video.qq.com" || host === "tpbaccess.video.qq.com";
     const isResp = typeof $response !== "undefined" && $response !== null;
     try {
       if (!isResp) {
         const rawBody = $request ? ($request.bodyBytes !== undefined ? $request.bodyBytes : $request.body) : null;
-        const b = host === "i.video.qq.com" ? toU8(rawBody) : null;
+        const b = (host === "i.video.qq.com" || isPbHost) ? toU8(rawBody) : null;
         const r = b && b.length ? onTrpcRequest(b) : null;
         doneBinary(r);
         return;
@@ -1316,10 +1476,14 @@
       let r = null;
       if (b && b.length) {
         if (host === "i.video.qq.com") r = onTrpcResponse(b);
+        else if (isPbHost) r = onPbAccessResponse(b, cleanPath);
         else if (host === "iacc.qq.com") r = onIacc(b);
-        else if (host === "config.ab.qq.com" && url.split("?")[0].endsWith("/tab/GetTabRemoteConfig")) {
+        else if (host === "config.ab.qq.com") {
           const ua = getHeaderCaseInsensitive($request && $request.headers, "user-agent");
-          if (!ua || /live4iphone|qqlive/i.test(ua)) r = onAbConfig(b);
+          if (!ua || /live4iphone|qqlive/i.test(ua)) {
+            if (cleanPath.endsWith("/tab/GetTabRemoteConfig")) r = onAbConfig(b);
+            else if (cleanPath.endsWith("/tab/GetTabToggle")) r = onAbToggle(b);
+          }
         }
       }
       doneBinary(r);
