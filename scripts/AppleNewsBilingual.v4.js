@@ -1,5 +1,5 @@
-// AppleNewsBilingual.v3.js — Hey News！四端通用（Surge / Egern / Loon / Quantumult X）原生 ANF 新闻稿与 News+ 杂志中英双语阅读脚本
-// v3：1) 修复 iPadOS 端 c.apple.news 正文 p=166/168 参数被旧版正则排除导致不触发翻译的问题，补齐杂志目录 article_title 去重双语支持；2) 新增简体中文 / 繁体中文（PingFangTC-Regular + 独立缓存）一键切换；3) 同一份脚本原生兼容 Surge、Egern、Loon 与 Quantumult X 二进制 bodyBytes。
+// AppleNewsBilingual.v4.js — Hey News！四端通用（Surge / Egern / Loon / Quantumult X）原生 ANF 新闻稿与 News+ 杂志中英双语阅读脚本
+// v4：补齐 Loon 插件脚本参数传递（trad / engine / policy / style），新增 Loon 策略组大小写自适应校准与仅译文内联样式边界保护。
 (() => {
   "use strict";
 
@@ -352,7 +352,7 @@
       }
     }
     const langTag = args.trad ? "zh-Hant" : "zh-Hans";
-    outHeaders["X-Hey-AppleNews-Bilingual"] = `v3; lang=${langTag}; provider=${providerLabel}; blocks=${appliedCount}/${totalCount}; ads=${adCleanedCount}; ms=${Date.now() - START_MS}`;
+    outHeaders["X-Hey-AppleNews-Bilingual"] = `v4; lang=${langTag}; provider=${providerLabel}; blocks=${appliedCount}/${totalCount}; ads=${adCleanedCount}; ms=${Date.now() - START_MS}`;
     if (IS_QX) {
       return $done({ headers: outHeaders, bodyBytes: toArrayBuffer(outCompressed) });
     }
@@ -564,13 +564,21 @@
       if (zh === targets[i].plain) continue;
 
       if (args.spacing === "replace" && (!Array.isArray(c.additions) || c.additions.length === 0)) {
+        const origReplaceLen = orig.length;
         c.text = c.format === "html" ? escapeHtml(zh) : zh;
         if (Array.isArray(c.inlineTextStyles) && c.inlineTextStyles.length > 0) {
+          const nextStyles = [];
           for (const st of c.inlineTextStyles) {
-            if (st && st.range && st.range.start === 0) {
+            if (!st || !st.range || typeof st.range.start !== "number" || typeof st.range.length !== "number") continue;
+            if (st.range.start === 0 && st.range.length >= origReplaceLen - 2) {
               st.range.length = c.text.length;
+              nextStyles.push(st);
+            } else if (st.range.start < c.text.length) {
+              st.range.length = Math.min(st.range.length, c.text.length - st.range.start);
+              if (st.range.length > 0) nextStyles.push(st);
             }
           }
+          c.inlineTextStyles = nextStyles;
         }
         appliedCount++;
         continue;
@@ -743,7 +751,9 @@
   async function safeHttpCall(opts) {
     if (!policyValid || !activePolicy) return await httpCall(opts);
     try {
-      return await httpCall(opts);
+      const res = await httpCall(opts);
+      if (!res || !res.status || res.status <= 0) throw new Error("Policy HTTP 0");
+      return res;
     } catch (_) {
       policyValid = false;
       return await httpCall(opts);
@@ -867,7 +877,24 @@
   }
 
   (async () => {
-    if (activePolicy && !IS_LOON && !IS_QX) {
+    if (activePolicy && IS_LOON && typeof $config !== "undefined" && $config && typeof $config.getConfig === "function") {
+      try {
+        const cfg = JSON.parse($config.getConfig() || "{}");
+        const groups = Array.isArray(cfg && cfg.all_policy_groups)
+          ? cfg.all_policy_groups.map((x) => String(x || "").trim()).filter(Boolean)
+          : [];
+        if (groups.length > 0 && !groups.includes(activePolicy)) {
+          const low = activePolicy.toLowerCase();
+          const exact = groups.find((x) => x.toLowerCase() === low);
+          if (exact) {
+            activePolicy = exact;
+          } else {
+            const stripped = groups.filter((x) => x.replace(/^[^\p{L}\p{N}]+/u, "").trim().toLowerCase() === low);
+            if (stripped.length === 1) activePolicy = stripped[0];
+          }
+        }
+      } catch (_) {}
+    } else if (activePolicy && !IS_LOON && !IS_QX) {
       activePolicy = await calibratePolicy(activePolicy);
     }
 

@@ -1,7 +1,7 @@
 {
   "upstreamRepo": "Hey-sayiwanna/Surge-Modules",
-  "upstreamSha": "f196163c59c355360f1b3d09969ddfff97434fdb",
-  "upstreamDate": "2026-12-20",
+  "upstreamSha": "987670507d5e2a59922999dd2d8a239514b00145",
+  "upstreamDate": "2026-12-21",
   "plugins": [
     {
       "file": "AmapPure.plugin",
@@ -101,7 +101,7 @@
     "assets/TaobaoFlashPure.png",
     "index.html",
     "scripts/AmapPure.v6.js",
-    "scripts/AppleNewsBilingual.v3.js",
+    "scripts/AppleNewsBilingual.v4.js",
     "scripts/GongkaoleidaPure.v5.js",
     "scripts/JDPure.v23.js",
     "scripts/PDDPure.v15.js",
