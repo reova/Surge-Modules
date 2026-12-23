@@ -1,7 +1,7 @@
 {
   "upstreamRepo": "Hey-sayiwanna/Surge-Modules",
-  "upstreamSha": "987670507d5e2a59922999dd2d8a239514b00145",
-  "upstreamDate": "2026-12-21",
+  "upstreamSha": "9945b94ee2585b353aa27482882e5bd31e603d13",
+  "upstreamDate": "2026-12-24",
   "plugins": [
     {
       "file": "AmapPure.plugin",
