@@ -1,7 +1,8 @@
 /*
- * Hey高德地图！v5（适配高德地图 17.06.0）
+ * Hey高德地图！v6（适配高德地图 17.06.0）
  *
- * 脚本 v6（模块仍是 v5，没真机确认前不升）：有的账号首页会多一排「设置家 / 设置单位」，是多收了一张出行预测卡，只留常去地点那张。
+ * 脚本 v7：放行统一写 $done({})。Loon 里 $done() 不带参数会断开连接，没东西可改的接口会加载失败。
+ * 脚本 v6：有的账号首页会多一排「设置家 / 设置单位」，是多收了一张出行预测卡，只留常去地点那张。
  * v5：修首页偶尔闪一下「探索本地」（美食 / 酒店 / 景点… 六个格子 +「网络不畅，请稍后重试」）。
  *   原因：从别的页面回到首页时，App 会单独刷新一次首页（ajx_refresh_type=2_4、back_home_qs=1），
  *   服务器有时只回一句 code 60001、没有任何卡片；我们又去掉了信息流，首页下面就空了，
@@ -236,7 +237,7 @@ function minePage(j) {
 const SPLASH_NONE = '{"result":"false","code":"7","message":"Not found.","version":"1.0","data":{}}';
 
 (() => {
-  const pass = () => (IS_QX ? $done({}) : $done());
+  const pass = () => $done({});
   // 开屏广告（Loon / QX 请求阶段本地回应；Surge 用模块里的 Map Local，内容一样）：固定回「没有开屏」，和没投放时服务器回的一模一样
   if (typeof $response === "undefined" || !$response) {
     const u = ($request && $request.url) || "";

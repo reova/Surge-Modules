@@ -30,7 +30,7 @@
   <main>
     <h1>Loon 插件合集（自动同步编译）</h1>
     <p>本仓库 fork 自 <a href="https://github.com/Hey-sayiwanna/Surge-Modules">Hey-sayiwanna/Surge-Modules</a>，通过 GitHub Actions 自动拉取上游更新并全量适配为 Loon 插件。启用前请在 Loon 中开启 MitM（HTTPS 解密）并信任证书。</p>
-    <p class="repo">当前仓库：<a href="https://github.com/reova/Surge-Modules">reova/Surge-Modules</a> · 已同步上游提交：<code>659e2b6</code></p>
+    <p class="repo">当前仓库：<a href="https://github.com/reova/Surge-Modules">reova/Surge-Modules</a> · 已同步上游提交：<code>551b161</code></p>
 
     <h2>全部 Loon 插件（共 13 个）</h2>
     <section class="module">
@@ -39,7 +39,7 @@
         <span class="badge official">上游官方插件适配</span>
       </div>
       <p class="meta">文件：<code>AmapPure.plugin</code> · 平台：iOS,iPadOS · 分类：去广告</p>
-      <p>v5：支持高德地图 17.06.0。主要功能：去除开屏广告及各类弹窗广告，精简首页、打车页和我的页面；探索页和导航、打车等正常功能不动。</p>
+      <p>v6：支持高德地图 17.06.0。修复：Loon 上部分页面内容可能加载失败。</p>
       <div class="actions">
         <a class="button" href="loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Freova%2FSurge-Modules%2Fmain%2FAmapPure.plugin">一键导入 Loon</a>
         <a class="button secondary" href="https://raw.githubusercontent.com/reova/Surge-Modules/main/AmapPure.plugin" target="_blank" rel="noopener">查看原始插件</a>
@@ -182,7 +182,7 @@
         <span class="badge official">上游官方插件适配</span>
       </div>
       <p class="meta">文件：<code>XianyuPure.plugin</code> · 平台：iOS,iPadOS · 分类：去广告</p>
-      <p>v7：支持闲鱼 7.29.60。优化：撤除全部大网段拦截以恢复图片刷新与启动速度，仅保留关键单点裸 IP 与 AMDC 调度拦截。自定义：我的 → 去广告设置。</p>
+      <p>v8：支持闲鱼 7.29.60。修复：QuanX 打不开「去广告设置」，Loon 设置页可能空白。自定义：我的 → 去广告设置。</p>
       <div class="actions">
         <a class="button" href="loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Freova%2FSurge-Modules%2Fmain%2FXianyuPure.plugin">一键导入 Loon</a>
         <a class="button secondary" href="https://raw.githubusercontent.com/reova/Surge-Modules/main/XianyuPure.plugin" target="_blank" rel="noopener">查看原始插件</a>
@@ -195,7 +195,7 @@
         <span class="badge official">上游官方插件适配</span>
       </div>
       <p class="meta">文件：<code>XiaocanPure.plugin</code> · 平台：iOS,iPadOS · 分类：去广告</p>
-      <p>v12：支持小蚕霸王餐 3.23.8。修复：放行开屏聚合初始化消除广告拦截器引发的早撤幕布掉登录与 0.2 秒切游客，修正日志响应并加速预热。自定义：插件参数「去掉首页金刚区」「金刚区保留」。</p>
+      <p>v13：支持小蚕霸王餐 3.23.8。修复：打开时先闪一下「未登录」再恢复；精简启动脚本，打开更快。自定义：插件参数「去掉首页金刚区」「金刚区保留」。</p>
       <div class="actions">
         <a class="button" href="loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Freova%2FSurge-Modules%2Fmain%2FXiaocanPure.plugin">一键导入 Loon</a>
         <a class="button secondary" href="https://raw.githubusercontent.com/reova/Surge-Modules/main/XiaocanPure.plugin" target="_blank" rel="noopener">查看原始插件</a>
