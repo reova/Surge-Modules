@@ -1,6 +1,6 @@
 {
   "upstreamRepo": "Hey-sayiwanna/Surge-Modules",
-  "upstreamSha": "551b161d5cafe918bc8c70ed55a58dc017fc64ac",
+  "upstreamSha": "515605c3087bdf8ed6a50ee9ed1942279fb6b039",
   "upstreamDate": "2026-12-26",
   "plugins": [
     {
@@ -110,7 +110,7 @@
     "scripts/Txvideoad.ipad.v1.25.js",
     "scripts/Txvideoad.surge.v1.35.js",
     "scripts/WeiboPure.v28.js",
-    "scripts/XianyuPure.v8.js",
+    "scripts/XianyuPure.v9.js",
     "scripts/XiaocanPure.Gate.v13.js",
     "scripts/XiaocanPure.v13.js"
   ]
