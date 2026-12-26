@@ -1,6 +1,6 @@
 {
   "upstreamRepo": "Hey-sayiwanna/Surge-Modules",
-  "upstreamSha": "d19d296b8440d337d6b010268e6f846cd5922d06",
+  "upstreamSha": "5961a6527609f55d75858fa5eab62b2459f58261",
   "upstreamDate": "2026-12-26",
   "plugins": [
     {
@@ -100,9 +100,9 @@
     "XiaocanPure.plugin",
     "assets/TaobaoFlashPure.png",
     "index.html",
-    "scripts/AmapPure.v7.js",
+    "scripts/AmapPure.v8.js",
     "scripts/AppleNewsBilingual.v4.js",
-    "scripts/GongkaoleidaPure.v5.js",
+    "scripts/GongkaoleidaPure.v6.js",
     "scripts/JDPure.v23.js",
     "scripts/PDDPure.v15.js",
     "scripts/TaobaoFlashPure.v24.js",
@@ -110,8 +110,8 @@
     "scripts/Txvideoad.ipad.v1.25.js",
     "scripts/Txvideoad.surge.v1.35.js",
     "scripts/WeiboPure.v28.js",
-    "scripts/XianyuPure.v9.js",
+    "scripts/XianyuPure.v10.js",
     "scripts/XiaocanPure.Gate.v13.js",
-    "scripts/XiaocanPure.v16.js"
+    "scripts/XiaocanPure.v17.js"
   ]
 }

@@ -1,9 +1,10 @@
 /*
- * 小蚕霸王餐去广告与界面精简 v16（适配小蚕霸王餐 3.23.8）
+ * 小蚕霸王餐去广告与界面精简 v17（适配小蚕霸王餐 3.23.8）
  * Surge / Egern / Loon / Quantumult X 通用
  *
  * 小蚕业务接口统一走 https://gw.xiaocantech.com/rpc，按请求头 methodname 区分。
  *
+ * v17：QuanX 改状态码时原样带回响应头（官方要求不改内容类型、长度、编码）。
  * v16：修底栏「购物返利」进去过再离开后图标消失。「大额补贴」动画被模块拦掉后，App 仍按「一直展示」把图标藏起来等动画；
  *   把展示策略 always_show 换成服务器自带的另一档 hide_after_visit（进去过就不再放动画）。
  * v13：只保留响应脚本。v12 给每个 /rpc 和 11 份启动配置都加了请求脚本与本地缓存，实测拖慢冷启动，全部去掉。
@@ -438,9 +439,10 @@ const H = {
   if (early && (status === 401 || status === 403)) {
     const headers = {};
     const src = $response.headers || {};
+    if (IS_QX) return $done({ status: "HTTP/1.1 200 OK", headers: src, body: mockGuestSafeBody(method) });
     for (const k in src) if (!/^(content-type|content-length|content-encoding|transfer-encoding)$/i.test(k)) headers[k] = src[k];
     headers["Content-Type"] = "application/json";
-    return $done({ status: IS_QX ? "HTTP/1.1 200 OK" : 200, headers, body: mockGuestSafeBody(method) });
+    return $done({ status: 200, headers, body: mockGuestSafeBody(method) });
   }
 
   const fn = H[method];

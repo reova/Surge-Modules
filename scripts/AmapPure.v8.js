@@ -1,6 +1,7 @@
 /*
- * Hey高德地图！v6（适配高德地图 17.06.0）
+ * Hey高德地图！v7（适配高德地图 17.06.0）
  *
+ * 脚本 v8：我的页去掉活动横幅（CommonActivityCard，如「水豚噜噜全景地图 首发上线」）。
  * 脚本 v7：放行统一写 $done({})。Loon 里 $done() 不带参数会断开连接，没东西可改的接口会加载失败。
  * 脚本 v6：有的账号首页会多一排「设置家 / 设置单位」，是多收了一张出行预测卡，只留常去地点那张。
  * v5：修首页偶尔闪一下「探索本地」（美食 / 酒店 / 景点… 六个格子 +「网络不畅，请稍后重试」）。
@@ -38,7 +39,7 @@
  *
  * 3. 我的页（shield/dsp/profile/index/nodefaasv3 的 cardList）
  *    去：达人任务（MineMemberRecommendTaskCard）、好友动态（UserCircleCard）、啾啾环游记等活动卡
- *       （PopularActivitiesCard）、最底下信息流（ContentCenterFeedCard），以及排序在达人任务之后的所有卡。
+ *       （PopularActivitiesCard）、水豚噜噜这类活动横幅（CommonActivityCard）、最底下信息流（ContentCenterFeedCard），以及排序在达人任务之后的所有卡。
  *    留：足迹、编辑资料、语音包 / 我的车、订单 · 收藏 · 待评价 · 钱包卡券这一排。
  */
 const IS_QX = typeof $task !== "undefined";
@@ -209,7 +210,7 @@ function homeNotice(j) {
 }
 
 // ---------- 3. 我的页 ----------
-const MINE_DROP = /^(?:MineMemberRecommendTaskCard|UserCircleCard|PopularActivitiesCard|ContentCenterFeedCard)/;
+const MINE_DROP = /^(?:MineMemberRecommendTaskCard|UserCircleCard|PopularActivitiesCard|CommonActivityCard|ContentCenterFeedCard)/;
 
 function minePage(j) {
   const list = j.data && j.data.cardList;
