@@ -1,6 +1,6 @@
 {
   "upstreamRepo": "Hey-sayiwanna/Surge-Modules",
-  "upstreamSha": "515605c3087bdf8ed6a50ee9ed1942279fb6b039",
+  "upstreamSha": "d19d296b8440d337d6b010268e6f846cd5922d06",
   "upstreamDate": "2026-12-26",
   "plugins": [
     {
@@ -112,6 +112,6 @@
     "scripts/WeiboPure.v28.js",
     "scripts/XianyuPure.v9.js",
     "scripts/XiaocanPure.Gate.v13.js",
-    "scripts/XiaocanPure.v13.js"
+    "scripts/XiaocanPure.v16.js"
   ]
 }

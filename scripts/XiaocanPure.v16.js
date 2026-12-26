@@ -1,9 +1,11 @@
 /*
- * 小蚕霸王餐去广告与界面精简 v13（适配小蚕霸王餐 3.23.8）
+ * 小蚕霸王餐去广告与界面精简 v16（适配小蚕霸王餐 3.23.8）
  * Surge / Egern / Loon / Quantumult X 通用
  *
  * 小蚕业务接口统一走 https://gw.xiaocantech.com/rpc，按请求头 methodname 区分。
  *
+ * v16：修底栏「购物返利」进去过再离开后图标消失。「大额补贴」动画被模块拦掉后，App 仍按「一直展示」把图标藏起来等动画；
+ *   把展示策略 always_show 换成服务器自带的另一档 hide_after_visit（进去过就不再放动画）。
  * v13：只保留响应脚本。v12 给每个 /rpc 和 11 份启动配置都加了请求脚本与本地缓存，实测拖慢冷启动，全部去掉。
  * 开屏何时收起交给 XiaocanPure.Gate.v13.js；本脚本只负责记两个时间点：
  *   xc13_launch：本次冷启动开始（App 还没读出用户编号、但登录凭证有效）
@@ -298,6 +300,11 @@ const H = {
     for (const it of j.items) {
       const exp = it && it.experiment;
       if (!exp || !exp.group) continue;
+      const ctx = String(exp.group.context || "");
+      if (ctx.indexOf("rebate_guide_strategy") >= 0 && ctx.indexOf('"always_show"') >= 0) {
+        exp.group.context = ctx.replace('"always_show"', '"hide_after_visit"');
+        ch = true;
+      }
       if (AD_EXP_IDS.has(Number(exp.experiment_id)) || AD_EXP_NAME_RE.test(String(exp.group.name || ""))) {
         delete exp.group;
         ch = true;

@@ -1,5 +1,5 @@
 #!name = Hey小蚕霸王餐！
-#!desc = v13：支持小蚕霸王餐 3.23.8。修复：打开时先闪一下「未登录」再恢复；精简启动脚本，打开更快。自定义：插件参数「去掉首页金刚区」「金刚区保留」。
+#!desc = v16：支持小蚕霸王餐 3.23.8。修复：点进「购物返利」再离开后，底栏图标消失。自定义：插件参数「去掉首页金刚区」「金刚区保留」。
 #!author = Hey-sayiwanna
 #!homepage = https://github.com/reova/Surge-Modules
 #!system = iOS,iPadOS
@@ -120,7 +120,7 @@ DOMAIN,acs4baichuan.m.taobao.com,DIRECT
 
 [Script]
 http-request ^https?:\/\/(?:(?:tm\.sigmob\.cn|c\.tobidad\.cn|c\.etoolads\.cn)\/strategy\/|api-access\.pangolin-sdk-toutiao(?:-b|1)?\.com\/api\/ad\/union\/(?:mediation\/exchange|sdk\/get_ads)\/) script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/XiaocanPure.Gate.v13.js, requires-body=false, timeout=5, tag=小蚕开屏收起时机
-http-response ^https?:\/\/gw\.xiaocantech\.com\/rpc(?:\?|$) script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/XiaocanPure.v13.js, requires-body=true, timeout=8, argument=[{kk},{jg}], tag=小蚕去广告
+http-response ^https?:\/\/gw\.xiaocantech\.com\/rpc(?:\?|$) script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/XiaocanPure.v16.js, requires-body=true, timeout=8, argument=[{kk},{jg}], tag=小蚕去广告
 
 [Mitm]
 hostname = gw.xiaocantech.com, web.xinyifm.cn, api-access.pangolin-sdk-toutiao.com, api-access.pangolin-sdk-toutiao1.com, api-access.pangolin-sdk-toutiao-b.com, log-api.pangolin-sdk-toutiao.com, log-api.pangolin-sdk-toutiao-b.com, c.tobidad.cn, c.etoolads.cn, mi.gdt.qq.com, v2.gdt.qq.com, tm.sigmob.cn, adservice.sigmob.cn, dc.sigmob.cn, sdk-api.beizi.biz, sdk-report.beizi.biz, sdkconf.adbiding.com, bid.adbiding.com, sdkconf.buluken.com, bid.buluken.com, mssdk.volces.com, tnc3-alisc1.zijieapi.com, buryingapi.xiaocantech.com, sensorsdata.xiaocanapp.com
