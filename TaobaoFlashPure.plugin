@@ -1,10 +1,10 @@
 #!name = Hey淘宝闪购！
-#!desc = v29：支持淘宝闪购（饿了么）12.11.68。主要功能：去除开屏广告及各类弹窗广告，精简首页、搜索页、订单页、爆品团和我的页面；淘宝里的「闪购」频道同样生效，并在顶部加「搜索」入口。自定义：淘宝闪购「我的 → 更多功能 / 全部功能 → 去广告设置」；淘宝里是「闪购 → 我的闪购 → 全部功能 → 去广告设置」。
+#!desc = v36：支持淘宝闪购（饿了么）12.12.8。修复：下单后灵动岛和锁屏进度不出来。自定义：淘宝闪购「我的 → 更多功能 / 全部功能 → 去广告设置」；淘宝里是「闪购 → 我的闪购 → 全部功能 → 去广告设置」。
 #!author = Hey-sayiwanna
 #!homepage = https://github.com/reova/Surge-Modules
 #!icon = https://raw.githubusercontent.com/reova/Surge-Modules/main/assets/TaobaoFlashPure.png
 #!system = iOS,iPadOS
-#!date = 2026-12-17
+#!date = 2026-12-30
 #!tag = 去广告
 
 [Rule]
@@ -81,7 +81,7 @@ DOMAIN-SUFFIX,alipayobjects.com,DIRECT
 
 [Script]
 # 一、「我的 → 全部功能 → 去广告设置」本地设置页
-http-request ^https?:\/\/shopping\.ele\.me\/tbpure\/ script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/TaobaoFlashPure.v24.js, requires-body=false, timeout=10, tag=淘宝闪购去广告设置
+http-request ^https?:\/\/shopping\.ele\.me\/tbpure\/(?!island) script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/TaobaoFlashPure.v24.js, requires-body=false, timeout=10, tag=淘宝闪购去广告设置
 # 二、开屏、弹窗、二楼、底栏动效、广告上报：请求阶段本地 0ms 秒回（内容与 Surge 版 Map Local 一致）
 http-request ^https?:\/\/(?:[\w-]+\.)?ele\.me\/gw\/mtop\.alsc\.eleme\.bootup\.screen\.data\.get\/ script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/TaobaoFlashPure.v24.js, requires-body=false, timeout=8, tag=淘宝闪购本地秒回3
 http-request ^https?:\/\/(?:[\w-]+\.)?ele\.me\/gw\/mtop\.alsc\.eleme\.trigger\.respond(?:\.v\d+)?\/ script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/TaobaoFlashPure.v24.js, requires-body=false, timeout=8, tag=淘宝闪购本地秒回4
@@ -93,6 +93,9 @@ http-request ^https?:\/\/(?:[\w-]+\.)?ele\.me\/gw\/mtop\.(?:o2o\.ad(?:\.(?:expos
 http-request ^https?:\/\/(?:acs|guide-acs)\.m\.taobao\.com\/gw\/mtop\.(?:o2o\.ad\.gateway\.get|alibaba\.advertisementservice\.getadv|etao\.noah\.query\/.*tao_splash|fliggy\.crm\.screen\.(?:allresource|predict)|alimama\.etao\.config\.query\/.+?etao_advertise|film\.mtopadvertiseapi\.queryadvertise|taobao\.wireless\.home\.splash) script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/TaobaoFlashPure.v24.js, requires-body=false, timeout=8, tag=淘宝闪购本地秒回10
 # 三、首页、我的、消息、配置等核心接口净化
 http-response ^https?:\/\/(?:alsc-config\.ele\.me\/api\/config\/app\/route|ele-jarvis\.oss-cn-shanghai\.aliyuncs\.com\/jarvis-config\/client\/eleme\/expired-exp-config\.json|(?:[\w-]+\.)?ele\.me\/gw\/mtop\.(?:alsc\.(?:eleme\.miniapp\.(?:collection\.)?homepagev\d+(?:\.static|\.meishi)?|eleme\.order\.detail\.(?:build|adjust|secondpage\.adjust|tb\.window)|personal\.(?:queryminecenter(?:feeds)?|collectminecenterfeeds)|homepage\.kingkong\.querykingkongs|waimai\.(?:victoria|jarvis)\.abtest\.app\.query|upp\.tbet\.send|notify\.(?:querymisthomecenterbyuserid|msgcenter(?:first|second)pageinfo))|hasee\.pizzaservice\.getresourcesdata|ele\.rights\.(?:page|component)\.recall|relationrecommend\.elemetinyapprecommend\.recommend|ele\.waimai\.channel\.pagequery))(?:\/|\?|$) script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/TaobaoFlashPure.v24.js, requires-body=true, timeout=10, tag=淘宝闪购核心净化
+# 四、灵动岛和锁屏进度：官方从 12.10.31 起把 live_activity_entry_UEF_switch 改成 1，App 收到「下单成功」就忽略；这里把官方值为 0 的那份配置给 App
+http-response ^https?:\/\/(?:shopping|waimai-guide)\.ele\.me\/gw\/mtop\.(?:alsc\.user\.(?:session\.ele\.check|detail\.query|tag\.check)|client\.mudp\.ios\.vrmodel|alsc\.miniapp\.dailyreport|ele\.alsc\.growth\.crab\.scene\.restore\.query|alsc\.victoria\.webpage|alsc\.impaas\.queryclientswitchs)\/ script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/TaobaoFlashIsland.v2.js, requires-body=false, timeout=8, tag=淘宝闪购灵动岛通知
+http-request ^https?:\/\/shopping\.ele\.me\/(?:im0be1f1a5|n[a-z][0-9a-f]+\.json|tbpure\/island) script-path=https://raw.githubusercontent.com/reova/Surge-Modules/main/scripts/TaobaoFlashIsland.v2.js, requires-body=false, timeout=8, tag=淘宝闪购灵动岛配置
 
 [Mitm]
 hostname = waimai-guide.ele.me, mtop.ele.me, shopping.ele.me, alsc-buy2.ele.me, trade.ele.me, rsc-api.ele.me, alsc-config.ele.me, ele-jarvis.oss-cn-shanghai.aliyuncs.com, cube.elemecdn.com, fuss10.elemecdn.com, nr-op.elemecdn.com, elemecdn.com, acs.m.taobao.com, guide-acs.m.taobao.com, poplayer.template.alibaba.com, app-monitor.ele.me, *.app-monitor.ele.me
